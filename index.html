@@ -1682,8 +1682,9 @@
                     <div class="slot-row" id="log-demand-pills"></div>
                     <div class="taxi-slot-label" style="margin-top:10px;">Погода</div>
                     <div class="slot-row" id="log-weather-pills"></div>
+                    <button class="btn-outline" style="width:100%; margin-top:12px;" onclick="duplicateLastLogEntry()">↩ Как прошлая смена</button>
                     <button class="btn-primary" style="margin-top:12px;" onclick="saveTaxiLogEntry()">＋ Записать смену</button>
-                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">Минимум на смену: заказы + выручка + топливо + начало/конец (или часы). Остальное — когда заметен повод.</div>
+                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">Минимум на смену: заказы + выручка + топливо + начало/конец (или часы). Остальное — когда заметен повод. Время подставляется по слоту (вечер 16:00–21:00), а «Как прошлая смена» повторяет прошлую запись.</div>
                 </div>
 
                 <div id="taxi-analytics-stats"></div>
@@ -3021,7 +3022,49 @@
             }
         }
 
-        function setLogSlot(v) { logSlot = v; renderLogPills(); }
+        function fmtShiftTime(totalMinutes) {
+            const m = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+            return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+        }
+
+        function slotTimePreset(slot) {
+            if (slot === 'evening') return { start: '16:00', end: '21:00' };
+            const std = Number(state.taxiBank.stdShift) || 5;
+            return { start: '08:00', end: fmtShiftTime(8 * 60 + std * 60) };
+        }
+
+        function applySlotTimePreset(slot) {
+            const startEl = document.getElementById('log-start');
+            const endEl = document.getElementById('log-end');
+            if (!startEl || !endEl) return;
+            const presets = [slotTimePreset('morning'), slotTimePreset('evening')];
+            const isPresetValue = v => presets.some(p => p.start === v || p.end === v);
+            const preset = slotTimePreset(slot);
+            if (!startEl.value || isPresetValue(startEl.value)) startEl.value = preset.start;
+            if (!endEl.value || isPresetValue(endEl.value)) endEl.value = preset.end;
+        }
+
+        function setLogSlot(v) { logSlot = v; renderLogPills(); applySlotTimePreset(v); }
+
+        function duplicateLastLogEntry() {
+            const entries = sortedTaxiLogDesc();
+            if (!entries.length) { showToast('Пока нет прошлых смен 🚕'); return; }
+            const e = entries[0];
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setVal('log-date', getTodayISO());
+            setVal('log-start', e.start || '');
+            setVal('log-end', e.end || '');
+            setVal('log-hours', (e.start && e.end) ? '' : (e.hours || ''));
+            setVal('log-orders', e.orders || '');
+            setVal('log-gross', e.gross || '');
+            setVal('log-expenses', e.expenses || '');
+            setVal('log-note', '');
+            logSlot = e.slot === 'evening' ? 'evening' : 'morning';
+            logDemand = TAXI_DEMAND_DEFS[e.demand] ? e.demand : 'normal';
+            logWeather = TAXI_WEATHER_DEFS[e.weather] ? e.weather : '';
+            renderLogPills();
+            showToast('Подставила прошлую смену — поправь выручку и запиши ↩');
+        }
         function setLogDemand(v) { logDemand = v; renderLogPills(); }
         function setLogWeather(v) { logWeather = v; renderLogPills(); }
 
@@ -3156,6 +3199,13 @@
 
         function renderTaxiAnalytics() {
             renderLogPills();
+            const lastEntry = sortedTaxiLogDesc()[0];
+            if (lastEntry) {
+                const setPh = (id, v) => { const el = document.getElementById(id); if (el && !el.value) el.placeholder = v; };
+                setPh('log-orders', `в прошлый раз: ${lastEntry.orders || 0}`);
+                setPh('log-gross', `в прошлый раз: ${formatMoney(lastEntry.gross || 0)}`);
+                setPh('log-expenses', `в прошлый раз: ${formatMoney(lastEntry.expenses || 0)}`);
+            }
             const dateEl = document.getElementById('log-date');
             if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
 
@@ -4145,6 +4195,7 @@
             renderHabits();
             renderTaxiBank();
             logSlot = getTodayTaxiSlot() === 'evening' ? 'evening' : 'morning';
+            applySlotTimePreset(logSlot);
             renderTaxiAnalytics();
             renderSchedule();
             renderEveningPrep();
