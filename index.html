@@ -2109,7 +2109,7 @@
            move the "golden hour" / lunch into the freed morning, dinner before the shift. */
         const EVENING_TRANSFORM = {
             normal: {
-                drop: ['n4', 'n6'],
+                drop: ['n4', 'n6', 'n9'],
                 retime: {
                     n8:  { block: 'lunch', time: '10:15' },
                     n7:  { block: 'lunch', time: '13:00', titleIfDefault: 'Обед и тишина после руля (перезагрузка)', title: 'Обед и тишина (перезагрузка перед вечерней сменой)' },
@@ -2901,6 +2901,11 @@
             }
             if (!Array.isArray(state.schedules.tennis_evening) || state.schedules.tennis_evening.length === 0) {
                 state.schedules.tennis_evening = buildEveningSchedule(state.schedules.tennis || DEFAULT_SCHEDULES.tennis, 'tennis');
+            }
+            // Legacy cleanup: evening taxi replaces the old 16:00 "flexible window" task (n9)
+            const ne = state.schedules.normal_evening;
+            if (Array.isArray(ne) && ne.some(t => t.id === 'taxi_eve') && ne.some(t => t.id === 'n9')) {
+                state.schedules.normal_evening = ne.filter(t => t.id !== 'n9');
             }
         }
 
