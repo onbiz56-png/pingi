@@ -1027,6 +1027,35 @@
         /* ============================================================
            TAB 1E & 1F: SCHEDULE BLOCKS & EVENING PREP
            ============================================================ */
+        .dated-event-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: opacity 0.2s ease;
+        }
+        .dated-event-item.done { opacity: 0.55; }
+        .dated-event-item.done .dated-event-title { text-decoration: line-through; }
+        .dated-event-item.is-today {
+            border-color: var(--mint-border);
+            background: var(--mint-soft);
+        }
+        .date-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 7px;
+            background: var(--indigo-soft);
+            color: var(--indigo);
+            white-space: nowrap;
+        }
+        .date-badge.today { background: var(--mint-bright); color: #042f2e; }
+        .date-badge.tomorrow { background: var(--amber-soft); color: var(--amber); }
+        .date-badge.past { background: var(--rose-soft); color: var(--rose); }
+
         .block-card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -1182,6 +1211,127 @@
         .plan-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.42; }
         .plan-details { margin-top: 4px; border-top: 1px solid var(--border); padding-top: 8px; }
         .plan-details summary { font-size: 12px; font-weight: 800; color: var(--mint); cursor: pointer; list-style: none; }
+
+        .cp-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+        .cp-card.day0 {
+            border-color: var(--mint-border);
+            background: linear-gradient(160deg, var(--mint-soft) 0%, var(--card) 55%);
+        }
+        .cp-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .cp-acc-box {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 10px 11px;
+        }
+        .cp-acc-box summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .cp-acc-body {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12.5px;
+            line-height: 1.44;
+        }
+        .cp-meta-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .cp-meta-box b { color: var(--mint); }
+        .sb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sb-row {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sb-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .sb-sec {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--indigo);
+            background: var(--indigo-soft);
+            padding: 2px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .sb-screen {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--amber);
+            background: var(--amber-soft);
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+        .sb-frame { font-size: 11.5px; color: var(--text-muted); }
+        .sb-say { font-size: 12.5px; font-weight: 600; color: var(--text); }
+        .cp-copy-box {
+            background: var(--card);
+            border: 1px dashed var(--mint-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: var(--text);
+            white-space: pre-line;
+        }
+        .scenario-jump-btn {
+            margin-top: 6px;
+            width: 100%;
+            min-height: 36px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--mint-border);
+            background: var(--mint-soft);
+            color: var(--mint);
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .scenario-jump-btn:active { transform: scale(0.98); }
 
         .rhythm-item, .padel-step-item {
             display: flex;
@@ -1727,6 +1877,20 @@
                 </div>
             </section>
 
+            <!-- D2. DATED EVENTS & SPONTANEOUS TOURNAMENTS -->
+            <section class="card" id="dated-events-section">
+                <div class="section-head" style="margin-bottom:8px;">
+                    <span class="section-title">📌 Турниры и задачи на даты</span>
+                    <button class="btn-mint" onclick="openDatedEventModal('🏆 Турнир по паделу', 2, '12:00', 'lunch')">+ 🏆 Турнир</button>
+                </div>
+                <div id="dated-events-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                <div class="quick-chips" style="margin-top:8px;">
+                    <button class="chip-btn" onclick="openDatedEventModal('🏆 Турнир по паделу', 2, '12:00', 'lunch')">🏆 Турнир (+2 дн)</button>
+                    <button class="chip-btn" onclick="openDatedEventModal('🎾 Игра в падел', 1, '19:00', 'evening')">🎾 Падел (завтра)</button>
+                    <button class="chip-btn" onclick="openDatedEventModal('', 1, '12:00', 'lunch')">📅 Задача на дату</button>
+                </div>
+            </section>
+
             <!-- E. 4 DAILY SCHEDULE BLOCKS -->
             <div id="schedule-container" style="display:flex; flex-direction:column; gap:12px;"></div>
 
@@ -1932,6 +2096,21 @@
     <div class="modal-backdrop" id="task-modal" onclick="closeBackdrop(event, 'task-modal')">
         <div class="modal-box">
             <h3 id="modal-title" style="font-size:16px; font-weight:800;">Редактировать задачу</h3>
+            <div class="quick-chips">
+                <button type="button" class="chip-btn" onclick="fillTaskPreset('🏆 Турнир по паделу', '12:00', 'lunch')">🏆 Турнир</button>
+                <button type="button" class="chip-btn" onclick="fillTaskPreset('🎾 Игра в падел', '19:00', 'evening')">🎾 Падел</button>
+            </div>
+            <div class="field">
+                <label>Дата (оставь пустой — задача попадёт в шаблон смены)</label>
+                <input class="input" id="m-date" type="date">
+                <div class="quick-chips" style="margin-top:4px;">
+                    <button type="button" class="chip-btn" onclick="setModalDateOffset(null)">Шаблон</button>
+                    <button type="button" class="chip-btn" onclick="setModalDateOffset(0)">Сегодня</button>
+                    <button type="button" class="chip-btn" onclick="setModalDateOffset(1)">Завтра</button>
+                    <button type="button" class="chip-btn" onclick="setModalDateOffset(2)">+2 дня</button>
+                    <button type="button" class="chip-btn" onclick="setModalDateOffset(3)">+3 дня</button>
+                </div>
+            </div>
             <div class="field"><label>Время</label><input class="input" id="m-time" type="time" value="12:00"></div>
             <div class="field">
                 <label>Блок дня</label>
@@ -1942,7 +2121,7 @@
                     <option value="sleep">🌙 Сон</option>
                 </select>
             </div>
-            <div class="field"><label>Название задачи</label><input class="input" id="m-title" type="text" placeholder="Например: Снять Reels"></div>
+            <div class="field"><label>Название задачи</label><input class="input" id="m-title" type="text" placeholder="Например: 🏆 Турнир по паделу"></div>
             <div class="modal-actions">
                 <button class="btn-danger" id="m-delete" onclick="deleteTask()">Удалить</button>
                 <button class="btn-outline" style="flex:1;" onclick="closeModal('task-modal')">Отмена</button>
@@ -2370,6 +2549,7 @@
             habits: { wake: false, yoga: false, taxi: false, reel: false, embroidery: false },
             habitTotals: { wake: 0, yoga: 0, taxi: 0, reel: 0, embroidery: 0 },
             schedulesByShift: {},
+            datedEvents: [],
             taxiBank: {
                 weeklyLimit: 30,
                 stdShift: 5,
@@ -2383,246 +2563,295 @@
                 customByDay: {}
             },
             planDone: {},
+            day0Checks: {},
+            planItemDone: {},
+            shiftCalc: { hours: 5, gross: 5200, fuel: 900, comm: 600 },
             chinaCalc: { yuan: 45, rate: 13.5, weight: 0.6, deliveryPerKg: 450, orgPct: 25 },
             padel: {
                 weekOffset: 0,
                 rhythmByWeek: {},
-                note: 'Переговоры с тренерами на вторник · корты 2 500 ₽/ч',
                 stepsDone: {},
-                calc: { players: 16, fee: 1500, courts: 2, hours: 3, courtPrice: 2500, supplies: 1500, poolPct: 15 },
+                note: 'Переговоры с тренерами · корты 2500 ₽/ч',
+                calc: { players: 12, fee: 1500, courts: 2, hours: 3, courtPrice: 2500, supplies: 1500, poolPct: 15 },
                 prizePool: { saved: 0, target: 20000 }
             },
             goals: {
-                debt: { id: 'debt', icon: '🔥', title: 'Долг', saved: 0, target: 160000 },
+                debt: { id: 'debt', icon: '🔥', title: 'Закрыть долг', saved: 0, target: 160000 },
                 sea: { id: 'sea', icon: '🌊', title: 'Море в июне', saved: 0, target: 200000 },
                 custom: []
             },
             days100: Array(100).fill(false),
             ideas: [
-                '🍲 Меню на выходные, список продуктов (Сб) и заготовки (Вс)',
-                '🌱 Огород 5 соток в Оренбурге (рассада, зелень, сезон)',
-                '🏠 Ремонт порога и домика 19 м²'
+                '🚕 Монетизация аналитики такси (0 ₽ своим в парке, 199–299 ₽/мес остальным)',
+                '📊 Модуль личных финансов и бюджета',
+                '🍲 Меню и список закупок на выходные',
+                '🌱 Календарь огорода и рассады в Оренбурге'
             ]
         };
 
         let editingTaskId = null;
+        let editingTaskIsDated = false;
         let editingGoalId = null;
         let selectedGoalIcon = GOAL_ICONS[0];
-        let audioCtx = null;
+        let toastTimer = null;
 
-        function getCurrentDayNum() { return Math.min(100, state.days100.filter(Boolean).length + 1); }
-        function ensureShiftSchedule(shiftKey) {
-            if (!state.schedulesByShift[shiftKey]) {
-                state.schedulesByShift[shiftKey] = buildShiftTemplate(shiftKey, getCurrentDayNum());
-            }
-            return state.schedulesByShift[shiftKey];
+        function deepMergeDefaults(saved) {
+            if (!saved || typeof saved !== 'object') return;
+            Object.keys(saved).forEach(k => {
+                if (k === 'taxiBank' && saved.taxiBank) {
+                    state.taxiBank = { ...state.taxiBank, ...saved.taxiBank };
+                    if (!Array.isArray(state.taxiBank.hours) || state.taxiBank.hours.length !== 6) {
+                        state.taxiBank.hours = [0, 0, 0, 0, 0, 0];
+                    }
+                } else if (k === 'eveningPrep' && saved.eveningPrep) {
+                    state.eveningPrep = { ...state.eveningPrep, ...saved.eveningPrep };
+                } else if (k === 'padel' && saved.padel) {
+                    state.padel = {
+                        ...state.padel,
+                        ...saved.padel,
+                        calc: { ...state.padel.calc, ...(saved.padel.calc || {}) },
+                        prizePool: { ...state.padel.prizePool, ...(saved.padel.prizePool || {}) }
+                    };
+                } else if (k === 'goals' && saved.goals) {
+                    state.goals = {
+                        debt: { ...state.goals.debt, ...(saved.goals.debt || {}) },
+                        sea: { ...state.goals.sea, ...(saved.goals.sea || {}) },
+                        custom: Array.isArray(saved.goals.custom) ? saved.goals.custom : []
+                    };
+                } else if (k === 'days100') {
+                    if (Array.isArray(saved.days100) && saved.days100.length === 100) {
+                        state.days100 = saved.days100;
+                    }
+                } else if (saved[k] !== undefined) {
+                    state[k] = saved[k];
+                }
+            });
+            if (!state.day0Checks) state.day0Checks = {};
+            if (!state.planItemDone) state.planItemDone = {};
+            if (!state.shiftCalc) state.shiftCalc = { hours: 5, gross: 5200, fuel: 900, comm: 600 };
+            if (!state.chinaCalc) state.chinaCalc = { yuan: 45, rate: 13.5, weight: 0.6, deliveryPerKg: 450, orgPct: 25 };
+            if (!Array.isArray(state.shiftLogs)) state.shiftLogs = [];
+            if (!Array.isArray(state.datedEvents)) state.datedEvents = [];
         }
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const s = JSON.parse(raw);
-                state = {
-                    ...state, ...s,
-                    habits: { ...state.habits, ...(s.habits || {}) },
-                    habitTotals: { ...state.habitTotals, ...(s.habitTotals || {}) },
-                    schedulesByShift: s.schedulesByShift || {},
-                    taxiBank: {
-                        ...state.taxiBank, ...(s.taxiBank || {}),
-                        hours: (s.taxiBank && Array.isArray(s.taxiBank.hours) && s.taxiBank.hours.length === 6)
-                            ? s.taxiBank.hours : state.taxiBank.hours
-                    },
-                    shiftLogs: Array.isArray(s.shiftLogs) ? s.shiftLogs : [],
-                    eveningPrep: {
-                        ...state.eveningPrep, ...(s.eveningPrep || {}),
-                        doneByDay: (s.eveningPrep && s.eveningPrep.doneByDay) || {},
-                        customByDay: (s.eveningPrep && s.eveningPrep.customByDay) || {}
-                    },
-                    chinaCalc: { ...state.chinaCalc, ...(s.chinaCalc || {}) },
-                    padel: {
-                        ...state.padel, ...(s.padel || {}),
-                        rhythmByWeek: (s.padel && s.padel.rhythmByWeek) || {},
-                        stepsDone: (s.padel && s.padel.stepsDone) || {},
-                        calc: { ...state.padel.calc, ...((s.padel && s.padel.calc) || {}) },
-                        prizePool: { ...state.padel.prizePool, ...((s.padel && s.padel.prizePool) || {}) }
-                    },
-                    goals: {
-                        debt: { ...state.goals.debt, ...((s.goals && s.goals.debt) || {}) },
-                        sea: { ...state.goals.sea, ...((s.goals && s.goals.sea) || {}) },
-                        custom: (s.goals && Array.isArray(s.goals.custom)) ? s.goals.custom : []
-                    },
-                    days100: (Array.isArray(s.days100) && s.days100.length === 100) ? s.days100 : state.days100,
-                    ideas: Array.isArray(s.ideas) ? s.ideas : state.ideas
-                };
-            } catch (e) {}
+                if (raw) deepMergeDefaults(JSON.parse(raw));
+            } catch (e) {
+                console.warn('State load error:', e);
+            }
         }
 
         function saveState() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('State save error:', e);
+            }
         }
 
+        /* ============================================================
+           HELPERS: FORMATTING, AUDIO, CONFETTI, TOAST, CLIPBOARD
+           ============================================================ */
         function escapeHtml(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
-        function formatMoney(n) { return Math.round(Number(n) || 0).toLocaleString('ru-RU') + ' ₽'; }
+
+        function formatMoney(n) {
+            return Math.round(Number(n) || 0).toLocaleString('ru-RU') + ' ₽';
+        }
+
         function formatHours(h) {
             const val = Math.round((Number(h) || 0) * 10) / 10;
-            return Number.isInteger(val) ? String(val) : val.toFixed(1);
+            return Number.isInteger(val) ? String(val) : val.toFixed(1).replace('.', ',');
         }
 
-        let toastTimer = null;
+        function getCurrentDayNum() {
+            return Math.min(100, state.days100.filter(Boolean).length + 1);
+        }
+
         function showToast(msg) {
             const el = document.getElementById('toast');
             if (!el) return;
             el.textContent = msg;
             el.classList.add('show');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
         }
 
-        function copyToClipboard(text, toastMsg) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); showToast(toastMsg || 'Скопировано! 📋'); } catch (e) {}
-            ta.remove();
+        function copyToClipboard(text, toastMsg = 'Скопировано! 📋') {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+            } else {
+                fallbackCopy(text, toastMsg);
+            }
         }
 
-        /* ============================================================
-           CANVAS CONFETTI
-           ============================================================ */
+        function fallbackCopy(text, toastMsg) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(toastMsg);
+            } catch (e) {
+                showToast('Не удалось скопировать');
+            }
+        }
+
+        let audioCtx = null;
+        function playBellDing() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1046.5, now);
+                osc.frequency.exponentialRampToValueAtTime(1567.98, now + 0.08);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.46);
+            } catch (e) {}
+        }
+
         function launchConfetti() {
             const canvas = document.getElementById('confetti-canvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-            const colors = ['#34d399', '#818cf8', '#fbbf24', '#fb7185', '#4ade80'];
-            const pieces = Array.from({ length: 55 }, () => ({
+            const colors = ['#34d399', '#818cf8', '#fbbf24', '#fb7185', '#38bdf8'];
+            const pieces = Array.from({ length: 65 }, () => ({
                 x: Math.random() * canvas.width,
-                y: -10 - Math.random() * 80,
-                w: 7 + Math.random() * 5,
-                h: 9 + Math.random() * 6,
+                y: -20 - Math.random() * 140,
+                w: 6 + Math.random() * 6,
+                h: 4 + Math.random() * 5,
                 vx: (Math.random() - 0.5) * 4,
-                vy: 3 + Math.random() * 4,
-                rot: Math.random() * 360,
-                vrot: (Math.random() - 0.5) * 10,
+                vy: 2.5 + Math.random() * 4.5,
+                rot: Math.random() * Math.PI * 2,
+                vr: (Math.random() - 0.5) * 0.25,
                 color: colors[Math.floor(Math.random() * colors.length)]
             }));
-
             let frame = 0;
             function step() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 pieces.forEach(p => {
                     p.x += p.vx;
                     p.y += p.vy;
-                    p.rot += p.vrot;
+                    p.rot += p.vr;
                     ctx.save();
                     ctx.translate(p.x, p.y);
-                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.rotate(p.rot);
                     ctx.fillStyle = p.color;
                     ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
                     ctx.restore();
                 });
-                frame++;
-                if (frame < 110) requestAnimationFrame(step);
+                if (++frame < 110) requestAnimationFrame(step);
                 else ctx.clearRect(0, 0, canvas.width, canvas.height);
             }
             requestAnimationFrame(step);
         }
 
         /* ============================================================
-           PINGI ANIMATIONS & WEB AUDIO DING
+           HEADER: PINGI ANIMATIONS, THEME & TABS
            ============================================================ */
-        function playBellDing() {
-            try {
-                const Ctx = window.AudioContext || window.webkitAudioContext;
-                if (!Ctx) return;
-                if (!audioCtx) audioCtx = new Ctx();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const now = audioCtx.currentTime;
-                const osc1 = audioCtx.createOscillator();
-                const osc2 = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc1.type = 'sine';
-                osc2.type = 'triangle';
-                osc1.frequency.setValueAtTime(1318.5, now);
-                osc2.frequency.setValueAtTime(2637, now);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
-                osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
-                osc1.start(now); osc2.start(now);
-                osc1.stop(now + 0.56); osc2.stop(now + 0.56);
-            } catch (e) {}
-        }
-
-        function animatePingi(type) {
+        function animatePingi(mode = 'hop') {
             const body = document.getElementById('pingi-body-group');
             const bell = document.getElementById('pingi-antenna');
             const wl = document.getElementById('wing-l');
             const wr = document.getElementById('wing-r');
             const eyeR = document.getElementById('eye-right');
             const winkR = document.getElementById('eye-right-wink');
+            if (!body) return;
+
+            body.classList.remove('pingi-breathe', 'pingi-hop', 'pingi-dance');
+            void body.offsetWidth;
+            body.classList.add(mode === 'dance' ? 'pingi-dance' : 'pingi-hop');
 
             if (bell) {
-                bell.classList.remove('bell-ringing'); void bell.offsetWidth; bell.classList.add('bell-ringing');
-                setTimeout(() => bell.classList.remove('bell-ringing'), 700);
-            }
-            if (body) {
-                body.classList.remove('pingi-hop', 'pingi-dance', 'pingi-breathe'); void body.offsetWidth;
-                if (type === 'dance') {
-                    body.classList.add('pingi-dance');
-                    setTimeout(() => { body.classList.remove('pingi-dance'); body.classList.add('pingi-breathe'); }, 1700);
-                } else {
-                    body.classList.add('pingi-hop');
-                    setTimeout(() => { body.classList.remove('pingi-hop'); body.classList.add('pingi-breathe'); }, 600);
-                }
+                bell.classList.remove('bell-ringing');
+                void bell.offsetWidth;
+                bell.classList.add('bell-ringing');
             }
             if (wl && wr) {
-                wl.classList.remove('wiggle-left'); wr.classList.remove('wiggle-right'); void wl.offsetWidth;
-                wl.classList.add('wiggle-left'); wr.classList.add('wiggle-right');
-                setTimeout(() => { wl.classList.remove('wiggle-left'); wr.classList.remove('wiggle-right'); }, 600);
+                wl.classList.remove('wiggle-left');
+                wr.classList.remove('wiggle-right');
+                void wl.offsetWidth;
+                wl.classList.add('wiggle-left');
+                wr.classList.add('wiggle-right');
             }
-            if (eyeR && winkR && type !== 'dance') {
-                eyeR.style.display = 'none'; winkR.style.display = 'block';
+            if (eyeR && winkR && mode !== 'dance') {
+                eyeR.style.display = 'none';
+                winkR.style.display = 'block';
                 setTimeout(() => { eyeR.style.display = 'block'; winkR.style.display = 'none'; }, 420);
             }
+            setTimeout(() => {
+                body.classList.remove('pingi-hop', 'pingi-dance');
+                body.classList.add('pingi-breathe');
+                if (bell) bell.classList.remove('bell-ringing');
+                if (wl && wr) { wl.classList.remove('wiggle-left'); wr.classList.remove('wiggle-right'); }
+            }, mode === 'dance' ? 1750 : 680);
         }
 
-        function tapPingi(customPhrase) {
+        function tapPingi(customText) {
             playBellDing();
             animatePingi('hop');
-            const speechEl = document.getElementById('pingi-speech');
-            if (customPhrase) { speechEl.textContent = customPhrase; return; }
-            state.phraseIdx = (state.phraseIdx + 1) % PHRASES.length;
-            speechEl.textContent = PHRASES[state.phraseIdx];
-            saveState();
-        }
-
-        function triggerEmotion(kind) {
-            if (kind === 'hello') tapPingi('Привет, Кристина! Посмотри утренний астросовет и выбери смену — погнали 👋💙');
-            else if (kind === 'ping') tapPingi('Динь-динь! 🔔 Время сделать один маленький шаг к твоим целям.');
-            else if (kind === 'praise') tapPingi('Ты невероятная! Семья, такси, падел, СП и 100 дней — ты справляешься ✨');
-            else if (kind === 'dance') {
-                playBellDing(); animatePingi('dance'); launchConfetti();
-                document.getElementById('pingi-speech').textContent = 'Танцуем победный танец! Долг тает, море в июне всё ближе 🎉🌊';
+            const el = document.getElementById('pingi-speech');
+            if (!el) return;
+            if (customText) {
+                el.textContent = customText;
+            } else {
+                state.phraseIdx = (state.phraseIdx + 1) % PHRASES.length;
+                el.textContent = PHRASES[state.phraseIdx];
+                saveState();
             }
         }
 
-        /* ============================================================
-           THEME & MAIN TABS
-           ============================================================ */
+        function triggerEmotion(type) {
+            if (type === 'hello') {
+                tapPingi('Привет, Кристина! Я рядом — сделаем этот день спокойным и денежным 👋💙');
+            } else if (type === 'ping') {
+                tapPingi(`Динь-динь! У тебя сегодня День ${getCurrentDayNum()} из 100 — загляни в план 🔔`);
+            } else if (type === 'praise') {
+                tapPingi('Ты огромная молодец! Даже один маленький шаг сегодня двигает тебя к морю и свободе ✨');
+            } else if (type === 'dance') {
+                playBellDing();
+                animatePingi('dance');
+                launchConfetti();
+                document.getElementById('pingi-speech').textContent = 'Танцуем! Ты круче, чем думаешь! 🎉🐧';
+            }
+        }
+
         function applyTheme() {
-            document.documentElement.setAttribute('data-theme', state.theme);
+            document.documentElement.setAttribute('data-theme', state.theme || 'dark');
             const btn = document.getElementById('theme-btn');
             if (btn) btn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
         }
-        function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
+
         function switchTab(tab) {
             state.activeTab = tab;
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -2638,89 +2867,85 @@
             saveState();
             renderAstrology();
         }
+
         function toggleAstroExpand() {
             state.astroExpanded = !state.astroExpanded;
             saveState();
             renderAstrology();
         }
+
         function renderAstrology() {
-            document.getElementById('astro-btn-0').classList.toggle('active', state.astroOffset === 0);
+            const iso = addDays(getTodayISO(), state.astroOffset || 0);
+            const data = computeAstroForDate(iso);
+
+            document.getElementById('astro-btn-0').classList.toggle('active', (state.astroOffset || 0) === 0);
             document.getElementById('astro-btn-1').classList.toggle('active', state.astroOffset === 1);
 
-            const targetIso = addDays(getTodayISO(), state.astroOffset);
-            const a = computeAstroForDate(targetIso);
-
             document.getElementById('astro-pills').innerHTML = `
-                <span class="astro-pill">📅 ${a.dateLabel}</span>
-                <span class="astro-pill">${a.lunarDay} л.д. · ${a.phaseName}</span>
-                <span class="astro-pill">Луна в ${a.sign.name} ${a.sign.icon}</span>
-                <span class="astro-pill">День: ${a.ruler.planet}</span>
+                <span class="astro-pill">📅 ${data.dateLabel}</span>
+                <span class="astro-pill">🌙 ${data.lunarDay}-й лунный день</span>
+                <span class="astro-pill">${data.phaseName}</span>
+                <span class="astro-pill">${data.sign.icon} Луна в ${data.sign.name}</span>
+                <span class="astro-pill">День: ${data.ruler.planet}</span>
             `;
 
             document.getElementById('astro-summary').innerHTML = `
-                <div style="font-size:11.5px; font-weight:800; color:var(--mint); margin-bottom:4px;">🧭 ГЛАВНЫЙ СОВЕТ НА УТРО</div>
-                <div>${escapeHtml(a.morningAdvice)}</div>
+                <b>✨ Главный совет утра:</b> ${escapeHtml(data.morningAdvice)}
             `;
 
             const deepEl = document.getElementById('astro-deep');
             deepEl.classList.toggle('open', !!state.astroExpanded);
             deepEl.innerHTML = `
                 <div class="astro-block">
-                    <div class="astro-block-title">🌌 Астро-фон и аспект к твоей карте</div>
-                    <div>${escapeHtml(a.aspectText)} <b>${a.phaseName}</b>: ${escapeHtml(a.phaseAdvice)}. Управитель дня — <b>${a.ruler.planet}</b> (${a.ruler.theme}).</div>
+                    <div class="astro-block-title">🔮 Аспект к твоей карте (☉ Лев · ☽ Стрелец)</div>
+                    <div>${escapeHtml(data.aspectText)}</div>
+                    <div style="margin-top:4px; color:var(--text-muted);">Фаза: ${escapeHtml(data.phaseAdvice)}. Управитель дня (${data.ruler.planet}): ${escapeHtml(data.ruler.theme)}.</div>
                 </div>
                 <div class="astro-block">
-                    <div class="astro-block-title">💸 Деньги, такси и блог</div>
-                    <div>${escapeHtml(a.moneyBlogAdvice)}</div>
+                    <div class="astro-block-title">💰 Деньги, Такси, Блог и Падел</div>
+                    <div>${escapeHtml(data.moneyBlogAdvice)}</div>
                 </div>
                 <div class="astro-block">
-                    <div class="astro-block-title">💛 Семья, тело и душа</div>
-                    <div>${escapeHtml(a.familyBodyAdvice)}</div>
+                    <div class="astro-block-title">🏡 Семья, Тело и Ресурс</div>
+                    <div>${escapeHtml(data.familyBodyAdvice)}</div>
                 </div>
                 <div class="astro-block">
-                    <div class="astro-block-title">⚠️ Ловушка дня + 🔮 Настройка утра</div>
-                    <div>${escapeHtml(a.trapText)}</div>
-                    <div class="astro-mantra">🔮 ${escapeHtml(a.mantra)}</div>
+                    <div class="astro-block-title">⚠️ Ловушка дня</div>
+                    <div>${escapeHtml(data.trapText)}</div>
+                    <div class="astro-mantra">💫 Настройка дня: ${escapeHtml(data.mantra)}</div>
                 </div>
             `;
 
             document.getElementById('astro-expand-btn').textContent = state.astroExpanded
-                ? 'Свернуть разбор ▲'
+                ? 'Свернуть углубленный разбор ▲'
                 : 'Развернуть углубленный разбор ▼';
         }
 
         /* ============================================================
-           TAB 1B & 1C: SHIFT SELECTOR, HABITS & SCHEDULE
+           TAB 1B & 1C: SHIFT SELECTOR, ACTIVITY & HABITS
            ============================================================ */
         function selectTaxiShift(shiftKey) {
             state.taxiShift = shiftKey;
-            ensureShiftSchedule(shiftKey);
             saveState();
             renderShiftControls();
             renderSchedule();
-            tapPingi(SHIFT_COMMENTS[shiftKey]);
+            tapPingi(SHIFT_COMMENTS[shiftKey] || SHIFT_COMMENTS.morning_day);
         }
 
-        function selectActivity(actKey) {
-            state.dayActivity = actKey;
+        function selectActivity(act) {
+            state.dayActivity = act;
             saveState();
             renderShiftControls();
             renderSchedule();
-            if (actKey === 'padel') tapPingi('Добавил 🎾 Падел в 19:00 в твой вечерний блок!');
-            else if (actKey === 'tournament') tapPingi('Режим 🏆 Турнира активен!');
         }
 
         function renderShiftControls() {
             document.querySelectorAll('.shift-btn').forEach(b => b.classList.toggle('active', b.dataset.shift === state.taxiShift));
             document.querySelectorAll('.act-btn').forEach(b => b.classList.toggle('active', b.dataset.act === state.dayActivity));
-
             const warn = document.getElementById('overlap-warning');
-            const hasEveningTaxi = state.taxiShift === 'morning_evening' || state.taxiShift === 'evening_only';
-            if (state.dayActivity === 'padel' && hasEveningTaxi) {
-                warn.textContent = '⚠️ Конфликт: вечерняя смена такси пересекается с Паделом в 19:00! Лучше выбрать «🌅 Утро + День» или «☀️ Только день».';
-                warn.classList.add('show');
-            } else if (state.dayActivity === 'tournament' && state.taxiShift !== 'day_off') {
-                warn.textContent = '💡 Подсказка: в день турнира можно переключиться на «🌿 Без такси», чтобы сохранить силы.';
+            const isEveningTaxi = state.taxiShift === 'morning_evening' || state.taxiShift === 'evening_only';
+            if (isEveningTaxi && state.dayActivity === 'padel') {
+                warn.textContent = '⚠️ Вечерняя смена такси пересекается с паделом в 19:00 — лучше сдвинь линию на утро или день.';
                 warn.classList.add('show');
             } else {
                 warn.classList.remove('show');
@@ -2728,205 +2953,151 @@
         }
 
         function renderHabits() {
-            document.getElementById('habits-row').innerHTML = HABITS_DEF.map(h => `
-                <button class="habit-btn ${state.habits[h.id] ? 'active' : ''}" onclick="toggleHabit('${h.id}')">
-                    <span class="habit-icon">${h.icon}</span>
-                    <span class="habit-label">${h.label}</span>
-                </button>
-            `).join('');
-        }
-        function toggleHabit(id) {
-            const next = !state.habits[id];
-            state.habits[id] = next;
-            state.habitTotals[id] = Math.max(0, (state.habitTotals[id] || 0) + (next ? 1 : -1));
-            saveState(); renderHabits(); renderHabitStats();
-            if (next) { playBellDing(); animatePingi('hop'); }
-        }
-
-        function renderSchedule() {
-            const baseList = ensureShiftSchedule(state.taxiShift);
-            const displayList = [...baseList];
-            if (state.dayActivity === 'padel') {
-                displayList.push({ id: 'act_padel', block: 'evening', time: '19:00', title: '🎾 Падел (Вт тренировка / Чт «Американо»)', done: !!state.habits.padelActDone, isVirtual: true });
-            } else if (state.dayActivity === 'tournament') {
-                displayList.push({ id: 'act_tournament', block: 'lunch', time: '11:00', title: '🏆 Падел-турнир выходного дня (вода, бананы, 15% в Пулл)', done: !!state.habits.tournActDone, isVirtual: true });
-            }
-
-            document.getElementById('schedule-container').innerHTML = BLOCKS_DEF.map(block => {
-                const items = displayList.filter(t => t.block === block.id).sort((a, b) => a.time.localeCompare(b.time));
-                const doneCnt = items.filter(t => t.done).length;
+            document.getElementById('habits-row').innerHTML = HABITS_DEF.map(h => {
+                const active = !!state.habits[h.id];
                 return `
-                    <section class="block-card">
-                        <div class="block-header">
-                            <span class="block-title">${block.title}</span>
-                            <span class="block-sub">${block.sub} · ${doneCnt}/${items.length}</span>
-                        </div>
-                        <div class="task-list">
-                            ${items.length === 0 ? `<div style="font-size:12px; color:var(--text-muted); padding:4px;">Нет задач</div>` : items.map(t => `
-                                <div class="task-item ${t.done ? 'done' : ''}">
-                                    <button class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')" aria-label="Выполнить">${t.done ? '✓' : ''}</button>
-                                    <span class="time-pill">${escapeHtml(t.time)}</span>
-                                    <span class="task-text">${escapeHtml(t.title)}</span>
-                                    ${t.isVirtual ? '' : `<button class="edit-btn" onclick="openTaskModal('${t.id}')" aria-label="Редактировать">✏️</button>`}
-                                </div>
-                            `).join('')}
-                        </div>
-                    </section>
+                    <button class="habit-btn ${active ? 'active' : ''}" onclick="toggleHabit('${h.id}')">
+                        <span class="habit-icon">${h.icon}</span>
+                        <span class="habit-label">${h.label}</span>
+                    </button>
                 `;
             }).join('');
         }
 
-        function toggleTask(id) {
-            if (id === 'act_padel') { state.habits.padelActDone = !state.habits.padelActDone; saveState(); renderSchedule(); if (state.habits.padelActDone) playBellDing(); return; }
-            if (id === 'act_tournament') { state.habits.tournActDone = !state.habits.tournActDone; saveState(); renderSchedule(); if (state.habits.tournActDone) playBellDing(); return; }
-            const item = ensureShiftSchedule(state.taxiShift).find(t => t.id === id);
-            if (!item) return;
-            item.done = !item.done; saveState(); renderSchedule();
-            if (item.done) playBellDing();
-        }
-
-        function openTaskModal(id) {
-            editingTaskId = id || null;
-            const delBtn = document.getElementById('m-delete');
-            if (editingTaskId) {
-                const t = ensureShiftSchedule(state.taxiShift).find(x => x.id === editingTaskId);
-                if (!t) return;
-                document.getElementById('modal-title').textContent = 'Редактировать задачу';
-                document.getElementById('m-time').value = t.time;
-                document.getElementById('m-block').value = t.block;
-                document.getElementById('m-title').value = t.title;
-                delBtn.style.display = 'inline-block';
-            } else {
-                document.getElementById('modal-title').textContent = 'Новая задача';
-                document.getElementById('m-time').value = '16:00';
-                document.getElementById('m-block').value = 'evening';
-                document.getElementById('m-title').value = '';
-                delBtn.style.display = 'none';
-            }
-            openModal('task-modal');
-        }
-
-        function saveTaskModal() {
-            const time = document.getElementById('m-time').value || '12:00';
-            const block = document.getElementById('m-block').value || 'evening';
-            const title = document.getElementById('m-title').value.trim();
-            if (!title) { showToast('Введи название задачи'); return; }
-            const list = ensureShiftSchedule(state.taxiShift);
-            if (editingTaskId) {
-                const t = list.find(x => x.id === editingTaskId);
-                if (t) { t.time = time; t.block = block; t.title = title; }
-            } else {
-                list.push({ id: 't_' + Date.now(), block, time, title, done: false });
-            }
-            saveState(); closeModal('task-modal'); renderSchedule(); showToast('Сохранено!');
-        }
-
-        function deleteTask() {
-            if (!editingTaskId) return;
-            state.schedulesByShift[state.taxiShift] = ensureShiftSchedule(state.taxiShift).filter(t => t.id !== editingTaskId);
-            saveState(); closeModal('task-modal'); renderSchedule(); showToast('Задача удалена');
-        }
-
-        function confirmResetSchedule() {
-            state.schedulesByShift[state.taxiShift] = buildShiftTemplate(state.taxiShift, getCurrentDayNum());
-            saveState(); closeModal('reset-schedule-modal'); renderSchedule(); showToast('Расписание сброшено 🔄');
+        function toggleHabit(id) {
+            const was = !!state.habits[id];
+            state.habits[id] = !was;
+            state.habitTotals[id] = Math.max(0, (state.habitTotals[id] || 0) + (was ? -1 : 1));
+            saveState();
+            renderHabits();
+            renderHabitStats();
+            if (!was) playBellDing();
         }
 
         /* ============================================================
-           TAB 1D: TAXI HUB (BANK + LOG SHIFT + WEEKLY ANALYTICS)
+           TAB 1D: TAXI HUB (BANK, SHIFT LOG, WEEKLY ANALYTICS)
            ============================================================ */
         function switchTaxiSubtab(sub) {
             state.taxiSubtab = sub;
             document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
             document.querySelectorAll('.subtab-panel').forEach(p => p.classList.toggle('active', p.id === 'taxi-sub-' + sub));
+            if (sub === 'log') {
+                updateShiftPreview();
+                renderWeekShiftsList();
+            } else if (sub === 'analytics') {
+                renderTaxiAnalytics();
+            } else {
+                renderTaxiBank();
+            }
             saveState();
-            if (sub === 'log') renderWeekShiftsList();
-            if (sub === 'analytics') renderWeeklyAnalytics();
+        }
+
+        function toggleBankSettings() {
+            const el = document.getElementById('bank-settings');
+            el.classList.toggle('open');
+            if (el.classList.contains('open')) {
+                document.getElementById('bs-limit').value = state.taxiBank.weeklyLimit;
+                document.getElementById('bs-shift').value = state.taxiBank.stdShift;
+            }
+        }
+
+        function saveBankSettings() {
+            state.taxiBank.weeklyLimit = Math.max(1, parseFloat(document.getElementById('bs-limit').value) || 30);
+            state.taxiBank.stdShift = Math.max(1, parseFloat(document.getElementById('bs-shift').value) || 5);
+            document.getElementById('bank-settings').classList.remove('open');
+            saveState();
+            renderTaxiBank();
+            showToast('Настройки банка сохранены');
+        }
+
+        function selectBankDay(idx) {
+            if (idx === 6) {
+                tapPingi('Воскресенье — выходной без такси! Отдыхай, восстанавливай силы 🌿');
+                return;
+            }
+            state.taxiBank.selectedDay = idx;
+            saveState();
+            renderTaxiBank();
+        }
+
+        function adjustTaxiHours(delta) {
+            const idx = state.taxiBank.selectedDay;
+            state.taxiBank.hours[idx] = Math.max(0, Math.round((state.taxiBank.hours[idx] + delta) * 10) / 10);
+            saveState();
+            renderTaxiBank();
+            if (delta > 0) playBellDing();
+        }
+
+        function setFullShift() {
+            const idx = state.taxiBank.selectedDay;
+            state.taxiBank.hours[idx] = state.taxiBank.stdShift;
+            saveState();
+            renderTaxiBank();
+            playBellDing();
+            showToast(`Засчитана полная смена ${formatHours(state.taxiBank.stdShift)} ч 🚕`);
+        }
+
+        function confirmResetWeek() {
+            state.taxiBank.hours = [0, 0, 0, 0, 0, 0];
+            saveState();
+            closeModal('reset-week-modal');
+            renderTaxiBank();
+            showToast('Банк часов на неделю обнулён 🔄');
         }
 
         function renderTaxiBank() {
             const tb = state.taxiBank;
-            const total = tb.hours.reduce((acc, v) => acc + (Number(v) || 0), 0);
-            const left = Math.max(0, tb.weeklyLimit - total);
+            const total = tb.hours.reduce((s, x) => s + (Number(x) || 0), 0);
+            const left = Math.max(0, Math.round((tb.weeklyLimit - total) * 10) / 10);
             const pct = tb.weeklyLimit > 0 ? Math.min(100, Math.round((total / tb.weeklyLimit) * 100)) : 0;
 
             document.getElementById('bank-done-label').textContent = `Откатано: ${formatHours(total)} ч из ${formatHours(tb.weeklyLimit)} ч`;
-            document.getElementById('bank-left-label').textContent = left > 0 ? `Осталось: ${formatHours(left)} ч` : 'Норма закрыта! 🎉';
+            document.getElementById('bank-left-label').textContent = total > tb.weeklyLimit
+                ? `Сверх лимита: +${formatHours(total - tb.weeklyLimit)} ч`
+                : `Осталось: ${formatHours(left)} ч`;
             document.getElementById('bank-progress-bar').style.width = pct + '%';
             document.getElementById('full-shift-btn').textContent = `Полная (${formatHours(tb.stdShift)}ч)`;
-            document.getElementById('bs-limit').value = tb.weeklyLimit;
-            document.getElementById('bs-shift').value = tb.stdShift;
 
-            document.getElementById('week-days-row').innerHTML = WEEKDAYS.slice(0, 6).map((name, i) => `
-                <button class="wday-btn ${i === tb.selectedDay ? 'selected' : ''}" onclick="selectTaxiDay(${i})">
-                    <span class="wday-name">${name}</span>
-                    <span class="wday-hrs">${formatHours(tb.hours[i])}ч</span>
-                </button>
-            `).join('') + `
-                <button class="wday-btn sunday" type="button" onclick="showToast('Воскресенье — выходной без такси 🌿')">
-                    <span class="wday-name">Вс</span>
-                    <span class="wday-hrs">Вых 🌿</span>
-                </button>
+            document.getElementById('week-days-row').innerHTML = WEEKDAYS.map((name, i) => {
+                if (i === 6) {
+                    return `<button class="wday-btn sunday" onclick="selectBankDay(6)"><span class="wday-name">Вс</span><span class="wday-hrs">Вых 🌿</span></button>`;
+                }
+                const hrs = tb.hours[i] || 0;
+                return `
+                    <button class="wday-btn ${tb.selectedDay === i ? 'selected' : ''}" onclick="selectBankDay(${i})">
+                        <span class="wday-name">${name}</span>
+                        <span class="wday-hrs">${formatHours(hrs)} ч</span>
+                    </button>
+                `;
+            }).join('');
+
+            const selHrs = tb.hours[tb.selectedDay] || 0;
+            const diffFromStd = Math.round((tb.stdShift - selHrs) * 10) / 10;
+            const remWorkDays = Math.max(1, 6 - tb.selectedDay);
+            const avgNeeded = Math.round((left / remWorkDays) * 10) / 10;
+            const carryNote = diffFromStd > 0
+                ? `В запасе с этого дня: <b>+${formatHours(diffFromStd)} ч</b> (переносится на другие дни)`
+                : (diffFromStd < 0 ? `Перевыполнение смены: <b>+${formatHours(Math.abs(diffFromStd))} ч</b> в плюс к неделе 🔥` : `Полная смена закрыта идеально! ✅`);
+
+            document.getElementById('bank-info-box').innerHTML = `
+                <div>Выбран день: <b>${WEEKDAYS[tb.selectedDay]}</b> · Откатано: <b>${formatHours(selHrs)} ч</b></div>
+                <div>${carryNote}</div>
+                <div style="color:var(--text-muted);">Чтобы закрыть лимит к субботе: ~<b>${formatHours(avgNeeded)} ч/день</b></div>
             `;
-
-            const selHours = tb.hours[tb.selectedDay] || 0;
-            const dayName = WEEKDAYS[tb.selectedDay];
-            const remainingWorkDays = Math.max(1, 6 - tb.selectedDay);
-            const avgNeeded = left / remainingWorkDays;
-            const diffFromStd = tb.stdShift - selHours;
-
-            let reserveNote = '';
-            if (selHours === 0) reserveNote = `День ${dayName}: часы ещё не записаны.`;
-            else if (diffFromStd > 0) reserveNote = `В ${dayName} откатано ${formatHours(selHours)} ч — запас <b>+${formatHours(diffFromStd)} ч</b> переходит на другие дни.`;
-            else if (diffFromStd < 0) reserveNote = `В ${dayName} откатано ${formatHours(selHours)} ч — опережение на <b>${formatHours(Math.abs(diffFromStd))} ч</b>! 🔥`;
-            else reserveNote = `В ${dayName} закрыта полная смена (${formatHours(selHours)} ч) ✅`;
-
-            const avgLine = left > 0
-                ? `Чтобы закрыть ${formatHours(tb.weeklyLimit)} ч до воскресенья: в среднем <b>${formatHours(avgNeeded)} ч/день</b>.`
-                : 'Недельный план по часам выполнен! Можно спокойно отдыхать 💚';
-
-            document.getElementById('bank-info-box').innerHTML = `<div>${reserveNote}</div><div style="color:var(--text-muted);">${avgLine}</div>`;
         }
 
-        function selectTaxiDay(idx) { state.taxiBank.selectedDay = idx; saveState(); renderTaxiBank(); }
-        function adjustTaxiHours(delta) {
-            const i = state.taxiBank.selectedDay;
-            state.taxiBank.hours[i] = Math.round(Math.max(0, Math.min(16, (Number(state.taxiBank.hours[i]) || 0) + delta)) * 10) / 10;
-            saveState(); renderTaxiBank();
-        }
-        function setFullShift() {
-            state.taxiBank.hours[state.taxiBank.selectedDay] = state.taxiBank.stdShift;
-            saveState(); renderTaxiBank(); showToast(`Записана смена ${formatHours(state.taxiBank.stdShift)} ч`);
-        }
-        function toggleBankSettings() { document.getElementById('bank-settings').classList.toggle('open'); }
-        function saveBankSettings() {
-            state.taxiBank.weeklyLimit = Math.max(5, parseFloat(document.getElementById('bs-limit').value) || 30);
-            state.taxiBank.stdShift = Math.max(1, parseFloat(document.getElementById('bs-shift').value) || 5);
-            saveState(); toggleBankSettings(); renderTaxiBank(); renderWeeklyAnalytics();
-            showToast('Настройки банка сохранены');
-        }
-        function confirmResetWeek() {
-            state.taxiBank.hours = [0, 0, 0, 0, 0, 0];
-            saveState(); closeModal('reset-week-modal'); renderTaxiBank();
-            showToast('Банк часов обнулён 🔄');
-        }
-
-        // Sub-tab 2: Log Shift
         function updateShiftPreview() {
-            const hrs = parseFloat(document.getElementById('sl-hours')?.value) || 0;
-            const gross = parseFloat(document.getElementById('sl-gross')?.value) || 0;
-            const fuel = parseFloat(document.getElementById('sl-fuel')?.value) || 0;
-            const comm = parseFloat(document.getElementById('sl-comm')?.value) || 0;
-            const other = parseFloat(document.getElementById('sl-other')?.value) || 0;
-            const net = gross - fuel - comm - other;
-            const rate = hrs > 0 ? net / hrs : 0;
+            const h = parseFloat(document.getElementById('sl-hours')?.value) || 0;
+            const g = parseFloat(document.getElementById('sl-gross')?.value) || 0;
+            const f = parseFloat(document.getElementById('sl-fuel')?.value) || 0;
+            const c = parseFloat(document.getElementById('sl-comm')?.value) || 0;
+            const o = parseFloat(document.getElementById('sl-other')?.value) || 0;
+            const net = g - f - c - o;
+            const rate = h > 0 ? Math.round(net / h) : 0;
             const netEl = document.getElementById('sl-net-preview');
-            if (netEl) {
-                netEl.textContent = formatMoney(net);
-                netEl.style.color = net >= 0 ? 'var(--mint)' : 'var(--rose)';
-            }
             const rateEl = document.getElementById('sl-rate-preview');
-            if (rateEl) rateEl.textContent = `${Math.round(rate).toLocaleString('ru-RU')} ₽/ч`;
+            if (netEl) netEl.textContent = formatMoney(net);
+            if (rateEl) rateEl.textContent = `${rate.toLocaleString('ru-RU')} ₽/ч`;
         }
 
         function saveShiftLog() {
@@ -2943,19 +3114,15 @@
                 showToast('Укажи часы и выручку грязными');
                 return;
             }
-            const net = gross - fuel - comm - other;
+
             state.shiftLogs.unshift({
-                id: 'sl_' + Date.now(),
-                date, type, hours, gross, fuel, comm, other, net, note
+                id: 'sh_' + Date.now(),
+                date, type, hours, gross, fuel, comm, other, note
             });
 
-            // Auto-add hours to current week's Taxi Hour Bank if within current Mon-Sat
-            const curMon = getMondayOfWeek(getTodayISO());
-            if (getMondayOfWeek(date) === curMon) {
-                const dayIdx = getMonIndex(date);
-                if (dayIdx >= 0 && dayIdx < 6) {
-                    state.taxiBank.hours[dayIdx] = Math.round(((Number(state.taxiBank.hours[dayIdx]) || 0) + hours) * 10) / 10;
-                }
+            const monIdx = getMonIndex(date);
+            if (monIdx < 6 && getMondayOfWeek(date) === getMondayOfWeek(getTodayISO())) {
+                state.taxiBank.hours[monIdx] = Math.round(((state.taxiBank.hours[monIdx] || 0) + hours) * 10) / 10;
             }
 
             document.getElementById('sl-gross').value = '';
@@ -2964,300 +3131,870 @@
             document.getElementById('sl-other').value = '';
             document.getElementById('sl-note').value = '';
             updateShiftPreview();
-
             saveState();
             renderTaxiBank();
             renderWeekShiftsList();
-            renderWeeklyAnalytics();
             playBellDing();
-            animatePingi('hop');
-            tapPingi(`Смена записана! Чистыми ${formatMoney(net)} (${Math.round(net / hours)} ₽/ч) — часы уже в банке 🚕✨`);
-            showToast('Смена сохранена! 💾');
+            showToast('Смена сохранена и добавлена в банк! 🚕');
         }
 
         function deleteShiftLog(id) {
-            state.shiftLogs = state.shiftLogs.filter(s => s.id !== id);
+            state.shiftLogs = state.shiftLogs.filter(x => x.id !== id);
             saveState();
             renderWeekShiftsList();
-            renderWeeklyAnalytics();
-            showToast('Смена удалена');
+            renderTaxiAnalytics();
+            showToast('Запись смены удалена');
         }
 
         function renderWeekShiftsList() {
             const curMon = getMondayOfWeek(getTodayISO());
-            const weekLogs = state.shiftLogs.filter(s => getMondayOfWeek(s.date) === curMon);
-            const el = document.getElementById('week-shifts-list');
-            if (!el) return;
-            if (weekLogs.length === 0) {
-                el.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:4px;">На этой неделе смены ещё не записаны.</div>`;
+            const items = state.shiftLogs.filter(s => getMondayOfWeek(s.date) === curMon);
+            const container = document.getElementById('week-shifts-list');
+            if (!container) return;
+            if (items.length === 0) {
+                container.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:4px;">Пока нет записанных смен на этой неделе.</div>`;
                 return;
             }
-            el.innerHTML = weekLogs.map(s => {
-                const d = parseISODate(s.date);
-                const wd = WEEKDAYS[getMonIndex(s.date)];
-                const rate = s.hours > 0 ? Math.round(s.net / s.hours) : 0;
+            container.innerHTML = items.map(s => {
+                const net = s.gross - s.fuel - s.comm - s.other;
+                const rate = s.hours > 0 ? Math.round(net / s.hours) : 0;
+                const dt = parseISODate(s.date);
+                const dLabel = `${WEEKDAYS[getMonIndex(s.date)]}, ${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]}`;
                 return `
                     <div class="shift-log-item">
-                        <div style="min-width:0;">
-                            <div style="font-size:12.5px; font-weight:800;">${wd}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} · ${escapeHtml(s.type)}</div>
-                            <div style="font-size:11.5px; color:var(--text-muted);">${formatHours(s.hours)} ч · Чистыми <b style="color:var(--mint);">${formatMoney(s.net)}</b> (${rate} ₽/ч)${s.note ? ' · ' + escapeHtml(s.note) : ''}</div>
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:12.5px; font-weight:800;">${dLabel} · ${escapeHtml(s.type)} (${formatHours(s.hours)} ч)</div>
+                            <div style="font-size:11.5px; color:var(--mint); font-weight:700;">Чистыми: ${formatMoney(net)} · ${rate.toLocaleString('ru-RU')} ₽/ч</div>
+                            ${s.note ? `<div style="font-size:11px; color:var(--text-muted);">${escapeHtml(s.note)}</div>` : ''}
                         </div>
-                        <button class="del-btn" onclick="deleteShiftLog('${s.id}')" aria-label="Удалить">✕</button>
+                        <button class="del-btn" onclick="deleteShiftLog('${s.id}')">✕</button>
                     </div>
                 `;
             }).join('');
         }
 
-        // Sub-tab 3: Weekly Analytics
         function shiftAnalyticsWeek(delta) {
             state.analyticsWeekOffset = (state.analyticsWeekOffset || 0) + delta;
             saveState();
-            renderWeeklyAnalytics();
+            renderTaxiAnalytics();
         }
 
-        function getAnalyticsData() {
-            const baseMon = getMondayOfWeek(getTodayISO());
-            const targetMon = addDays(baseMon, (state.analyticsWeekOffset || 0) * 7);
+        function getAnalyticsWeekData() {
+            const targetMon = addDays(getMondayOfWeek(getTodayISO()), (state.analyticsWeekOffset || 0) * 7);
             const logs = state.shiftLogs.filter(s => getMondayOfWeek(s.date) === targetMon);
-
-            const totalHours = logs.reduce((a, s) => a + (Number(s.hours) || 0), 0);
-            const totalGross = logs.reduce((a, s) => a + (Number(s.gross) || 0), 0);
-            const totalExpenses = logs.reduce((a, s) => a + (Number(s.fuel) || 0) + (Number(s.comm) || 0) + (Number(s.other) || 0), 0);
-            const totalNet = logs.reduce((a, s) => a + (Number(s.net) || 0), 0);
-            const avgRate = totalHours > 0 ? Math.round(totalNet / totalHours) : 0;
-            const expRatio = totalGross > 0 ? Math.round((totalExpenses / totalGross) * 100) : 0;
-
+            let totalH = 0, totalGross = 0, totalExp = 0, totalNet = 0;
             const byDay = Array.from({ length: 6 }, () => ({ net: 0, hours: 0 }));
             const byType = {};
 
             logs.forEach(s => {
+                const exp = (s.fuel || 0) + (s.comm || 0) + (s.other || 0);
+                const net = (s.gross || 0) - exp;
+                totalH += s.hours || 0;
+                totalGross += s.gross || 0;
+                totalExp += exp;
+                totalNet += net;
                 const idx = getMonIndex(s.date);
-                if (idx >= 0 && idx < 6) {
-                    byDay[idx].net += Number(s.net) || 0;
-                    byDay[idx].hours += Number(s.hours) || 0;
+                if (idx < 6) {
+                    byDay[idx].net += net;
+                    byDay[idx].hours += s.hours || 0;
                 }
                 if (!byType[s.type]) byType[s.type] = { net: 0, hours: 0, count: 0 };
-                byType[s.type].net += Number(s.net) || 0;
-                byType[s.type].hours += Number(s.hours) || 0;
+                byType[s.type].net += net;
+                byType[s.type].hours += s.hours || 0;
                 byType[s.type].count += 1;
             });
 
-            const typeStats = Object.keys(byType).map(type => ({
-                type,
-                count: byType[type].count,
-                hours: byType[type].hours,
-                net: byType[type].net,
-                rate: byType[type].hours > 0 ? Math.round(byType[type].net / byType[type].hours) : 0
-            })).sort((a, b) => b.rate - a.rate);
-
-            return { targetMon, logs, totalHours, totalGross, totalExpenses, totalNet, avgRate, expRatio, byDay, typeStats };
+            const avgRate = totalH > 0 ? Math.round(totalNet / totalH) : 0;
+            const expPct = totalGross > 0 ? Math.round((totalExp / totalGross) * 100) : 0;
+            return { targetMon, logs, totalH, totalGross, totalExp, totalNet, avgRate, expPct, byDay, byType };
         }
 
-        function renderWeeklyAnalytics() {
-            const d = getAnalyticsData();
+        function renderTaxiAnalytics() {
+            const d = getAnalyticsWeekData();
             const off = state.analyticsWeekOffset || 0;
-            document.getElementById('an-week-title').textContent = off === 0 ? 'Текущая неделя' : (off === -1 ? 'Прошлая неделя' : (off === 1 ? 'Следующая неделя' : `Неделя (${off > 0 ? '+' : ''}${off})`));
+            document.getElementById('an-week-title').textContent = off === 0 ? 'Текущая неделя' : (off === -1 ? 'Прошлая неделя' : `Неделя (${off > 0 ? '+' + off : off})`);
             document.getElementById('an-week-range').textContent = formatWeekRange(d.targetMon);
 
-            document.getElementById('an-kpi-hours').textContent = `${formatHours(d.totalHours)} / ${formatHours(state.taxiBank.weeklyLimit)} ч`;
+            document.getElementById('an-kpi-hours').textContent = `${formatHours(d.totalH)} / ${formatHours(state.taxiBank.weeklyLimit)} ч`;
             document.getElementById('an-kpi-net').textContent = formatMoney(d.totalNet);
             document.getElementById('an-kpi-rate').textContent = `${d.avgRate.toLocaleString('ru-RU')} ₽/ч`;
-            const expEl = document.getElementById('an-kpi-exp');
-            expEl.textContent = `${d.expRatio}%`;
-            expEl.style.color = d.expRatio > 30 ? 'var(--rose)' : 'var(--indigo)';
+            document.getElementById('an-kpi-exp').textContent = `${d.expPct}%`;
 
-            // Bar Chart
             const maxNet = Math.max(1000, ...d.byDay.map(x => x.net));
             document.getElementById('an-bar-chart').innerHTML = d.byDay.map((day, i) => {
-                const hPct = day.net > 0 ? Math.max(10, Math.round((day.net / maxNet) * 74)) : 4;
-                const valText = day.net > 0 ? `${(day.net / 1000).toFixed(1)}к` : '—';
+                const hPct = day.net > 0 ? Math.max(12, Math.round((day.net / maxNet) * 72)) : 4;
+                const shortNet = day.net >= 1000 ? (day.net / 1000).toFixed(1).replace('.0', '') + 'к' : (day.net > 0 ? day.net : '—');
                 return `
                     <div class="bar-col">
-                        <span class="bar-val">${valText}</span>
-                        <div class="bar-fill" style="height:${hPct}%; opacity:${day.net > 0 ? 1 : 0.25};"></div>
+                        <span class="bar-val">${shortNet}</span>
+                        <div class="bar-fill" style="height:${hPct}px; opacity:${day.net > 0 ? 1 : 0.25};"></div>
                         <span class="bar-day">${WEEKDAYS[i]}</span>
-                        <span class="bar-hrs">${formatHours(day.hours)}ч</span>
+                        <span class="bar-hrs">${day.hours > 0 ? formatHours(day.hours) + 'ч' : '·'}</span>
                     </div>
                 `;
             }).join('');
 
-            // Shift Comparison
-            const compEl = document.getElementById('an-shift-compare');
-            if (d.typeStats.length === 0) {
-                compEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:4px;">Запиши хотя бы 1 смену во вкладке «➕ Записать смену», чтобы сравнить доходность.</div>`;
+            const typeArr = Object.entries(d.byType).map(([type, v]) => ({
+                type,
+                rate: v.hours > 0 ? Math.round(v.net / v.hours) : 0,
+                hours: v.hours,
+                count: v.count
+            })).sort((a, b) => b.rate - a.rate);
+
+            const cmpEl = document.getElementById('an-shift-compare');
+            if (typeArr.length === 0) {
+                cmpEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Запиши хотя бы 1 смену во вкладке «➕ Записать смену», чтобы увидеть сравнение.</div>`;
             } else {
-                compEl.innerHTML = d.typeStats.map((st, idx) => `
+                cmpEl.innerHTML = typeArr.map((t, idx) => `
                     <div class="shift-compare-row ${idx === 0 ? 'best' : ''}">
-                        <span><b>${idx === 0 ? '🏆 ' : ''}${escapeHtml(st.type)}</b> (${st.count} см · ${formatHours(st.hours)} ч)</span>
-                        <span style="font-weight:800; color:${idx === 0 ? 'var(--amber)' : 'var(--mint)'};">${st.rate.toLocaleString('ru-RU')} ₽/ч</span>
+                        <span>${idx === 0 ? '🏆 ' : ''}${escapeHtml(t.type)} (${t.count} см · ${formatHours(t.hours)} ч)</span>
+                        <b>${t.rate.toLocaleString('ru-RU')} ₽/ч</b>
                     </div>
                 `).join('');
             }
 
-            // Pingi Insights
             const insights = [];
             if (d.logs.length === 0) {
-                insights.push('За эту неделю пока нет записанных смен. Заноси итог сразу после линии (15 секунд) — и я соберу точный разбор, какие смены приносят тебе максимум денег!');
+                insights.push('🐧 Записывай смены после линии — в воскресенье соберу для тебя честный разбор: какие часы дают максимум ₽/ч и сколько уходит на расходы.');
             } else {
-                if (d.typeStats.length >= 2) {
-                    const best = d.typeStats[0];
-                    const worst = d.typeStats[d.typeStats.length - 1];
-                    const diff = best.rate - worst.rate;
-                    insights.push(`🏆 Лучший формат недели — <b>${best.type}</b> (${best.rate} ₽/ч), это на <b>+${diff} ₽/ч</b> выгоднее, чем «${worst.type}».`);
-                } else if (d.typeStats.length === 1) {
-                    insights.push(`🏆 Пока лучший формат — <b>${d.typeStats[0].type}</b> со средним доходом <b>${d.typeStats[0].rate} ₽/ч</b>.`);
-                }
-                if (d.expRatio > 30) {
-                    insights.push(`⚠️ Доля расходов <b>${d.expRatio}%</b> (выше 30%). Проверь траты на топливо, комиссию и мойку — тут можно сохранить лишние 1 500–2 500 ₽.`);
-                } else {
-                    insights.push(`✅ Отличный контроль расходов: всего <b>${d.expRatio}%</b> от выручки.`);
-                }
-                const hrDiff = d.totalHours - state.taxiBank.weeklyLimit;
-                if (hrDiff >= 0) insights.push(`⏱ Лимит <b>${formatHours(state.taxiBank.weeklyLimit)} ч</b> выполнен (запас +${formatHours(hrDiff)} ч)!`);
-                else insights.push(`⏱ До недельной нормы ${formatHours(state.taxiBank.weeklyLimit)} ч осталось <b>${formatHours(Math.abs(hrDiff))} ч</b>.`);
-
-                const pacePct = Math.min(100, Math.round((d.totalNet / 18000) * 100));
-                insights.push(`🎯 Темп к цели 360 000 ₽ до июня (~18 000 ₽/нед): закрыто <b>${pacePct}%</b> (${formatMoney(d.totalNet)}).`);
+                if (typeArr[0]) insights.push(`🏆 Самая выгодная смена недели: <b>${escapeHtml(typeArr[0].type)}</b> (${typeArr[0].rate.toLocaleString('ru-RU')} ₽/ч).`);
+                if (d.expPct > 30) insights.push(`⛽ Расходы составили <b>${d.expPct}%</b> от выручки — проверь заправку и комиссию.`);
+                else insights.push(`✅ Отличный контроль расходов: всего <b>${d.expPct}%</b> от выручки.`);
+                const toGoals = Math.round(d.totalNet * 0.35);
+                insights.push(`💰 Рекомендация Пинги: отложи <b>${formatMoney(toGoals)}</b> (35%) в Долг и Море.`);
             }
-
-            document.getElementById('an-insights').innerHTML = `
-                <div style="font-weight:800; color:var(--mint);">🧠 Выводы Пинги за неделю</div>
-                ${insights.map(line => `<div>• ${line}</div>`).join('')}
-            `;
+            document.getElementById('an-insights').innerHTML = insights.map(x => `<div>${x}</div>`).join('');
         }
 
         function copyWeeklyTaxiSummary() {
-            const d = getAnalyticsData();
-            const best = d.typeStats[0] ? `${d.typeStats[0].type} (${d.typeStats[0].rate} ₽/ч)` : '—';
-            const text = `🚕 Итоги недели в такси (${formatWeekRange(d.targetMon)}):\n• Откатала: ${formatHours(d.totalHours)} ч из ${formatHours(state.taxiBank.weeklyLimit)} ч\n• Выручка грязными: ${formatMoney(d.totalGross)}\n• Чистыми: ${formatMoney(d.totalNet)} (в среднем ${d.avgRate} ₽/ч)\n• Расходы: ${d.expRatio}%\n• Самая выгодная смена: ${best}\n\nИщете честный таксопарк без скрытых списаний — пишите «ПАРК» в директ!`;
-            copyToClipboard(text, 'Итог недели скопирован для Reels! 📋');
+            const d = getAnalyticsWeekData();
+            const txt = `Итог недели в такси Оренбурга (${formatWeekRange(d.targetMon)}):\n⏱ Часов: ${formatHours(d.totalH)} ч\n💵 Выручка: ${formatMoney(d.totalGross)}\n⛽ Расходы: ${formatMoney(d.totalExp)} (${d.expPct}%)\n💰 Чистыми на руки: ${formatMoney(d.totalNet)}\n⚡ Средний доход: ${d.avgRate.toLocaleString('ru-RU')} ₽/ч\n\nХочешь катать в честном парке без скрытых списаний — пиши «ПАРК» в директ 🚕`;
+            copyToClipboard(txt, 'Итог недели скопирован! 📋');
         }
 
         /* ============================================================
-           TAB 1F: EVENING PREP
+           TAB 1E: DATED EVENTS, SCHEDULE BLOCKS & TASK MODAL
            ============================================================ */
-        function getPrepItemsForDay(dayIdx) {
-            const baseItems = (dayIdx === 4 || dayIdx === 5) ? EVENING_PREP_BASE_WEEKEND : EVENING_PREP_BASE_WEEKDAY;
-            const dayDef = EVENING_PREP_BY_DAY[dayIdx] || EVENING_PREP_BY_DAY[0];
-            const customItems = (state.eveningPrep.customByDay && state.eveningPrep.customByDay[dayIdx]) || [];
-            return { baseItems, dayItems: dayDef.items, customItems, banner: dayDef.banner };
+        function getRelativeDateBadge(iso) {
+            const diff = diffDays(getTodayISO(), iso);
+            const dt = parseISODate(iso);
+            const shortDate = `${WEEKDAYS[getMonIndex(iso)]}, ${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]}`;
+            if (diff === 0) return { label: `Сегодня · ${shortDate}`, cls: 'today' };
+            if (diff === 1) return { label: `Завтра · ${shortDate}`, cls: 'tomorrow' };
+            if (diff > 1) return { label: `Через ${diff} дн. · ${shortDate}`, cls: '' };
+            return { label: `Прошло · ${shortDate}`, cls: 'past' };
         }
 
-        function renderEveningPrep() {
-            const dayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
-            const doneMap = (state.eveningPrep.doneByDay && state.eveningPrep.doneByDay[dayIdx]) || {};
-            const { baseItems, dayItems, customItems, banner } = getPrepItemsForDay(dayIdx);
-            const allIds = [...baseItems, ...dayItems, ...customItems].map(i => i.id);
-            const doneCnt = allIds.filter(id => !!doneMap[id]).length;
-
-            document.getElementById('prep-progress-pill').textContent = `${doneCnt} / ${allIds.length}`;
-            document.getElementById('prep-context-banner').textContent = banner;
-            document.getElementById('prep-days-row').innerHTML = WEEKDAYS.map((name, i) => `
-                <button class="prep-day-btn ${i === dayIdx ? 'active' : ''}" onclick="selectPrepDay(${i})">${name}</button>
-            `).join('');
-
-            const renderList = (items, isCustom) => items.map(item => {
-                const checked = !!doneMap[item.id];
+        function renderDatedEvents() {
+            const container = document.getElementById('dated-events-list');
+            if (!container) return;
+            const sorted = [...(state.datedEvents || [])].sort((a, b) =>
+                (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time)
+            );
+            if (sorted.length === 0) {
+                container.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:2px 0;">Нет запланированных турниров или разовых задач на ближайшие дни. Добавь за 2–3 дня — и Пинги сам вставит событие в расписание и напомнит с вечера.</div>`;
+                return;
+            }
+            const today = getTodayISO();
+            container.innerHTML = sorted.map(ev => {
+                const badge = getRelativeDateBadge(ev.date);
                 return `
-                    <div class="prep-item ${checked ? 'done' : ''}">
-                        <button class="task-check ${checked ? 'checked' : ''}" onclick="togglePrepItem('${item.id}')" aria-label="Отметить">${checked ? '✓' : ''}</button>
-                        <span class="prep-text">
-                            ${item.tag ? `<span class="prep-badge">${escapeHtml(item.tag)}</span>` : ''}
-                            ${escapeHtml(item.text)}
-                        </span>
-                        ${isCustom ? `<button class="del-btn" onclick="deleteCustomPrepItem('${item.id}')">✕</button>` : ''}
+                    <div class="dated-event-item ${ev.done ? 'done' : ''} ${ev.date === today ? 'is-today' : ''}">
+                        <button class="task-check ${ev.done ? 'checked' : ''}" onclick="toggleDatedEvent('${ev.id}')">${ev.done ? '✓' : ''}</button>
+                        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <span class="date-badge ${badge.cls}">${badge.label}</span>
+                                <span class="time-pill">${escapeHtml(ev.time)}</span>
+                            </div>
+                            <div class="dated-event-title" style="font-size:13px; font-weight:700;">${escapeHtml(ev.title)}</div>
+                        </div>
+                        <button class="edit-btn" onclick="openTaskModal('${ev.id}', true)">✏️</button>
+                        <button class="del-btn" onclick="deleteDatedEvent('${ev.id}')">✕</button>
                     </div>
                 `;
             }).join('');
+        }
+
+        function toggleDatedEvent(id) {
+            const ev = (state.datedEvents || []).find(x => x.id === id);
+            if (!ev) return;
+            ev.done = !ev.done;
+            saveState();
+            renderDatedEvents();
+            renderSchedule();
+            if (ev.done) playBellDing();
+        }
+
+        function deleteDatedEvent(id) {
+            state.datedEvents = (state.datedEvents || []).filter(x => x.id !== id);
+            saveState();
+            renderDatedEvents();
+            renderSchedule();
+            renderEveningPrep();
+            showToast('Событие удалено');
+        }
+
+        function openDatedEventModal(presetTitle = '', daysOffset = 2, time = '12:00', block = 'lunch') {
+            editingTaskId = null;
+            editingTaskIsDated = true;
+            document.getElementById('modal-title').textContent = 'Событие / задача на дату';
+            document.getElementById('m-date').value = addDays(getTodayISO(), daysOffset);
+            document.getElementById('m-time').value = time;
+            document.getElementById('m-block').value = block;
+            document.getElementById('m-title').value = presetTitle;
+            document.getElementById('m-delete').style.display = 'none';
+            openModal('task-modal');
+        }
+
+        function setModalDateOffset(daysOffset) {
+            const el = document.getElementById('m-date');
+            if (!el) return;
+            el.value = daysOffset === null ? '' : addDays(getTodayISO(), daysOffset);
+        }
+
+        function fillTaskPreset(title, time, block) {
+            document.getElementById('m-title').value = title;
+            document.getElementById('m-time').value = time;
+            document.getElementById('m-block').value = block;
+        }
+
+        function getActiveScheduleList() {
+            const key = state.taxiShift || 'morning_day';
+            if (!Array.isArray(state.schedulesByShift[key])) {
+                state.schedulesByShift[key] = buildShiftTemplate(key, getCurrentDayNum());
+            }
+            return state.schedulesByShift[key];
+        }
+
+        function renderSchedule() {
+            const baseList = getActiveScheduleList();
+            const today = getTodayISO();
+            const todayDated = (state.datedEvents || [])
+                .filter(ev => ev.date === today)
+                .map(ev => ({ ...ev, isDated: true }));
+            const displayList = [...baseList, ...todayDated];
+            if (state.dayActivity === 'padel') {
+                displayList.push({ id: 'dyn_padel', block: 'evening', time: '19:00', title: '🎾 Падел (тренировка / игровой вечер)', done: false, isDynamic: true });
+            } else if (state.dayActivity === 'tournament') {
+                displayList.push({ id: 'dyn_tourn', block: 'lunch', time: '12:00', title: '🏆 Падел-турнир (вода, бананы, фото, 15% в Пулл)', done: false, isDynamic: true });
+            }
+
+            document.getElementById('schedule-container').innerHTML = BLOCKS_DEF.map(block => {
+                const items = displayList.filter(t => t.block === block.id).sort((a, b) => a.time.localeCompare(b.time));
+                const doneCnt = items.filter(t => t.done).length;
+                return `
+                    <section class="block-card">
+                        <div class="block-header">
+                            <span class="block-title">${block.title}</span>
+                            <span class="block-sub">${block.sub} · ${doneCnt}/${items.length}</span>
+                        </div>
+                        <div class="task-list">
+                            ${items.length === 0 ? `<div style="font-size:12px; color:var(--text-muted); padding:4px;">Нет задач</div>` : items.map(t => {
+                                const isReelsTask = /Reels|Золотой час/i.test(t.title);
+                                const checkAction = t.isDated ? `toggleDatedEvent('${t.id}')` : `toggleTask('${t.id}')`;
+                                const editAction = t.isDated ? `openTaskModal('${t.id}', true)` : `openTaskModal('${t.id}', false)`;
+                                return `
+                                    <div class="task-item ${t.done ? 'done' : ''}" style="flex-direction:column; align-items:stretch; ${t.isDated ? 'border-color:var(--mint-border);' : ''}">
+                                        <div style="display:flex; align-items:center; gap:9px;">
+                                            ${t.isDynamic
+                                                ? `<span style="font-size:16px;">✨</span>`
+                                                : `<button class="task-check ${t.done ? 'checked' : ''}" onclick="${checkAction}">${t.done ? '✓' : ''}</button>`}
+                                            <span class="time-pill">${escapeHtml(t.time)}</span>
+                                            <span class="task-text">${t.isDated ? '<span class="prep-badge">На сегодня</span>' : ''}${escapeHtml(t.title)}</span>
+                                            ${t.isDynamic ? '' : `<button class="edit-btn" onclick="${editAction}">✏️</button>`}
+                                        </div>
+                                        ${isReelsTask ? `<button class="scenario-jump-btn" onclick="openScenarioForToday()"><span>🎬 Открыть сценарий и раскадровку дня</span><span>→</span></button>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        function toggleTask(id) {
+            const list = getActiveScheduleList();
+            const item = list.find(t => t.id === id);
+            if (!item) return;
+            item.done = !item.done;
+            saveState();
+            renderSchedule();
+            if (item.done) playBellDing();
+        }
+
+        function openTaskModal(id = null, isDated = false) {
+            editingTaskId = id;
+            editingTaskIsDated = !!isDated;
+            const list = isDated ? (state.datedEvents || []) : getActiveScheduleList();
+            const existing = id ? list.find(t => t.id === id) : null;
+            document.getElementById('modal-title').textContent = existing ? 'Редактировать задачу' : 'Новая задача';
+            document.getElementById('m-date').value = (existing && existing.date) ? existing.date : '';
+            document.getElementById('m-time').value = existing ? existing.time : '12:00';
+            document.getElementById('m-block').value = existing ? existing.block : 'lunch';
+            document.getElementById('m-title').value = existing ? existing.title : '';
+            document.getElementById('m-delete').style.display = existing ? 'inline-flex' : 'none';
+            openModal('task-modal');
+        }
+
+        function saveTaskModal() {
+            const dateVal = document.getElementById('m-date').value.trim();
+            const time = document.getElementById('m-time').value || '12:00';
+            const block = document.getElementById('m-block').value || 'lunch';
+            const title = document.getElementById('m-title').value.trim();
+            if (!title) { showToast('Введи название задачи'); return; }
+
+            if (dateVal) {
+                // Save as dated event (remove from template if it was moved)
+                if (editingTaskId && !editingTaskIsDated) {
+                    const key = state.taxiShift || 'morning_day';
+                    state.schedulesByShift[key] = getActiveScheduleList().filter(t => t.id !== editingTaskId);
+                    editingTaskId = null;
+                }
+                if (editingTaskId && editingTaskIsDated) {
+                    const ev = state.datedEvents.find(x => x.id === editingTaskId);
+                    if (ev) { ev.date = dateVal; ev.time = time; ev.block = block; ev.title = title; }
+                } else {
+                    state.datedEvents.push({ id: 'ev_' + Date.now(), date: dateVal, time, block, title, done: false });
+                }
+                saveState();
+                closeModal('task-modal');
+                renderDatedEvents();
+                renderSchedule();
+                renderEveningPrep();
+                playBellDing();
+                const badge = getRelativeDateBadge(dateVal);
+                tapPingi(`Записала «${title}» на ${badge.label}! Накануне вечером напомню подготовиться 📅✨`);
+                showToast('Добавлено на дату! 📅');
+                return;
+            }
+
+            // Save as shift template task
+            if (editingTaskId && editingTaskIsDated) {
+                state.datedEvents = state.datedEvents.filter(x => x.id !== editingTaskId);
+                editingTaskId = null;
+            }
+            const list = getActiveScheduleList();
+            if (editingTaskId) {
+                const item = list.find(t => t.id === editingTaskId);
+                if (item) { item.time = time; item.block = block; item.title = title; }
+            } else {
+                list.push({ id: 't_' + Date.now(), block, time, title, done: false });
+            }
+            saveState();
+            closeModal('task-modal');
+            renderDatedEvents();
+            renderSchedule();
+            renderEveningPrep();
+            showToast('Задача сохранена');
+        }
+
+        function deleteTask() {
+            if (editingTaskIsDated) {
+                state.datedEvents = (state.datedEvents || []).filter(x => x.id !== editingTaskId);
+            } else {
+                const key = state.taxiShift || 'morning_day';
+                state.schedulesByShift[key] = getActiveScheduleList().filter(t => t.id !== editingTaskId);
+            }
+            saveState();
+            closeModal('task-modal');
+            renderDatedEvents();
+            renderSchedule();
+            renderEveningPrep();
+            showToast('Задача удалена');
+        }
+
+        function confirmResetSchedule() {
+            const key = state.taxiShift || 'morning_day';
+            state.schedulesByShift[key] = buildShiftTemplate(key, getCurrentDayNum());
+            saveState();
+            closeModal('reset-schedule-modal');
+            renderSchedule();
+            showToast('Расписание сброшено к шаблону 🔄');
+        }
+
+        /* ============================================================
+           TAB 1F: EVENING PREP CHECKLIST
+           ============================================================ */
+        function selectPrepDay(idx) {
+            state.eveningPrep.selectedDay = idx;
+            saveState();
+            renderEveningPrep();
+        }
+
+        function renderEveningPrep() {
+            const ep = state.eveningPrep;
+            const dIdx = ep.selectedDay ?? getTodayMonSunIdx();
+            const isWeekend = dIdx === 4 || dIdx === 5;
+            const baseItems = isWeekend ? EVENING_PREP_BASE_WEEKEND : EVENING_PREP_BASE_WEEKDAY;
+            const daySpec = EVENING_PREP_BY_DAY[dIdx] || EVENING_PREP_BY_DAY[0];
+            const tomorrowIso = addDays(getTodayISO(), 1);
+            const tomorrowDatedItems = (dIdx === getTodayMonSunIdx() ? (state.datedEvents || []).filter(ev => ev.date === tomorrowIso) : [])
+                .map(ev => ({
+                    id: 'tmr_' + ev.id,
+                    tag: `Завтра · ${ev.time}`,
+                    text: `Подготовиться к событию: ${ev.title}`
+                }));
+            const upcomingItems = [...tomorrowDatedItems, ...daySpec.items];
+            const customItems = (ep.customByDay && ep.customByDay[dIdx]) ? ep.customByDay[dIdx] : [];
+            const doneMap = (ep.doneByDay && ep.doneByDay[dIdx]) ? ep.doneByDay[dIdx] : {};
+
+            const total = baseItems.length + upcomingItems.length + customItems.length;
+            const doneCount = [
+                ...baseItems.map(x => x.id),
+                ...upcomingItems.map(x => x.id),
+                ...customItems.map(x => x.id)
+            ].filter(id => !!doneMap[id]).length;
+
+            document.getElementById('prep-progress-pill').textContent = `${doneCount} / ${total}`;
+            document.getElementById('prep-days-row').innerHTML = WEEKDAYS.map((w, i) => `
+                <button class="prep-day-btn ${i === dIdx ? 'active' : ''}" onclick="selectPrepDay(${i})">${w}</button>
+            `).join('');
+            document.getElementById('prep-context-banner').textContent = daySpec.banner;
+
+            const renderRow = (item, isCustom = false, customIdx = -1) => {
+                const checked = !!doneMap[item.id];
+                return `
+                    <div class="prep-item ${checked ? 'done' : ''}">
+                        <button class="task-check ${checked ? 'checked' : ''}" onclick="togglePrepItem(${dIdx}, '${item.id}')">${checked ? '✓' : ''}</button>
+                        <span class="prep-text">${item.tag ? `<span class="prep-badge">${escapeHtml(item.tag)}</span>` : ''}${escapeHtml(item.text)}</span>
+                        ${isCustom ? `<button class="del-btn" onclick="deleteCustomPrepItem(${dIdx}, ${customIdx})">✕</button>` : ''}
+                    </div>
+                `;
+            };
 
             document.getElementById('prep-lists-container').innerHTML = `
-                <div class="prep-subhead">✨ База к завтрашнему утру (07:40)</div>
-                <div class="prep-list">${renderList(baseItems, false)}</div>
+                <div class="prep-subhead">✨ База к завтрашнему утру</div>
+                <div class="prep-list">${baseItems.map(it => renderRow(it)).join('')}</div>
                 <div class="prep-subhead">📅 Подготовка к ближайшим дням</div>
-                <div class="prep-list">${renderList(dayItems, false)}</div>
-                ${customItems.length > 0 ? `<div class="prep-subhead">📝 Свои пункты (${WEEKDAYS[dayIdx]})</div><div class="prep-list">${renderList(customItems, true)}</div>` : ''}
+                <div class="prep-list">${upcomingItems.map(it => renderRow(it)).join('')}</div>
+                ${customItems.length > 0 ? `
+                    <div class="prep-subhead">📝 Свои пункты</div>
+                    <div class="prep-list">${customItems.map((it, idx) => renderRow(it, true, idx)).join('')}</div>
+                ` : ''}
             `;
         }
 
-        function selectPrepDay(dayIdx) { state.eveningPrep.selectedDay = dayIdx; saveState(); renderEveningPrep(); }
-        function togglePrepItem(itemId) {
-            const dayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
-            if (!state.eveningPrep.doneByDay[dayIdx]) state.eveningPrep.doneByDay[dayIdx] = {};
-            state.eveningPrep.doneByDay[dayIdx][itemId] = !state.eveningPrep.doneByDay[dayIdx][itemId];
-            saveState(); renderEveningPrep();
+        function togglePrepItem(dIdx, itemId) {
+            if (!state.eveningPrep.doneByDay[dIdx]) state.eveningPrep.doneByDay[dIdx] = {};
+            state.eveningPrep.doneByDay[dIdx][itemId] = !state.eveningPrep.doneByDay[dIdx][itemId];
+            saveState();
+            renderEveningPrep();
+            if (state.eveningPrep.doneByDay[dIdx][itemId]) playBellDing();
         }
+
         function addCustomPrepItem() {
             const inp = document.getElementById('prep-custom-input');
             const text = inp.value.trim();
             if (!text) return;
-            const dayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
-            if (!state.eveningPrep.customByDay[dayIdx]) state.eveningPrep.customByDay[dayIdx] = [];
-            state.eveningPrep.customByDay[dayIdx].push({ id: 'cp_' + Date.now(), text });
-            inp.value = ''; saveState(); renderEveningPrep();
+            const dIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
+            if (!state.eveningPrep.customByDay[dIdx]) state.eveningPrep.customByDay[dIdx] = [];
+            state.eveningPrep.customByDay[dIdx].push({ id: 'cp_' + Date.now(), text });
+            inp.value = '';
+            saveState();
+            renderEveningPrep();
+            showToast('Пункт добавлен на этот вечер 🌙');
         }
-        function deleteCustomPrepItem(itemId) {
-            const dayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
-            if (!state.eveningPrep.customByDay[dayIdx]) return;
-            state.eveningPrep.customByDay[dayIdx] = state.eveningPrep.customByDay[dayIdx].filter(x => x.id !== itemId);
-            saveState(); renderEveningPrep();
+
+        function deleteCustomPrepItem(dIdx, idx) {
+            if (!state.eveningPrep.customByDay[dIdx]) return;
+            state.eveningPrep.customByDay[dIdx].splice(idx, 1);
+            saveState();
+            renderEveningPrep();
         }
+
         function resetEveningPrepDay() {
-            const dayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
-            state.eveningPrep.doneByDay[dayIdx] = {};
-            saveState(); renderEveningPrep(); showToast('Галочки сброшены');
+            const dIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
+            state.eveningPrep.doneByDay[dIdx] = {};
+            saveState();
+            renderEveningPrep();
+            showToast('Галочки вечера сброшены');
         }
 
         /* ============================================================
-           TAB 2: 7-DAY PLAN & CHINA CALCULATOR
+           TAB 2: FULL CONTENT PLAN & STORYBOARDS (DAY 0 + DAYS 1–7)
            ============================================================ */
-        function renderPlan() {
-            const cc = state.chinaCalc;
-            document.getElementById('plan-container').innerHTML = PLAN_DAYS.map(p => {
-                const done = !!state.planDone[p.day];
-                let innerHtml = '';
-                if (p.extra) {
-                    innerHtml = `<details class="plan-details"><summary>📜 Сценарий говорящей головы (развернуть)</summary><div class="plan-desc" style="margin-top:6px;">${escapeHtml(p.extra)}</div></details>`;
-                } else if (p.calc === 'china') {
-                    innerHtml = `
-                        <details class="plan-details" open>
-                            <summary>🇨🇳 Калькулятор цены СП Китай</summary>
-                            <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
-                                <div class="calc-grid">
-                                    <div class="field"><label>Цена (¥)</label><input class="input" id="cc-yuan" type="number" inputmode="decimal" value="${cc.yuan}" oninput="updateChinaCalc()"></div>
-                                    <div class="field"><label>Курс (₽/¥)</label><input class="input" id="cc-rate" type="number" step="0.1" inputmode="decimal" value="${cc.rate}" oninput="updateChinaCalc()"></div>
-                                    <div class="field"><label>Вес (кг)</label><input class="input" id="cc-weight" type="number" step="0.1" inputmode="decimal" value="${cc.weight}" oninput="updateChinaCalc()"></div>
-                                    <div class="field"><label>Доставка (₽/кг)</label><input class="input" id="cc-delkg" type="number" inputmode="numeric" value="${cc.deliveryPerKg}" oninput="updateChinaCalc()"></div>
-                                    <div class="field" style="grid-column:span 2;"><label>Оргсбор (%)</label><input class="input" id="cc-org" type="number" inputmode="numeric" value="${cc.orgPct}" oninput="updateChinaCalc()"></div>
-                                </div>
-                                <div class="calc-results">
-                                    <div class="res-tile"><div class="res-label">Итого клиенту</div><div class="res-val" id="cc-final">0 ₽</div></div>
-                                    <div class="res-tile"><div class="res-label">Твоя прибыль</div><div class="res-val" id="cc-profit">0 ₽</div></div>
-                                </div>
-                            </div>
-                        </details>
-                    `;
+        const DAY0_STEPS = [
+            {
+                id: 'd0_nick',
+                title: '1. Создать аккаунт, ник и имя профиля',
+                desc: 'Ник короткий (например, @taxi_oren_... или @твоёимя_taxi). В строку «Имя» пиши ключевые слова для поиска: «Такси Оренбург | Свой автопарк».'
+            },
+            {
+                id: 'd0_ava',
+                title: '2. Поставить живую аватарку',
+                desc: 'Фото по пояс на водительском месте в салоне: дневной свет из окна, уверенная лёгкая улыбка, рука на руле, без тёмных очков и тяжёлых фильтров.'
+            },
+            {
+                id: 'd0_bio',
+                title: '3. Оформить шапку профиля',
+                copyLabel: '📋 Копировать шапку профиля',
+                copyText: '🚕 Сама за рулём в Оренбурге — показываю реальные смены и цифры\n🤝 Подключаю водителей в свой парк: честная комиссия [Х]%, моментальный вывод\n👇 Написать «ПАРК» и подключиться за 10 минут: [ссылка]'
+            },
+            {
+                id: 'd0_post',
+                title: '4. Выложить 1-й закреплённый пост-карусель',
+                desc: 'Слайд 1: фото рядом с чистой машиной или за рулём с кофе, текст «Вожу сама. Подключаю к парку честно». Слайд 2: тёмный фон с 4 пунктами условий (комиссия, вывод, поддержка, без скрытых списаний).',
+                copyLabel: '📋 Копировать текст закрепа',
+                copyText: 'Привет! Я сама выхожу на линию в Оренбурге и знаю всю кухню изнутри: где парки режут проценты, как бесят задержки вывода и как важно, чтобы диспетчер отвечал живым голосом, а не ботом.\n\nВ этом аккаунте буду каждый день показывать реальные итоги смен — без прикрас. Если нужен нормальный парк с прозрачными условиями — пиши «ПАРК» в директ, всё расскажу и подключу за 10 минут.'
+            }
+        ];
+
+        const CONTENT_PLAN = [
+            {
+                day: 1,
+                title: 'Запуск 2 аккаунтов: Reels-откровение + Итог смены',
+                personal: {
+                    id: 'p_d1',
+                    title: 'Сторис-интрига утром + Reels-откровение днём',
+                    visual: 'Утро (~08:10): фото с водительского места (руль, дорога, экран карты, без лица) с подписью «Выхожу на линию. Да, это то, о чём вы подумали 😅 Подробности днём». Обед (~13:30): скрин 2–3 реакций из директа + ссылка на Reels. В 15:00 — говорящая голова в припаркованной машине.',
+                    storyboard: [
+                        { sec: '0–3 с', screen: 'Из офиса с хорошей з/п → в такси', frame: 'Крупный план, смотришь прямо в камеру', say: '«Да, вы не ослышались — после хорошей зарплаты в компании я пошла работать в такси».' },
+                        { sec: '3–12 с', screen: 'Устала терпеть токсичного босса', frame: 'Тот же кадр, чуть меняешь позу', say: '«Я ушла с прошлой работы, потому что устала терпеть постоянные нападки руководителя. Морально стало просто невыносимо, и я выбрала себя».' },
+                        { sec: '12–22 с', screen: 'Пошла за быстрыми деньгами — и втянулась', frame: 'Перебивка 2 с (руль/дорога), затем снова ты', say: '«Но обязательства никуда не делись, а быстро заработать я могла только за рулём. Думала — временно. А в итоге мне реально понравилось, и я осталась».' },
+                        { sec: '22–32 с', screen: 'День 1 из 100', frame: 'Улыбаешься, лёгкая самоирония', say: '«Кому интересна кухня смен и мой автопарк — завела отдельный аккаунт таксиста, ссылка в описании. А здесь запускаю челлендж: 100 дней, чтобы изменить жизнь».' },
+                        { sec: '32–42 с', screen: '90% что сольюсь, но погнали 🔥', frame: 'Смотришь прямо, честно', say: '«Даю 90%, что со своей организованностью я не справлюсь. Но сколько можно кидать себе вызовы и проигрывать? Пора что-то менять. Погнали».' }
+                    ],
+                    cover: 'Стоп-кадр с живой эмоцией за рулём + текст по центру: «ДЕНЬ 1 ИЗ 100. Почему я в такси?»',
+                    caption: 'Ну что, ставки принимаются: дойду до 100-го дня или сойду на 10-м? 😅 Ставьте 🔥 в комментариях, если будете следить. А кому интересна именно работа в такси и мой автопарк — переходите в мой второй аккаунт @ник_такси'
+                },
+                taxi: {
+                    id: 't_d1',
+                    title: 'Reels «День 1: реальный итог смены» (снять в 14:00)',
+                    visual: 'Телефон на держателе в машине сразу после линии, перед обедом.',
+                    storyboard: [
+                        { sec: '0–3 с', screen: 'Оренбург. Смена [Х] ч. Реальные цифры', frame: 'Держишь руль / смотришь в камеру', say: '«Сколько реально можно заработать в такси в Оренбурге за [Х] часов? Показываю без сказок».' },
+                        { sec: '3–15 с', screen: 'Грязными: Х ₽ / Чистыми: Y ₽', frame: 'Экран итогов смены или крупные цифры поверх видео', say: '«Сегодня откатала [Х] часов. Грязными вышло [Сумма] ₽. Минус бензин и комиссия парка — чистыми на руках осталось [Чистая сумма] ₽».' },
+                        { sec: '15–25 с', screen: 'Пиши «ПАРК» в директ 🚕', frame: 'Снова твоё лицо', say: '«Если ты тоже катаешь в Оренбурге и устал от конской комиссии или задержек вывода — подключайся в мой парк. Пиши „ПАРК“ в директ, оформлю за 10 минут».' }
+                    ],
+                    calc: 'shift'
                 }
-                return `
-                    <article class="plan-card ${done ? 'done' : ''}">
-                        <div class="plan-top">
-                            <button class="task-check ${done ? 'checked' : ''}" onclick="togglePlanDay(${p.day})" aria-label="Выполнить">${done ? '✓' : ''}</button>
-                            <div style="flex:1; min-width:0;">
-                                <span class="plan-tag ${p.tagClass}">День ${p.day} · ${p.tag}</span>
-                                <div class="plan-title">${escapeHtml(p.title)}</div>
-                                <div class="plan-desc">${escapeHtml(p.desc)}</div>
+            },
+            {
+                day: 2,
+                title: 'ИИ-помощник Пинги + 3 боли водителей',
+                personal: {
+                    id: 'p_d2',
+                    title: 'Reels «Как я собираюсь не слиться: мой ИИ-помощник»',
+                    visual: 'Утренний кадр в 07:40 + запись экрана iPhone с Пинги + лицо.',
+                    storyboard: [
+                        { sec: '0–4 с', screen: 'День 2 из 100. Как не слиться?', frame: 'Выход из дома в 07:40 / кофе в руке', say: '«День 2 из 100. Как не слиться, если ты вечно всё забываешь?»' },
+                        { sec: '4–15 с', screen: 'Мой личный ИИ-помощник Пинги 🐧', frame: 'Запись экрана: тапаешь Пинги, выбираешь смену такси, день перестраивается', say: '«Я сделала себе личного ИИ-помощника Пинги. Утром нажимаю, когда еду в такси — и он сам перестраивает весь мой день».' },
+                        { sec: '15–25 с', screen: 'Как у вас с дисциплиной?', frame: 'Твоё лицо с улыбкой', say: '«Посмотрим, выдержит ли Пинги мой характер. У кого тоже вечная проблема с дисциплиной — как справляетесь?»' }
+                    ]
+                },
+                taxi: {
+                    id: 't_d2',
+                    title: 'Пост-карусель «3 вещи, за которые водители ненавидят парки»',
+                    visual: '4 слайда в тёмном стиле: 1) Фото руки на руле + заголовок «3 причины, почему водители бегут из парков»; 2) «1. Скрытые списания»; 3) «2. Поддержка-призрак»; 4) «3. Задержки вывода + Пиши ПАРК в директ».',
+                    caption: 'Я сама за рулём каждый день и прекрасно знаю, что бесит водителей больше всего: скрытые комиссии, тишина от диспетчера и ожидание своих же денег. В моём парке всё прозрачно с первой минуты. Напиши «ПАРК» в директ — скину условия и подключу за 10 минут 🚕'
+                }
+            },
+            {
+                day: 3,
+                title: 'Точка А в цифрах + Расходы машины + СП Китай',
+                personal: {
+                    id: 'p_d3',
+                    title: 'Пост «Моя точка А в цифрах (страшно, но честно)»',
+                    visual: 'Атмосферный вечерний кадр дома: чашка чая, экран телефона с целями в Пинги, рядом вышивка.',
+                    caption: 'День 3 из 100. Чтобы куда-то прийти, надо честно назвать цифры. Моя цель до июня: закрыть 160 000 ₽ долга и отложить 200 000 ₽ на море. Итого 360 000 ₽. Страшно писать это публично, но когда цифры на виду — прятаться уже некуда. А какая у вас главная финансовая цель на ближайшие полгода?'
+                },
+                taxi: {
+                    id: 't_d3',
+                    title: 'Reels «Итог смены + сколько реально съедает машина» + Калькулятор СП Китай',
+                    visual: 'Короткий кадр на заправке (пистолет в баке / чек) + говорящая голова в салоне.',
+                    storyboard: [
+                        { sec: '0–4 с', screen: 'Сколько реально ест машина в такси?', frame: 'Кадр на заправке / чек', say: '«Многие думают, что таксист всё кладёт в карман. Сейчас покажу, сколько реально уходит на бензин».' },
+                        { sec: '4–16 с', screen: 'Выручка / Бензин / Чистыми', frame: 'В машине с чеком', say: '«За смену накатала [Х] км, заправилась на [Сумма] ₽. Выручка — [Сумма], чистыми в карман — [Сумма]. В среднем выходит [₽/час]».' },
+                        { sec: '16–25 с', screen: 'Экономь на комиссии → «ПАРК»', frame: 'Смотришь в камеру', say: '«На комиссии можно экономить до 5–7 тысяч в месяц. Хочешь проверить условия моего парка — пиши „ПАРК“ в директ».' }
+                    ],
+                    calc: 'china'
+                }
+            },
+            {
+                day: 4,
+                title: 'Первый кризис + История со смены (на охваты)',
+                personal: {
+                    id: 'p_d4',
+                    title: 'Reels «День 4: первый кризис (когда хочется всё бросить)»',
+                    visual: 'Уставшая после смены в машине → нарезка 2-сек кадров дома (обед, галочка в Пинги, вышивка) → улыбка.',
+                    storyboard: [
+                        { sec: '0–5 с', screen: 'День 4 из 100. Хочется всё бросить', frame: 'Опираешься на руль, выдыхаешь', say: '«День 4 из 100. Первый момент, когда хочется лечь и вообще ничего не делать».' },
+                        { sec: '5–18 с', screen: 'Минимум > Идеал', frame: 'Нарезка: обед → галочки в Пинги → вышивка', say: '«Раньше я бы забила и сказала „начну с понедельника“. Сегодня просто сделала минимум: поела, выдохнула и закрыла одну главную задачу».' },
+                        { sec: '18–25 с', screen: 'Дисциплина = не слиться в усталости', frame: 'Улыбаешься в камеру', say: '«Оказывается, дисциплина — это не героизм, а умение не слиться, когда устала».' }
+                    ]
+                },
+                taxi: {
+                    id: 't_d4',
+                    title: 'Reels «Живая история со смены» (без лиц пассажиров)',
+                    visual: 'Припаркованная машина, живая мимика и паузы.',
+                    storyboard: [
+                        { sec: '0–3 с', screen: 'Я зависла на светофоре… 😳', frame: 'Крупный план, интрига', say: '«Пассажир сегодня сел в машину и выдал фразу, от которой я зависла на светофоре…»' },
+                        { sec: '3–25 с', screen: 'Реальная история со смены', frame: 'Живой пересказ', say: '[Рассказываешь короткий смешной, странный или тёплый диалог за последние 2–3 дня].' },
+                        { sec: '25–35 с', screen: 'А что вам говорили пассажиры? 👇', frame: 'Улыбка', say: '«Водители, а что самое странное вам говорили пассажиры? Пишите в комментариях, почитаю на перерыве».' }
+                    ]
+                }
+            },
+            {
+                day: 5,
+                title: 'Золотой час за кадром + Подключение за 10 минут',
+                personal: {
+                    id: 'p_d5',
+                    title: 'Сторис-сериал «Мой „золотой час“ за кадром» (15:00–16:00)',
+                    visual: 'Сторис 1: фото таймера на 60 минут («День 5. Моё главное правило — 1 час после обеда только на рост»). Сторис 2: видео 10 сек за работой/монтажом («Без студии — просто делаю»). Сторис 3: скрин галочки «Выполнила день» в Пинги («5 из 100 закрыто 💪»).'
+                },
+                taxi: {
+                    id: 't_d5',
+                    title: 'Пост-разбор «Как подключиться к моему парку за 10 минут»',
+                    visual: 'Твоё фото в машине с телефоном в руке, улыбка, крупный текст: «Подключение за 10 минут. Без офиса».',
+                    caption: 'Как подключиться к моему таксопарку в Оренбурге без поездок в офис:\n\n1️⃣ Пишешь «ПАРК» мне в директ\n2️⃣ Отправляешь фото прав и СТС\n3️⃣ За 10 минут активируем аккаунт\n4️⃣ Выходишь на линию и выводишь деньги сразу после смены\n\nОтвечаю лично, без ботов. Пиши «ПАРК» 👇'
+                }
+            },
+            {
+                day: 6,
+                title: 'Топ-3 вопроса о девушке в такси + Самая выгодная смена',
+                personal: {
+                    id: 'p_d6',
+                    title: 'Reels «Девушка за рулём такси: 3 вопроса каждый день»',
+                    visual: 'Говорящая голова в салоне машины.',
+                    storyboard: [
+                        { sec: '0–3 с', screen: 'Топ-3 вопроса про такси', frame: 'Крупный план', say: '«Топ-3 вопроса, которые мне прилетают с тех пор, как я призналась про такси».' },
+                        { sec: '3–10 с', screen: '1. Не страшно ли?', frame: 'Уверенный тон', say: '«Первый: не страшно ли? Отвечаю честно: я катаю днём и не беру сомнительные ночные заказы».' },
+                        { sec: '10–18 с', screen: '2. Как реагируют пассажиры?', frame: 'Улыбка', say: '«Второй: как реагируют пассажиры? [Твоя реальная история/реакция]».' },
+                        { sec: '18–27 с', screen: '3. Как реагирует семья?', frame: 'Тёплая интонация', say: '«Третий: как реагирует семья и дочка? [Твой ответ]. А что ещё интересно узнать? Спрашивайте в комментариях».' }
+                    ]
+                },
+                taxi: {
+                    id: 't_d6',
+                    title: 'Reels «Какая смена в Оренбурге самая выгодная?»',
+                    visual: 'Данные берёшь прямо из вкладки «📊 Анализ недели» в Пинги.',
+                    storyboard: [
+                        { sec: '0–4 с', screen: 'Где больше ₽/час в Оренбурге?', frame: 'В машине / скрин графика Пинги', say: '«Сравнила утренние, дневные и вечерние смены в Оренбурге — вот где реально больше денег в час».' },
+                        { sec: '4–18 с', screen: 'Реальные цифры из аналитики', frame: 'Называешь 2–3 цифры из анализа', say: '«В [лучшая смена] вышло [Х] ₽/час, а в [слабее] — [Y] ₽/час из-за простоев».' },
+                        { sec: '18–25 с', screen: 'Сохраняй + пиши «ПАРК» 🚕', frame: 'Смотришь в камеру', say: '«Сохраняй, чтобы не катать впустую. А если хочешь катать с нормальной комиссией — пиши „ПАРК“ в директ».' }
+                    ]
+                }
+            },
+            {
+                day: 7,
+                title: 'Итоги Недели 1 из 100 + Итог недели в такси (30 ч)',
+                personal: {
+                    id: 'p_d7',
+                    title: 'Reels «Итоги Недели 1 из 100: не слилась!»',
+                    visual: 'Нарезка моментов недели + твоё лицо + крупные цифры на экране.',
+                    storyboard: [
+                        { sec: '0–4 с', screen: 'Неделя 1 из 100 — НЕ СЛИЛАСЬ 🔥', frame: 'Улыбаешься в камеру', say: '«Прошла первая неделя челленджа „100 дней“. Помните, я давала 90%, что сольюсь? Смотрите итоги».' },
+                        { sec: '4–22 с', screen: 'Часы / Доход / Долг / Море', frame: 'Нарезка моментов недели с цифрами', say: '«Откатала [Х] часов в такси. Заработала [Сумма] ₽. Отложила на долг [Сумма] ₽, на море [Сумма] ₽».' },
+                        { sec: '22–35 с', screen: 'Неделя 2 стартует завтра!', frame: 'Крупный план', say: '«Самое главное открытие недели — [одна честная мысль]. Неделя 2 стартует завтра. Кто со мной?»' }
+                    ]
+                },
+                taxi: {
+                    id: 't_d7',
+                    title: 'Reels «Сколько выходит за неделю в такси (30 ч без ночей)»',
+                    visual: 'Берёшь готовый итог из «📊 Анализ недели» в Пинги.',
+                    storyboard: [
+                        { sec: '0–4 с', screen: 'Неделя в такси: до 30 ч без ночей', frame: 'В машине / экран Пинги', say: '«Неделя в такси Оренбурга в спокойном графике до 30 часов — без ночей и без воскресений. Честный итог».' },
+                        { sec: '4–20 с', screen: 'Часы / Выручка / Чистыми / ₽ в час', frame: 'Цифры на экране', say: '«Откатала [Х] часов, грязными [Сумма] ₽, расходы [Сумма] ₽, чистыми на руки [Сумма] ₽ — в среднем [₽/час]».' },
+                        { sec: '20–30 с', screen: 'Пиши «ПАРК» в директ 🚕', frame: 'Смотришь в камеру', say: '«Хочешь работать в таком же адекватном ритме и не переплачивать парку — пиши „ПАРК“ в директ. Хороших заказов!»' }
+                    ]
+                }
+            }
+        ];
+
+        const COPY_REGISTRY = {};
+        function registerCopyText(key, text) {
+            COPY_REGISTRY[key] = text;
+            return key;
+        }
+        function copyRegisteredText(key) {
+            if (COPY_REGISTRY[key]) {
+                copyToClipboard(COPY_REGISTRY[key], 'Текст скопирован! 📋');
+            }
+        }
+
+        function openScenarioForToday() {
+            const targetDay = Math.min(7, Math.max(1, getCurrentDayNum()));
+            switchTab('plan');
+            setTimeout(() => {
+                const card = document.getElementById('cp-day-' + targetDay);
+                if (card) {
+                    card.querySelectorAll('details.cp-acc-box').forEach(d => d.open = true);
+                    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 80);
+            tapPingi(`Открыла сценарий и раскадровку на День ${targetDay}! Снимай смело 🎬✨`);
+        }
+
+        function renderAccBlock(acc, badgeText, badgeClass, dayNum) {
+            if (!state.planItemDone) state.planItemDone = {};
+            const done = !!state.planItemDone[acc.id];
+            const sbHtml = acc.storyboard ? `
+                <div class="sb-list">
+                    ${acc.storyboard.map(row => `
+                        <div class="sb-row">
+                            <div class="sb-top">
+                                <span class="sb-sec">${escapeHtml(row.sec)}</span>
+                                <span class="sb-screen">${escapeHtml(row.screen)}</span>
                             </div>
+                            <div class="sb-frame">🎥 ${escapeHtml(row.frame)}</div>
+                            <div class="sb-say">🗣 ${escapeHtml(row.say)}</div>
                         </div>
-                        ${innerHtml}
-                    </article>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            let calcHtml = '';
+            if (acc.calc === 'shift') {
+                const sc = state.shiftCalc || { hours: 5, gross: 5200, fuel: 900, comm: 600 };
+                calcHtml = `
+                    <div class="cp-meta-box" style="display:flex; flex-direction:column; gap:8px;">
+                        <b>🧮 Быстрый калькулятор смены для озвучки</b>
+                        <div class="calc-grid">
+                            <div class="field"><label>Часов</label><input class="input" id="psc-h" type="number" step="0.5" value="${sc.hours}" oninput="updatePlanShiftCalc()"></div>
+                            <div class="field"><label>Грязными (₽)</label><input class="input" id="psc-g" type="number" value="${sc.gross}" oninput="updatePlanShiftCalc()"></div>
+                            <div class="field"><label>Бензин (₽)</label><input class="input" id="psc-f" type="number" value="${sc.fuel}" oninput="updatePlanShiftCalc()"></div>
+                            <div class="field"><label>Комиссия (₽)</label><input class="input" id="psc-c" type="number" value="${sc.comm}" oninput="updatePlanShiftCalc()"></div>
+                        </div>
+                        <div class="calc-results">
+                            <div class="res-tile"><div class="res-label">Чистыми</div><div class="res-val" id="psc-net">0 ₽</div></div>
+                            <div class="res-tile"><div class="res-label">В час</div><div class="res-val" id="psc-rate" style="color:var(--amber);">0 ₽/ч</div></div>
+                        </div>
+                        <button class="btn-mint" style="width:100%;" onclick="copyPlanShiftSpeech()">🎙 Скопировать готовую озвучку</button>
+                    </div>
                 `;
-            }).join('');
+            } else if (acc.calc === 'china') {
+                const cc = state.chinaCalc || { yuan: 45, rate: 13.5, weight: 0.6, deliveryPerKg: 450, orgPct: 25 };
+                calcHtml = `
+                    <div class="cp-meta-box" style="display:flex; flex-direction:column; gap:8px;">
+                        <b>🇨🇳 Калькулятор СП Китай</b>
+                        <div class="calc-grid">
+                            <div class="field"><label>Цена (¥)</label><input class="input" id="cc-yuan" type="number" step="0.1" value="${cc.yuan}" oninput="updateChinaCalc()"></div>
+                            <div class="field"><label>Курс (₽/¥)</label><input class="input" id="cc-rate" type="number" step="0.1" value="${cc.rate}" oninput="updateChinaCalc()"></div>
+                            <div class="field"><label>Вес (кг)</label><input class="input" id="cc-weight" type="number" step="0.1" value="${cc.weight}" oninput="updateChinaCalc()"></div>
+                            <div class="field"><label>Доставка ₽/кг</label><input class="input" id="cc-delkg" type="number" value="${cc.deliveryPerKg}" oninput="updateChinaCalc()"></div>
+                            <div class="field" style="grid-column:span 2;"><label>Орг %</label><input class="input" id="cc-org" type="number" value="${cc.orgPct}" oninput="updateChinaCalc()"></div>
+                        </div>
+                        <div class="calc-results">
+                            <div class="res-tile"><div class="res-label">Цена клиенту</div><div class="res-val" id="cc-final">0 ₽</div></div>
+                            <div class="res-tile"><div class="res-label">Твоя прибыль</div><div class="res-val" id="cc-profit" style="color:var(--amber);">0 ₽</div></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <details class="cp-acc-box" ${dayNum === 1 ? 'open' : ''}>
+                    <summary>
+                        <button type="button" class="task-check ${done ? 'checked' : ''}" onclick="event.stopPropagation(); togglePlanSubItem('${acc.id}')" aria-label="Отметить">${done ? '✓' : ''}</button>
+                        <span class="plan-tag ${badgeClass}" style="margin:0;">${badgeText}</span>
+                        <span style="flex:1; ${done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${escapeHtml(acc.title)}</span>
+                    </summary>
+                    <div class="cp-acc-body">
+                        ${acc.visual ? `<div class="cp-meta-box"><b>📸 Кадр / Визуал:</b> ${escapeHtml(acc.visual)}</div>` : ''}
+                        ${sbHtml}
+                        ${acc.cover ? `<div class="cp-meta-box"><b>🖼 Обложка:</b> ${escapeHtml(acc.cover)}</div>` : ''}
+                        ${acc.caption ? `
+                            <div class="cp-copy-box">${escapeHtml(acc.caption)}</div>
+                            <button class="btn-mint" style="width:100%;" onclick="copyRegisteredText('${registerCopyText('cap_' + acc.id, acc.caption)}')">📋 Копировать текст / подпись</button>
+                        ` : ''}
+                        ${calcHtml}
+                    </div>
+                </details>
+            `;
+        }
+
+        function renderPlan() {
+            if (!state.day0Checks) state.day0Checks = {};
+            if (!state.planItemDone) state.planItemDone = {};
+            const d0DoneCount = DAY0_STEPS.filter(s => !!state.day0Checks[s.id]).length;
+            const day0Html = `
+                <article class="cp-card day0" id="cp-day-0">
+                    <div class="cp-card-head">
+                        <div>
+                            <span class="plan-tag tag-reels">День 0 · Сегодня</span>
+                            <div class="plan-title">Упаковка аккаунта такси (30 минут)</div>
+                        </div>
+                        <span class="day-pill">${d0DoneCount} / ${DAY0_STEPS.length}</span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:7px;">
+                        ${DAY0_STEPS.map(s => {
+                            const checked = !!state.day0Checks[s.id];
+                            return `
+                                <div class="cp-acc-box" style="${checked ? 'opacity:0.62;' : ''}">
+                                    <div style="display:flex; align-items:flex-start; gap:9px;">
+                                        <button class="task-check ${checked ? 'checked' : ''}" onclick="toggleDay0Check('${s.id}')" aria-label="Отметить">${checked ? '✓' : ''}</button>
+                                        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+                                            <div style="font-size:13px; font-weight:800; ${checked ? 'text-decoration:line-through;' : ''}">${escapeHtml(s.title)}</div>
+                                            ${s.desc ? `<div style="font-size:12px; color:var(--text-muted); line-height:1.4;">${escapeHtml(s.desc)}</div>` : ''}
+                                            ${s.copyText ? `
+                                                <div class="cp-copy-box">${escapeHtml(s.copyText)}</div>
+                                                <button class="btn-mint" style="width:100%;" onclick="copyRegisteredText('${registerCopyText('d0_' + s.id, s.copyText)}')">${s.copyLabel}</button>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </article>
+            `;
+
+            const daysHtml = CONTENT_PLAN.map(item => `
+                <article class="cp-card" id="cp-day-${item.day}">
+                    <div class="cp-card-head">
+                        <div>
+                            <span class="plan-tag tag-china">День ${item.day}</span>
+                            <div class="plan-title">${escapeHtml(item.title)}</div>
+                        </div>
+                    </div>
+                    ${renderAccBlock(item.personal, '👤 Личный', 'tag-reels', item.day)}
+                    ${renderAccBlock(item.taxi, '🚕 Такси', 'tag-taxi', item.day)}
+                </article>
+            `).join('');
+
+            document.getElementById('plan-container').innerHTML = day0Html + daysHtml;
+            updatePlanShiftCalc(false);
             updateChinaCalc(false);
         }
 
-        function togglePlanDay(dayNum) {
-            state.planDone[dayNum] = !state.planDone[dayNum];
+        function toggleDay0Check(id) {
+            if (!state.day0Checks) state.day0Checks = {};
+            state.day0Checks[id] = !state.day0Checks[id];
             saveState(); renderPlan();
-            if (state.planDone[dayNum]) tapPingi(`День ${dayNum} плана закрыт! Так держать 🚀`);
+            if (state.day0Checks[id]) playBellDing();
+        }
+
+        function togglePlanSubItem(id) {
+            if (!state.planItemDone) state.planItemDone = {};
+            state.planItemDone[id] = !state.planItemDone[id];
+            saveState(); renderPlan();
+            if (state.planItemDone[id]) { playBellDing(); tapPingi('Контент готов! Так держать 🎬🔥'); }
+        }
+
+        function copyPlanText(text) {
+            copyToClipboard(text, 'Текст скопирован! 📋');
+        }
+
+        function updatePlanShiftCalc(shouldSave = true) {
+            const hEl = document.getElementById('psc-h');
+            if (!hEl) return;
+            const hours = parseFloat(hEl.value) || 0;
+            const gross = parseFloat(document.getElementById('psc-g').value) || 0;
+            const fuel = parseFloat(document.getElementById('psc-f').value) || 0;
+            const comm = parseFloat(document.getElementById('psc-c').value) || 0;
+            state.shiftCalc = { hours, gross, fuel, comm };
+            const net = gross - fuel - comm;
+            const rate = hours > 0 ? Math.round(net / hours) : 0;
+            document.getElementById('psc-net').textContent = formatMoney(net);
+            document.getElementById('psc-rate').textContent = `${rate.toLocaleString('ru-RU')} ₽/ч`;
+            if (shouldSave) saveState();
+        }
+
+        function copyPlanShiftSpeech() {
+            const sc = state.shiftCalc || { hours: 5, gross: 5200, fuel: 900, comm: 600 };
+            const net = sc.gross - sc.fuel - sc.comm;
+            const txt = `Сколько реально можно заработать в такси в Оренбурге за ${formatHours(sc.hours)} часов? Сегодня откатала ${formatHours(sc.hours)} ч. Грязными вышло ${formatMoney(sc.gross)}. Минус бензин ${formatMoney(sc.fuel)} и комиссия ${formatMoney(sc.comm)} — чистыми на руках осталось ${formatMoney(net)}. Хочешь катать в честном парке — пиши «ПАРК» в директ!`;
+            copyToClipboard(txt, 'Озвучка смены скопирована! 🎙');
         }
 
         function updateChinaCalc(shouldSave = true) {
@@ -3583,6 +4320,7 @@
             renderAstrology();
             renderShiftControls();
             renderHabits();
+            renderDatedEvents();
             renderSchedule();
             renderTaxiBank();
             switchTaxiSubtab(state.taxiSubtab || 'bank');
