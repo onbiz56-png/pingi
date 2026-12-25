@@ -843,6 +843,30 @@
             background: var(--amber-soft);
         }
 
+        /* Taxi analytics */
+        .analytics-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 11px;
+            font-size: 12.5px;
+            margin-bottom: 6px;
+        }
+        .analytics-row.leader {
+            border-color: var(--mint);
+            background: var(--mint-soft);
+        }
+        .analytics-row .analytics-sub { color: var(--text-muted); font-weight: 600; }
+        .slot-btn.demand-high.active {
+            background: var(--amber-soft);
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
         .block-card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -1633,6 +1657,57 @@
                 <div class="bank-info-box" id="bank-info-box"></div>
             </section>
 
+            <!-- TAXI ANALYTICS: shift log + stats + export for analysis -->
+            <section class="card">
+                <div class="section-head" style="margin-bottom:8px;">
+                    <span class="section-title">📊 Аналитика такси</span>
+                    <span class="day-pill" id="taxi-log-pill">0 смен</span>
+                </div>
+
+                <div class="taxi-slot-box" style="margin-bottom:10px;">
+                    <div class="taxi-slot-label">✍️ Записать смену (сразу после неё — 30 секунд)</div>
+                    <div class="calc-grid">
+                        <div class="field"><label>Дата</label><input class="input" id="log-date" type="date"></div>
+                        <div class="field"><label>Часы вручную (если без времени)</label><input class="input" id="log-hours" type="number" step="0.5" min="0" inputmode="decimal" placeholder="5"></div>
+                        <div class="field"><label>Начало смены</label><input class="input" id="log-start" type="time"></div>
+                        <div class="field"><label>Конец смены</label><input class="input" id="log-end" type="time"></div>
+                        <div class="field"><label>Заказов выполнено</label><input class="input" id="log-orders" type="number" min="0" inputmode="numeric" placeholder="12"></div>
+                        <div class="field"><label>Выручка грязная (₽)</label><input class="input" id="log-gross" type="number" min="0" inputmode="numeric" placeholder="5200"></div>
+                        <div class="field"><label>Топливо / зарядка (₽)</label><input class="input" id="log-expenses" type="number" min="0" inputmode="numeric" placeholder="900"></div>
+                        <div class="field"><label>Заметка (концерт, пробки цена…)</label><input class="input" id="log-note" type="text" placeholder="необязательно"></div>
+                    </div>
+                    <div class="taxi-slot-label" style="margin-top:10px;">Время смены</div>
+                    <div class="slot-row" id="log-slot-pills"></div>
+                    <div class="taxi-slot-label" style="margin-top:10px;">Спрос во время смены</div>
+                    <div class="slot-row" id="log-demand-pills"></div>
+                    <div class="taxi-slot-label" style="margin-top:10px;">Погода</div>
+                    <div class="slot-row" id="log-weather-pills"></div>
+                    <button class="btn-primary" style="margin-top:12px;" onclick="saveTaxiLogEntry()">＋ Записать смену</button>
+                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">Минимум на смену: заказы + выручка + топливо + начало/конец (или часы). Остальное — когда заметен повод.</div>
+                </div>
+
+                <div id="taxi-analytics-stats"></div>
+
+                <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                    <button class="btn-mint" style="flex:1;" onclick="copyTaxiAnalyticsReport()">📋 Копировать отчёт для анализа</button>
+                    <button class="btn-sm" onclick="downloadTaxiAnalyticsCsv()">⬇ CSV</button>
+                </div>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">Вставь отчёт в чат — по нему разберу твои смены и подскажу, когда выезжать выгоднее.</div>
+
+                <details style="margin-top:10px;">
+                    <summary>🧭 Что и когда собирать • памятка</summary>
+                    <div class="details-body" style="font-size:12.5px; line-height:1.5;">
+                        <div><b>Когда:</b> сразу после смены — это твой ритуал «2 минуты денег» в 21:00. Память о заказах и топливе свежая, запись занимает ~30 секунд.</div>
+                        <div><b>Каждую смену (минимум):</b> дата и слот (утро/вечер), начало–конец, число заказов, выручка, топливо. Из этого считаются ₽/час чистыми, средний чек и заказы/час.</div>
+                        <div><b>Когда есть повод:</b> спрос 🔥 (заказы от 400 ₽ и выше), погода (дождь/снег), заметка о событии (концерт, матч, выпускной). Без этих меток не отличить «вечер всегда лучше» от «в тот день просто был дождь».</div>
+                        <div><b>Сколько собирать:</b> минимум ~2 недели и 12–20 смен — в обоих слотах, по будням и пятницу. 1–3 смены — это шум: погода и день недели искажают картину.</div>
+                        <div><b>Чего не делать:</b> не записывать каждый заказ по отдельности (долго, быстро забросишь), не сравнивать грязную выручку — только чистые ₽/час после топлива.</div>
+                    </div>
+                </details>
+
+                <div id="taxi-log-list" style="margin-top:12px;"></div>
+            </section>
+
             <!-- TAXI SLOT TODAY: morning / evening 16:00-21:00 / off (Friday always evening) -->
             <section class="card">
                 <div id="taxi-slot-today"></div>
@@ -2294,6 +2369,7 @@
                 hours: [0, 0, 0, 0, 0, 0]
             },
             taxiSlots: [...DEFAULT_TAXI_SLOTS],
+            taxiLog: [],
             eveningPrep: {
                 selectedDay: getTodayMonSunIdx(),
                 doneByDay: {},
@@ -2329,6 +2405,9 @@
         let editingGoalId = null;
         let selectedGoalIcon = GOAL_ICONS[0];
         let audioCtx = null;
+        let logSlot = 'evening';
+        let logDemand = 'normal';
+        let logWeather = '';
 
         function loadState() {
             try {
@@ -2347,6 +2426,7 @@
                             ? s.taxiBank.hours : state.taxiBank.hours
                     },
                     taxiSlots: sanitizeTaxiSlots(s.taxiSlots),
+                    taxiLog: Array.isArray(s.taxiLog) ? s.taxiLog : [],
                     eveningPrep: {
                         ...state.eveningPrep,
                         ...(s.eveningPrep || {}),
@@ -2879,6 +2959,365 @@
                 const d = taxiSlotDef(slot);
                 showToast(`${d.icon} ${WEEKDAYS[dayIdx]}: ${d.label.toLowerCase()} — план дня перестроится в этот день`);
             }
+        }
+
+
+        /* ============================================================
+           TAB 1: TAXI ANALYTICS — SHIFT LOG, STATS & EXPORT REPORT
+           Log right after each shift (the 21:00 "2 minutes of money" ritual):
+           minimum per shift = slot, start/end (or hours), orders, gross, fuel.
+           Demand flag + weather + note only when there is a reason — they are
+           what separates "evening is always better" from "it just rained".
+           ============================================================ */
+        const TAXI_DEMAND_DEFS = {
+            high:   { icon: '🔥', label: 'Высокий', cls: 'demand-high' },
+            normal: { icon: '😐', label: 'Обычный', cls: '' },
+            low:    { icon: '📉', label: 'Низкий', cls: '' }
+        };
+        const TAXI_WEATHER_DEFS = {
+            '':     { icon: '—', label: 'Не важно' },
+            clear:  { icon: '☀️', label: 'Ясно' },
+            rain:   { icon: '🌧️', label: 'Дождь' },
+            snow:   { icon: '❄️', label: 'Снег' }
+        };
+
+        function computeHoursFromTimes(start, end) {
+            if (!start || !end || start === end) return 0;
+            const sp = start.split(':').map(Number);
+            const ep = end.split(':').map(Number);
+            if (sp.length < 2 || ep.length < 2 || sp.some(isNaN) || ep.some(isNaN)) return 0;
+            let diff = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
+            if (diff < 0) diff += 24 * 60; // shift crosses midnight
+            return Math.round((diff / 60) * 10) / 10;
+        }
+
+        function taxiLogHours(e) {
+            const fromTimes = computeHoursFromTimes(e.start, e.end);
+            if (fromTimes > 0) return fromTimes;
+            return Number(e.hours) || 0;
+        }
+
+        function renderLogPills() {
+            const slotEl = document.getElementById('log-slot-pills');
+            if (slotEl) {
+                slotEl.innerHTML = ['morning', 'evening'].map(s => {
+                    const d = TAXI_SLOT_DEFS[s];
+                    return `<button class="slot-btn slot-${s} ${s === logSlot ? 'active' : ''}" type="button" onclick="setLogSlot('${s}')"><span class="slot-main">${d.icon} ${d.label}</span><span class="slot-time">${d.time}</span></button>`;
+                }).join('');
+            }
+            const demandEl = document.getElementById('log-demand-pills');
+            if (demandEl) {
+                demandEl.innerHTML = ['high', 'normal', 'low'].map(s => {
+                    const d = TAXI_DEMAND_DEFS[s];
+                    return `<button class="slot-btn ${d.cls} ${s === logDemand ? 'active' : ''}" type="button" onclick="setLogDemand('${s}')"><span class="slot-main">${d.icon} ${d.label}</span></button>`;
+                }).join('');
+            }
+            const weatherEl = document.getElementById('log-weather-pills');
+            if (weatherEl) {
+                weatherEl.innerHTML = Object.keys(TAXI_WEATHER_DEFS).map(s => {
+                    const d = TAXI_WEATHER_DEFS[s];
+                    return `<button class="slot-btn ${s === logWeather ? 'active' : ''}" type="button" onclick="setLogWeather('${s}')"><span class="slot-main">${d.icon} ${d.label}</span></button>`;
+                }).join('');
+            }
+        }
+
+        function setLogSlot(v) { logSlot = v; renderLogPills(); }
+        function setLogDemand(v) { logDemand = v; renderLogPills(); }
+        function setLogWeather(v) { logWeather = v; renderLogPills(); }
+
+        function saveTaxiLogEntry() {
+            const dateEl = document.getElementById('log-date');
+            const date = (dateEl && dateEl.value) || getTodayISO();
+            const start = document.getElementById('log-start').value || '';
+            const end = document.getElementById('log-end').value || '';
+            const manualHours = parseFloat(document.getElementById('log-hours').value) || 0;
+            const hoursFromTimes = computeHoursFromTimes(start, end);
+            const hours = hoursFromTimes > 0 ? hoursFromTimes : manualHours;
+            const orders = parseInt(document.getElementById('log-orders').value, 10) || 0;
+            const gross = parseFloat(document.getElementById('log-gross').value) || 0;
+            const expenses = parseFloat(document.getElementById('log-expenses').value) || 0;
+            const note = document.getElementById('log-note').value.trim();
+
+            if (!hours || hours <= 0) {
+                showToast('Укажи начало и конец смены или часы вручную ⏰');
+                return;
+            }
+            if (orders <= 0 && gross <= 0) {
+                showToast('Добавь число заказов и выручку смены 🚕');
+                return;
+            }
+            const entry = {
+                id: 'log_' + Date.now(),
+                date, slot: logSlot, start, end,
+                hours: Math.round(hours * 10) / 10,
+                orders, gross, expenses,
+                demand: logDemand, weather: logWeather, note
+            };
+            if (!Array.isArray(state.taxiLog)) state.taxiLog = [];
+            state.taxiLog.push(entry);
+            saveState();
+            ['log-hours', 'log-start', 'log-end', 'log-orders', 'log-gross', 'log-expenses', 'log-note'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            renderTaxiAnalytics();
+            const netPerHour = (gross - expenses) / hours;
+            showToast(`Смена записана: ${formatMoney(netPerHour)}/ч чистыми 🚕`);
+        }
+
+        function deleteTaxiLogEntry(id) {
+            state.taxiLog = (state.taxiLog || []).filter(e => e.id !== id);
+            saveState();
+            renderTaxiAnalytics();
+            showToast('Смена удалена из журнала');
+        }
+
+        function aggregateTaxiLog(list) {
+            const agg = { n: list.length, hours: 0, orders: 0, gross: 0, expenses: 0, net: 0, netPerHour: 0, avgCheck: 0, ordersPerHour: 0 };
+            list.forEach(e => {
+                agg.hours += taxiLogHours(e);
+                agg.orders += Number(e.orders) || 0;
+                agg.gross += Number(e.gross) || 0;
+                agg.expenses += Number(e.expenses) || 0;
+            });
+            agg.net = agg.gross - agg.expenses;
+            agg.netPerHour = agg.hours > 0 ? agg.net / agg.hours : 0;
+            agg.avgCheck = agg.orders > 0 ? agg.gross / agg.orders : 0;
+            agg.ordersPerHour = agg.hours > 0 ? agg.orders / agg.hours : 0;
+            return agg;
+        }
+
+        function sortedTaxiLogDesc() {
+            return [...(state.taxiLog || [])].sort((a, b) => {
+                if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+                return String(b.id) < String(a.id) ? -1 : 1;
+            });
+        }
+
+        function buildTaxiAnalytics() {
+            const entries = [...(state.taxiLog || [])];
+            const bySlot = {
+                morning: aggregateTaxiLog(entries.filter(e => e.slot === 'morning')),
+                evening: aggregateTaxiLog(entries.filter(e => e.slot === 'evening')),
+                fridayEvening: aggregateTaxiLog(entries.filter(e => e.slot === 'evening' && parseISODate(e.date).getDay() === 5))
+            };
+            const byDemand = {
+                high: aggregateTaxiLog(entries.filter(e => e.demand === 'high')),
+                normal: aggregateTaxiLog(entries.filter(e => e.demand === 'normal')),
+                low: aggregateTaxiLog(entries.filter(e => e.demand === 'low'))
+            };
+            const byWeekday = WEEKDAYS.slice(0, 6).map((name, i) => ({
+                name,
+                agg: aggregateTaxiLog(entries.filter(e => getMonIndex(e.date) === i))
+            }));
+            const total = aggregateTaxiLog(entries);
+
+            const insights = [];
+            if (total.n < 8) {
+                insights.push(`📥 Пока только ${total.n} смен — для надёжных выводов нужно 12–20 смен за ~2 недели в обоих слотах (минимум по 3–4 на слот), включая пятницу. Записывай после каждой смены — это 30 секунд.`);
+            }
+            const m = bySlot.morning, ev = bySlot.evening;
+            if (m.n >= 3 && ev.n >= 3 && m.netPerHour > 0 && ev.netPerHour > 0) {
+                const diffPct = Math.round(Math.abs(ev.netPerHour - m.netPerHour) / Math.min(m.netPerHour, ev.netPerHour) * 100);
+                if (ev.netPerHour >= m.netPerHour) {
+                    insights.push(`🌆 Вечер пока выгоднее: ${formatMoney(ev.netPerHour)}/ч чистыми против ${formatMoney(m.netPerHour)}/ч утром (+${diffPct}%). Но проверь по журналу: не было ли в эти дни дождя или пикового спроса 🔥 — они могли завысить вечер.`);
+                } else {
+                    insights.push(`🌅 Утро пока выгоднее: ${formatMoney(m.netPerHour)}/ч чистыми против ${formatMoney(ev.netPerHour)}/ч вечером (+${diffPct}%). Сверимся с журналом спроса и погоды, прежде чем делать график постоянным.`);
+                }
+            } else if (total.n >= 4 && (m.n > 0 || ev.n > 0)) {
+                insights.push(`⚖️ Сравнение «утро vs вечер» пока предварительное (утро: ${m.n} смен, вечер: ${ev.n}) — нужно минимум по 3 смены в каждом слоте, желательно в похожие дни недели.`);
+            }
+            const fri = bySlot.fridayEvening;
+            if (fri.n >= 2 && total.netPerHour > 0) {
+                const pct = Math.round((fri.netPerHour - total.netPerHour) / total.netPerHour * 100);
+                insights.push(`🌆 Пятничный вечер: ${formatMoney(fri.netPerHour)}/ч чистыми, средний чек ${formatMoney(fri.avgCheck)} (${fri.n} смены) — это ${pct >= 0 ? '+' : ''}${pct}% к среднему по всем сменам.`);
+            }
+            const hd = byDemand.high, nd = byDemand.normal;
+            if (hd.n >= 2 && nd.n >= 1 && nd.avgCheck > 0) {
+                const pct = Math.round((hd.avgCheck - nd.avgCheck) / nd.avgCheck * 100);
+                insights.push(`🔥 Смены с высоким спросом: средний чек ${formatMoney(hd.avgCheck)} против ${formatMoney(nd.avgCheck)} в обычный (${pct >= 0 ? '+' : ''}${pct}%). Такие дни стоит ловить выездом заранее — по погоде и событиям города.`);
+            }
+            const bestDay = byWeekday.filter(d => d.agg.n >= 3).sort((x, y) => y.agg.netPerHour - x.agg.netPerHour)[0];
+            if (bestDay) {
+                insights.push(`🏆 Лучший день недели по твоим сменам: ${bestDay.name} — ${formatMoney(bestDay.agg.netPerHour)}/ч чистыми (${bestDay.agg.n} смены).`);
+            }
+            return { entries, total, bySlot, byDemand, byWeekday, insights: insights.slice(0, 4) };
+        }
+
+        function analyticsRowHtml(label, agg, isLeader) {
+            if (!agg || agg.n === 0) {
+                return `<div class="analytics-row"><span><b>${label}</b> <span class="analytics-sub">· пока нет данных</span></span></div>`;
+            }
+            return `<div class="analytics-row ${isLeader ? 'leader' : ''}">
+                <span><b>${label}</b> <span class="analytics-sub">· ${agg.n} смен(ы) · ${formatHours(agg.hours)} ч · чек ${formatMoney(agg.avgCheck)} · ${agg.ordersPerHour.toFixed(1)} зак/ч</span></span>
+                <b>${formatMoney(agg.netPerHour)}/ч</b>
+            </div>`;
+        }
+
+        function renderTaxiAnalytics() {
+            renderLogPills();
+            const dateEl = document.getElementById('log-date');
+            if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
+
+            const a = buildTaxiAnalytics();
+            const pill = document.getElementById('taxi-log-pill');
+            if (pill) pill.textContent = `${a.total.n} смен`;
+            const statsEl = document.getElementById('taxi-analytics-stats');
+            const listEl = document.getElementById('taxi-log-list');
+            if (!statsEl) return;
+
+            if (a.total.n === 0) {
+                statsEl.innerHTML = `<div class="bank-info-box">📊 Пока пусто. После каждой смены внеси минимум: заказы, выручку, топливо и время — и здесь появятся чистые ₽/час утром и вечером, средний чек, лучший день недели и авто-выводы.</div>`;
+                if (listEl) listEl.innerHTML = '';
+                return;
+            }
+
+            const t = a.total;
+            const m = a.bySlot.morning, ev = a.bySlot.evening;
+            let leaderSlot = null;
+            if (m.n > 0 && ev.n > 0) leaderSlot = ev.netPerHour >= m.netPerHour ? 'evening' : 'morning';
+            else if (m.n > 0) leaderSlot = 'morning';
+            else if (ev.n > 0) leaderSlot = 'evening';
+
+            let html = `
+                <div class="calc-results">
+                    <div class="res-tile">
+                        <div class="res-label">Чистыми в час</div>
+                        <div class="res-val" style="color:var(--mint);">${formatMoney(t.netPerHour)}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${t.n} смен · ${formatHours(t.hours)} ч · всего ${formatMoney(t.net)}</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">Средний чек заказа</div>
+                        <div class="res-val">${formatMoney(t.avgCheck)}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${t.orders} заказов · выручка ${formatMoney(t.gross)}</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">Заказов в час</div>
+                        <div class="res-val">${t.ordersPerHour.toFixed(1)}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">топливо всего ${formatMoney(t.expenses)}</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">До цели 30 ч/нед</div>
+                        <div class="res-val">${formatHours(state.taxiBank.hours.reduce((s, v) => s + (Number(v) || 0), 0))} ч</div>
+                        <div style="font-size:11px; color:var(--text-muted);">из банка часов выше</div>
+                    </div>
+                </div>
+                <div class="prep-subhead">🌅 Утро vs 🌆 Вечер (чистые ₽/час после топлива)</div>
+                ${analyticsRowHtml('🌅 Утро', m, leaderSlot === 'morning')}
+                ${analyticsRowHtml('🌆 Вечер', ev, leaderSlot === 'evening')}
+                ${a.bySlot.fridayEvening.n > 0 ? analyticsRowHtml('🌆 Пятница вечер 🔒', a.bySlot.fridayEvening, false) : ''}
+                <div class="prep-subhead">🔥 По спросу</div>
+                ${analyticsRowHtml('🔥 Высокий', a.byDemand.high, false)}
+                ${analyticsRowHtml('😐 Обычный', a.byDemand.normal, false)}
+                ${analyticsRowHtml('📉 Низкий', a.byDemand.low, false)}
+                <div class="prep-subhead">📅 По дням недели</div>
+                ${a.byWeekday.filter(d => d.agg.n > 0).map(d => analyticsRowHtml(d.name, d.agg, false)).join('') || '<div class="analytics-row"><span class="analytics-sub">пока нет данных</span></div>'}
+            `;
+            if (a.insights.length > 0) {
+                html += `<div class="bank-info-box" style="margin-top:8px;"><div style="font-weight:800; margin-bottom:4px;">🧠 Первые выводы по твоим данным</div>${a.insights.map(s => `<div>• ${escapeHtml(s)}</div>`).join('')}</div>`;
+            }
+            statsEl.innerHTML = html;
+
+            if (listEl) {
+                const recent = sortedTaxiLogDesc().slice(0, 8);
+                const slotIcon = s => s === 'evening' ? '🌆' : '🌅';
+                const demandIcon = s => s === 'high' ? '🔥' : s === 'low' ? '📉' : '';
+                const weatherIcon = s => (TAXI_WEATHER_DEFS[s] && TAXI_WEATHER_DEFS[s].icon) || '';
+                listEl.innerHTML = `
+                    <div class="prep-subhead">🗂️ Последние смены (всего: ${a.total.n})</div>
+                    ${recent.map(e => {
+                        const d = parseISODate(e.date);
+                        const wd = WEEKDAYS[getMonIndex(e.date)];
+                        const net = (Number(e.gross) || 0) - (Number(e.expenses) || 0);
+                        const perHour = taxiLogHours(e) > 0 ? net / taxiLogHours(e) : 0;
+                        const timeStr = e.start && e.end ? `${escapeHtml(e.start)}–${escapeHtml(e.end)}` : `${formatHours(taxiLogHours(e))} ч`;
+                        return `<div class="prep-item">
+                            <span class="prep-text"><b>${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')} ${escapeHtml(wd)}</b> ${slotIcon(e.slot)} ${timeStr} · ${Number(e.orders) || 0} зак · ${formatMoney(e.gross)} − ${formatMoney(e.expenses)} = <b>${formatMoney(net)}</b> (${formatMoney(perHour)}/ч) ${demandIcon(e.demand)} ${weatherIcon(e.weather)}${e.note ? ' · ' + escapeHtml(e.note) : ''}</span>
+                            <button class="del-btn" onclick="deleteTaxiLogEntry('${e.id}')" aria-label="Удалить смену">✕</button>
+                        </div>`;
+                    }).join('')}
+                `;
+            }
+        }
+
+        function buildTaxiAnalyticsReportText() {
+            const a = buildTaxiAnalytics();
+            const t = a.total;
+            const line = (label, agg) => agg.n > 0
+                ? `${label}: смен ${agg.n}, часов ${formatHours(agg.hours)}, заказы ${agg.orders}, выручка ${Math.round(agg.gross)} ₽, топливо ${Math.round(agg.expenses)} ₽, чистыми ${Math.round(agg.net)} ₽ (${Math.round(agg.netPerHour)} ₽/ч), средний чек ${Math.round(agg.avgCheck)} ₽, заказов/час ${agg.ordersPerHour.toFixed(1)}`
+                : `${label}: пока нет данных`;
+            const lines = [
+                '🚕 ТАКСИ — ОТЧЁТ ДЛЯ АНАЛИЗА (Пинги)',
+                `Собрано: ${getTodayISO()} · смен: ${t.n} · часов: ${formatHours(t.hours)} · заказов: ${t.orders}`,
+                `Итого: выручка ${Math.round(t.gross)} ₽, топливо ${Math.round(t.expenses)} ₽, чистыми ${Math.round(t.net)} ₽, в час чистыми ${Math.round(t.netPerHour)} ₽, средний чек ${Math.round(t.avgCheck)} ₽`,
+                '',
+                'ПО СЛОТАМ (чистые ₽/час после топлива):',
+                line('🌅 Утро', a.bySlot.morning),
+                line('🌆 Вечер', a.bySlot.evening),
+                line('🌆 Пятница вечер', a.bySlot.fridayEvening),
+                '',
+                'ПО СПРОСУ:',
+                line('🔥 Высокий', a.byDemand.high),
+                line('😐 Обычный', a.byDemand.normal),
+                line('📉 Низкий', a.byDemand.low),
+                '',
+                'ПО ДНЯМ НЕДЕЛИ:',
+                ...a.byWeekday.map(d => line(d.name, d.agg)),
+                ''
+            ];
+            if (a.insights.length > 0) {
+                lines.push('АВТО-ВЫВОДЫ ПРИЛОЖЕНИЯ:', ...a.insights.map(s => '• ' + s), '');
+            }
+            lines.push('СМЕНЫ ПОДРОБНО (дата;день;слот;время;часы;заказы;выручка;топливо;спрос;погода;заметка):');
+            sortedTaxiLogDesc().forEach(e => {
+                const wd = getMonIndex(e.date) === 6 ? 'Вс' : WEEKDAYS[getMonIndex(e.date)];
+                lines.push([e.date, wd, e.slot, (e.start && e.end) ? `${e.start}-${e.end}` : '', formatHours(taxiLogHours(e)), e.orders || 0, Math.round(Number(e.gross) || 0), Math.round(Number(e.expenses) || 0), e.demand || '', e.weather || '', (e.note || '').replace(/;/g, ',')].join(';'));
+            });
+            lines.push('', 'Задание анализу: сравни утро и вечер по чистым ₽/час и среднему чеку с учётом спроса, погоды и дня недели; скажи, когда выезжать выгоднее, где провалы, и каких данных не хватает для уверенных выводов.');
+            return lines.join('\n');
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('Отчёт скопирован — вставь его в чат 📋'); }
+            catch (err) { showToast('Не удалось скопировать автоматически'); }
+            ta.remove();
+        }
+
+        function copyTaxiAnalyticsReport() {
+            if (!(state.taxiLog || []).length) { showToast('Сначала запиши хотя бы одну смену 🚕'); return; }
+            const text = buildTaxiAnalyticsReportText();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Отчёт скопирован — вставь его в чат 📋'))
+                    .catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function downloadTaxiAnalyticsCsv() {
+            if (!(state.taxiLog || []).length) { showToast('Сначала запиши хотя бы одну смену 🚕'); return; }
+            const cell = v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+            const rows = [['date', 'weekday', 'slot', 'start', 'end', 'hours', 'orders', 'gross', 'expenses', 'demand', 'weather', 'note']];
+            sortedTaxiLogDesc().forEach(e => {
+                rows.push([e.date, getMonIndex(e.date) === 6 ? 'Вс' : WEEKDAYS[getMonIndex(e.date)], e.slot, e.start || '', e.end || '', taxiLogHours(e), e.orders || 0, Math.round(Number(e.gross) || 0), Math.round(Number(e.expenses) || 0), e.demand || '', e.weather || '', e.note || ''].map(cell).join(';'));
+            });
+            const blob = new Blob(['\ufeff' + rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const aEl = document.createElement('a');
+            aEl.href = url;
+            aEl.download = 'taxi-analytics.csv';
+            document.body.appendChild(aEl);
+            aEl.click();
+            aEl.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('CSV сохранён ⬇');
         }
 
         /* ============================================================
@@ -3705,6 +4144,8 @@
             switchTab(state.activeTab || 'day');
             renderHabits();
             renderTaxiBank();
+            logSlot = getTodayTaxiSlot() === 'evening' ? 'evening' : 'morning';
+            renderTaxiAnalytics();
             renderSchedule();
             renderEveningPrep();
             renderPlan();
