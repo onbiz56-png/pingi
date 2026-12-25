@@ -1682,6 +1682,96 @@
         }
 
         /* ============================================================
+           MONEY SPLIT (ALLOCATION BY BUCKETS)
+           ============================================================ */
+        .split-bucket-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 10px 11px;
+        }
+        .split-bucket-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .split-bucket-name {
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .split-pct-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--indigo-soft);
+            color: var(--indigo);
+        }
+        .split-link-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--mint-soft);
+            color: var(--mint);
+        }
+        .split-sum-val {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--mint);
+            white-space: nowrap;
+        }
+        .split-edit-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border);
+        }
+        .split-pct-input {
+            width: 72px;
+            min-height: 36px;
+            padding: 5px 8px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            background: var(--card);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 800;
+            text-align: center;
+        }
+        .split-warn {
+            display: none;
+            background: var(--amber-soft);
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            color: var(--amber);
+            border-radius: 11px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .split-warn.show { display: block; }
+        .split-history-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        /* ============================================================
            MODALS & TOAST
            ============================================================ */
         .modal-backdrop {
@@ -1918,6 +2008,11 @@
                     <button class="h-btn" data-htime="08:00" onclick="selectHusbandTime('08:00')">🕗 К 08:00</button>
                     <button class="h-btn" data-htime="none" onclick="selectHusbandTime('none')">🚫 Не везу</button>
                 </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+                    <span id="school-status-label" style="font-size:11.5px; font-weight:700; color:var(--text-muted);">🎒 Школа (Пн–Пт): авто</span>
+                    <button class="chip-btn" id="school-toggle-btn" onclick="toggleSchoolToday()">Переключить</button>
+                </div>
             </section>
 
             <!-- C. 5 DAILY HABIT CIRCLES -->
@@ -2092,6 +2187,7 @@
                     </div>
 
                     <button class="btn-primary" onclick="saveShiftLog()">💾 Сохранить смену (+ в банк часов)</button>
+                    <button class="btn-mint" style="width:100%;" onclick="openSplitFromShift()">💸 Разнести чистый заработок по конвертам →</button>
 
                     <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:4px;">Смены за текущую неделю:</div>
                     <div id="week-shifts-list" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -2322,18 +2418,18 @@
                         <span class="eff-ring-sub">из 100</span>
                     </div>
                     <div style="flex:1; min-width:0;">
-                        <div style="font-size:14px; font-weight:800;" id="eff-title">Общий счёт эффективности</div>
-                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.38;" id="eff-subtitle">Считаю выполнение задач, сроки и прогресс по всем 4 вкладкам.</div>
+                        <div style="font-size:14px; font-weight:800;">Счёт эффективности</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="eff-subtitle">Учитывает выполнение в срок, привычки и прогресс по всем 5 вкладкам.</div>
                     </div>
                 </div>
 
                 <div class="calc-results" style="margin-bottom:10px;">
                     <div class="res-tile">
-                        <div class="res-label">✅ Выполнено в срок</div>
+                        <div class="res-label">✅ В срок</div>
                         <div class="res-val" id="eff-ontime-cnt" style="color:var(--green);">0</div>
                     </div>
                     <div class="res-tile">
-                        <div class="res-label">⏳ С опозданием</div>
+                        <div class="res-label">⏳ Позже срока</div>
                         <div class="res-val" id="eff-late-cnt" style="color:var(--amber);">0</div>
                     </div>
                     <div class="res-tile">
@@ -2346,30 +2442,87 @@
                     </div>
                 </div>
 
-                <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin:10px 0 6px; text-transform:uppercase;">Эффективность по всем вкладкам</div>
-                <div id="eff-tabs-breakdown" style="display:flex; flex-direction:column; gap:7px;"></div>
+                <div id="eff-tabs-breakdown" style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;"></div>
+                <div id="eff-overdue-wrap"></div>
 
-                <div id="eff-overdue-container"></div>
-
-                <button class="btn-mint" style="width:100%; margin-top:10px;" onclick="copyEfficiencyReport()">📋 Скопировать отчёт эффективности</button>
+                <button class="btn-mint" style="width:100%; margin-top:8px;" onclick="copyEfficiencyReport()">📋 Скопировать отчёт эффективности</button>
             </section>
 
+            <!-- PERSONAL 7-DAY CONTENT PLAN -->
             <section class="card" id="personal-plan-section">
                 <div class="section-head" style="margin-bottom:8px;">
-                    <span class="section-title">🎬 План личного блога (100 дней)</span>
+                    <span class="section-title">🎬 Контент-план личного блога (100 дн)</span>
                     <span class="day-pill" id="personal-plan-pill">0 / 7</span>
                 </div>
                 <div id="personal-plan-container" style="display:flex; flex-direction:column; gap:10px;"></div>
             </section>
 
+            <!-- 100-DAY CHALLENGE GRID -->
             <section class="card">
-                <div class="section-head" style="margin-bottom:8px;">
-                    <span class="section-title">🏆 Меняю жизнь за 100 дней</span>
+                <div class="section-head" style="margin-bottom:10px;">
+                    <span class="section-title">🏆 Челлендж «100 дней»</span>
                     <span class="day-pill" id="grid-progress-label">0 / 100 (0%)</span>
                 </div>
                 <div class="grid-100" id="grid-100"></div>
                 <button class="btn-primary" onclick="completeDayIn100()">✅ Выполнила день!</button>
                 <div class="habit-stats-row" id="habit-stats-row"></div>
+            </section>
+
+            <!-- MONEY SPLIT BY BUCKETS -->
+            <section class="card" id="money-split-card">
+                <div class="section-head" style="margin-bottom:8px;">
+                    <div>
+                        <span class="section-title">💸 Разнос заработка по конвертам</span>
+                        <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Введи сумму — Пинги разложит по пунктам и сам пополнит цели</div>
+                    </div>
+                    <button class="icon-btn" id="ms-edit-btn" onclick="toggleSplitSettings()" title="Настроить проценты и пункты">⚙️</button>
+                </div>
+
+                <div class="calc-grid" style="margin-bottom:8px;">
+                    <div class="field">
+                        <label>Сколько заработала (₽)</label>
+                        <input class="input" id="ms-amount" type="number" inputmode="numeric" placeholder="3500" oninput="onSplitAmountInput()">
+                    </div>
+                    <div class="field">
+                        <label>Источник дохода</label>
+                        <select class="input" id="ms-source" onchange="onSplitSourceChange()">
+                            <option value="🚕 Такси">🚕 Такси</option>
+                            <option value="🛍 СП Китай">🛍 СП Китай</option>
+                            <option value="🎾 Падел">🎾 Падел</option>
+                            <option value="✨ Другое">✨ Другое</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="quick-chips" style="margin-bottom:10px;">
+                    <button class="chip-btn" onclick="useLastShiftForSplit()">🚕 Последняя смена</button>
+                    <button class="chip-btn" onclick="setSplitAmount(3000)">3 000 ₽</button>
+                    <button class="chip-btn" onclick="setSplitAmount(5000)">5 000 ₽</button>
+                    <button class="chip-btn" onclick="addSplitAmount(1000)">+1 000 ₽</button>
+                </div>
+
+                <div class="split-warn" id="ms-pct-warn"></div>
+
+                <div id="ms-buckets-list" style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;"></div>
+
+                <div id="ms-add-bucket-box" style="display:none; flex-direction:column; gap:8px; background:var(--card-soft); border:1px dashed var(--border-strong); border-radius:12px; padding:10px; margin-bottom:10px;">
+                    <div style="font-size:12px; font-weight:800;">➕ Добавить свой пункт разноса</div>
+                    <div class="inline-row">
+                        <input class="input" id="ms-new-title" type="text" placeholder="Например: Инвестиции / Подушка">
+                        <input class="split-pct-input" id="ms-new-pct" type="number" inputmode="numeric" value="10" placeholder="%">
+                    </div>
+                    <div class="inline-row">
+                        <button class="btn-mint" style="flex:1;" onclick="addSplitBucket()">Добавить пункт</button>
+                        <button class="btn-sm" onclick="resetSplitBucketsDefault()">Сброс %</button>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="applyMoneySplit()" style="margin-bottom:10px;">✅ Разнести сумму и зачислить в цели</button>
+
+                <details class="details-card" style="margin-bottom:0;">
+                    <summary>📜 История разносов <span id="ms-history-count" style="color:var(--mint);">0</span></summary>
+                    <div class="details-body" id="ms-history-list"></div>
+                </details>
             </section>
 
             <section class="card">
@@ -2649,75 +2802,91 @@
                     visual: '3 сторис: таймер на 60 минут → короткий таймлапс работы → скрин галочки «День 5 закрыт».'
                 },
                 taxi: {
-                    id: 'd5_t', title: 'Пост «Как подключиться в мой парк за 10 минут»',
-                    visual: 'Твоё фото в машине с телефоном, текст: «Подключение за 10 минут. Без офиса». 4 простых шага в описании.'
+                    id: 'd5_t', title: 'Пост-разбор «Подключение за 10 минут без офиса»',
+                    visual: 'Твоё фото в машине с телефоном в руке, улыбка, крупный текст: «Подключение за 10 минут. Без офиса».',
+                    caption: 'Подключаю водителей Оренбурга за 10 минут без поездок в офис:\n1. Пишешь «ПАРК» в директ\n2. Присылаешь фото прав и СТС\n3. Активируем аккаунт\n4. Выходишь на линию с моментальным выводом 🚕'
                 }
             },
             {
-                day: 6, title: 'Ответы на вопросы и самая выгодная смена',
+                day: 6, title: 'Топ-3 вопроса и самая выгодная смена',
                 personal: {
-                    id: 'd6_p', title: 'Reels «Девушка в такси: топ-3 вопроса»',
-                    visual: 'Динамичные ответы за рулём: не страшно ли? как реагируют пассажиры? что говорит семья?'
+                    id: 'd6_p', title: 'Reels «Девушка в такси: 3 частых вопроса»',
+                    visual: 'Говорящая голова в салоне машины при дневном свете.',
+                    storyboard: [
+                        { sec: '0–3 с', screen: '3 вопроса девушке в такси', frame: 'Крупный план', say: '«Топ-3 вопроса, которые мне прилетают с тех пор, как я призналась про такси».' },
+                        { sec: '3–18 с', screen: 'Страшно? Пассажиры?', frame: 'Живые ответы', say: '«Первый: не страшно ли? Катаю днём. Второй: как реагируют пассажиры? Удивляются и улыбаются».' },
+                        { sec: '18–28 с', screen: 'Спрашивайте 👇', frame: 'Улыбка', say: '«Третий: как реагирует семья? Поддерживают! А что ещё вам интересно — пишите в комментариях».' }
+                    ]
                 },
                 taxi: {
                     id: 'd6_t', title: 'Reels «Какая смена в Оренбурге самая выгодная?»',
-                    visual: 'Возьми реальные цифры ₽/ч из вкладки «📊 Анализ недели» в Пинги и сравни утро/день/вечер.'
+                    visual: 'Цифры из вкладки «📊 Анализ недели» в Пинги + короткие кадры дороги.',
+                    caption: 'Сравнила утренние, дневные и вечерние смены в Оренбурге по доходу в час. Сохраняй, чтобы не катать впустую! Нужен честный парк — пиши «ПАРК» в директ 🚕'
                 }
             },
             {
-                day: 7, title: 'Итоги Недели 1 в обоих аккаунтах',
+                day: 7, title: 'Итоги Недели 1 из 100 и 30 часов такси',
                 personal: {
-                    id: 'd7_p', title: 'Reels «Итоги Недели 1 из 100: не слилась!»',
-                    visual: 'Нарезка моментов недели + крупные цифры: часы, заработок, отложено в Долг/Море и КПД недели.'
+                    id: 'd7_p', title: 'Reels «Неделя 1 из 100: не слилась!»',
+                    visual: 'Нарезка моментов недели + крупные цифры итогов на экране.',
+                    caption: 'Прошла первая неделя челленджа «100 дней». Помните, я давала 90%, что сольюсь? А я всё ещё в строю! Неделя 2 стартует завтра 🔥'
                 },
                 taxi: {
-                    id: 'd7_t', title: 'Reels «Итог недели в спокойном графике до 30 часов»',
-                    visual: 'Озвучь готовый итог из кнопки «Скопировать итог недели» в аналитике такси + призыв «Пиши ПАРК».'
+                    id: 'd7_t', title: 'Reels «Итог недели: 30 часов без ночей»',
+                    visual: 'Готовые цифры из «📊 Анализ недели» в Пинги — часы, выручка, расходы, чистые ₽/час.',
+                    caption: 'Честный итог недели в такси Оренбурга в спокойном графике до 30 часов — без ночей и без воскресений. Хочешь катать на честных условиях — пиши «ПАРК» в директ 🚕'
                 }
             }
         ];
 
         const SP_PLAN_STEPS = [
-            { id: 'sp1', title: '1. Выбрать 3–5 хитовых сезонных товаров', desc: 'Понятные товары для дома/семьи с хорошим спросом и простым весом.' },
-            { id: 'sp2', title: '2. Просчитать финальные цены в калькуляторе выше', desc: 'Закладывай курс с запасом + доставку по весу + свой оргсбор 20–25%.' },
-            { id: 'sp3', title: '3. Собрать красивые карточки и оформить пост-витрину', desc: 'Короткое описание, живые фото, финальная цена и чёткая дата «Стопа».' },
-            { id: 'sp4', title: '4. Открыть сбор заказов (канал, чат, статусы, сторис)', desc: 'Зафиксируй предоплату и заноси каждый заказ в список ниже.' },
-            { id: 'sp5', title: '5. Объявить «Стоп» закупки и отправить выкуп посреднику', desc: 'Сверь все оплаты и итоговый вес перед оплатой.' },
-            { id: 'sp6', title: '6. Раздать заказы и перевести прибыль в Долг / Море', desc: 'Сразу отметь прибыль во вкладке «🏆 100 дн» в финансовых целях!' }
+            { id: 'sp1', title: '1. Выбрать 3–5 хитовых товаров для дома/семьи', desc: 'Понятный спрос, небольшой вес и приятная наценка.' },
+            { id: 'sp2', title: '2. Посчитать цену клиенту и прибыль в калькуляторе выше', desc: 'Закладывай курс с запасом +0.5 ₽/¥ и вес с упаковкой.' },
+            { id: 'sp3', title: '3. Оформить карточки и выложить в чат / статусы', desc: 'Живые фото, точная цена «под ключ» и дата Стопа через 2 дня.' },
+            { id: 'sp4', title: '4. Собрать заказы и предоплаты в список ниже', desc: 'Фиксируй имя, позицию и сумму, чтобы ничего не потерять.' },
+            { id: 'sp5', title: '5. Сделать «Стоп» и отправить выкуп посреднику', desc: 'Проверь все размеры, цвета и количество перед оплатой.' },
+            { id: 'sp6', title: '6. Выдать заказы и разнести чистую прибыль', desc: 'Переведи прибыль в Долг и Море через «💸 Разнос заработка».' }
         ];
 
-        const COPY_REGISTRY = {};
-        function registerCopyText(key, text) {
-            COPY_REGISTRY[key] = text;
-            return key;
-        }
-        function copyRegisteredText(key) {
-            if (COPY_REGISTRY[key]) copyToClipboard(COPY_REGISTRY[key], 'Текст скопирован! 📋');
-        }
-
-        function buildShiftTemplate(shiftKey, dayNum, husbandTime = '10:00') {
+        function buildShiftTemplate(shiftKey, dayNum, husbandTime = '10:00', hasSchool = true) {
             const dLabel = `День ${dayNum} из 100`;
             const isEarly = husbandTime === '08:00';
             const isNoHusb = husbandTime === 'none';
 
-            const morningDrop = isEarly
-                ? { id: 'm_drop', block: 'morning', time: '07:35', title: 'Выход из дома: дочка в школу + муж на работу к 08:00', done: false }
-                : { id: 'm_drop', block: 'morning', time: '07:40', title: 'Выход из дома: дочка в школу к 08:00', done: false };
+            // Школа только Пн–Пт (если hasSchool === false, убираем школьный выезд полностью)
+            let morningDropTasks = [];
+            if (hasSchool && isEarly) {
+                morningDropTasks = [{ id: 'm_drop', block: 'morning', time: '07:35', title: 'Выход из дома: дочка в школу + муж на работу к 08:00', done: false }];
+            } else if (hasSchool && !isEarly) {
+                morningDropTasks = [{ id: 'm_drop', block: 'morning', time: '07:40', title: 'Выход из дома: дочка в школу к 08:00', done: false }];
+            } else if (!hasSchool && isEarly) {
+                morningDropTasks = [{ id: 'm_drop', block: 'morning', time: '07:40', title: 'Отвезти мужа на работу к 08:00', done: false }];
+            }
 
             const husb10Task = (!isEarly && !isNoHusb)
                 ? [{ id: 'm_husb10', block: 'morning', time: '09:45', title: 'Отвезти мужа на работу к 10:00', done: false }]
                 : [];
 
+            const hasEarlyExit = hasSchool || isEarly;
+
             let tasks = [];
             if (shiftKey === 'morning_day') {
                 tasks = [
-                    { id: 'md1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
-                    { id: 'md2', block: 'morning', time: '07:00', title: isEarly ? 'Завтрак и сборы (ранний выход в 07:35)' : 'Твой завтрак и сборы (выход в 07:40)', done: false },
-                    morningDrop,
+                    ...(hasEarlyExit
+                        ? [
+                            { id: 'md1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
+                            { id: 'md2', block: 'morning', time: '07:00', title: (hasSchool && isEarly) ? 'Завтрак и сборы (ранний выход в 07:35)' : 'Твой завтрак и сборы (выход в 07:40)', done: false },
+                            ...morningDropTasks
+                        ]
+                        : [
+                            { id: 'md1', block: 'morning', time: '07:00', title: 'Спокойный подъём (без школы), вода, йога', done: false },
+                            { id: 'md2', block: 'morning', time: '07:40', title: 'Завтрак и сборы на линию', done: false }
+                        ]
+                    ),
                     ...(isEarly || isNoHusb
                         ? [{ id: 'md4', block: 'morning', time: '08:10', title: '🚕 Такси — сплошная смена (08:10–14:00 без разрыва)', done: false }]
                         : [
-                            { id: 'md4', block: 'morning', time: '08:00', title: '🚕 Такси — ч.1 (утренний пик до 09:45)', done: false },
+                            { id: 'md4', block: 'morning', time: hasSchool ? '08:00' : '08:15', title: '🚕 Такси — ч.1 (утренний пик до 09:45)', done: false },
                             ...husb10Task,
                             { id: 'md6', block: 'lunch', time: '10:15', title: '🚕 Такси — ч.2 (до 14:00)', done: false }
                         ]
@@ -2731,9 +2900,17 @@
                 ];
             } else if (shiftKey === 'day_only') {
                 tasks = [
-                    { id: 'do1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
-                    morningDrop,
-                    { id: 'do3', block: 'morning', time: '08:10', title: `🎬 Золотой час утром: Reels «${dLabel}», СП Китай, падел`, done: false },
+                    ...(hasEarlyExit
+                        ? [
+                            { id: 'do1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
+                            ...morningDropTasks,
+                            { id: 'do3', block: 'morning', time: '08:10', title: `🎬 Золотой час утром: Reels «${dLabel}», СП Китай, падел`, done: false }
+                        ]
+                        : [
+                            { id: 'do1', block: 'morning', time: '07:30', title: 'Спокойный подъём (без школы), вода, йога', done: false },
+                            { id: 'do3', block: 'morning', time: '08:15', title: `🎬 Золотой час утром: Reels «${dLabel}», СП Китай, падел`, done: false }
+                        ]
+                    ),
                     ...husb10Task,
                     { id: 'do5', block: 'lunch', time: (isEarly || isNoHusb) ? '10:00' : '10:15', title: '🚕 Такси — основная смена (до 15:30)', done: false },
                     { id: 'do6', block: 'lunch', time: '15:30', title: '💰 Разнос денег (Долг / Море) + записать смену в Пинги + обед', done: false },
@@ -2744,8 +2921,15 @@
                 ];
             } else if (shiftKey === 'morning_evening') {
                 tasks = [
-                    { id: 'me1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
-                    morningDrop,
+                    ...(hasEarlyExit
+                        ? [
+                            { id: 'me1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
+                            ...morningDropTasks
+                        ]
+                        : [
+                            { id: 'me1', block: 'morning', time: '07:00', title: 'Спокойный подъём (без школы), вода, йога', done: false }
+                        ]
+                    ),
                     { id: 'me3', block: 'morning', time: '08:10', title: (isEarly || isNoHusb) ? '🚕 Такси — утренний пик (до 10:30)' : '🚕 Такси — утренний пик (до 09:45)', done: false },
                     ...husb10Task,
                     { id: 'me5', block: 'lunch', time: '10:45', title: `🎬 Золотой час: Reels «${dLabel}», автопарк/СП Китай`, done: false },
@@ -2757,9 +2941,17 @@
                 ];
             } else if (shiftKey === 'evening_only') {
                 tasks = [
-                    { id: 'eo1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога', done: false },
-                    morningDrop,
-                    { id: 'eo3', block: 'morning', time: '08:15', title: 'Спокойный дом, завтрак, падел-организация', done: false },
+                    ...(hasEarlyExit
+                        ? [
+                            { id: 'eo1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога', done: false },
+                            ...morningDropTasks,
+                            { id: 'eo3', block: 'morning', time: '08:15', title: 'Спокойный дом, завтрак, падел-организация', done: false }
+                        ]
+                        : [
+                            { id: 'eo1', block: 'morning', time: '07:30', title: 'Спокойный подъём (без школы), вода, йога', done: false },
+                            { id: 'eo3', block: 'morning', time: '08:30', title: 'Спокойный завтрак, дом, падел-организация', done: false }
+                        ]
+                    ),
                     ...husb10Task,
                     { id: 'eo5', block: 'lunch', time: '10:30', title: `🎬 Золотой час: Reels «${dLabel}», автопарк, СП Китай`, done: false },
                     { id: 'eo6', block: 'lunch', time: '13:00', title: 'Обед и отдых', done: false },
@@ -2770,10 +2962,18 @@
                 ];
             } else {
                 tasks = [
-                    { id: 'off1', block: 'morning', time: '07:30', title: 'Мягкий подъём + йога', done: false },
-                    ...(isEarly ? [{ id: 'off_h8', block: 'morning', time: '07:45', title: 'Отвезти мужа на работу к 08:00', done: false }] : []),
-                    { id: 'off2', block: 'morning', time: '08:30', title: 'Спокойный завтрак с семьёй', done: false },
-                    ...(husbandTime === '10:00' ? [{ id: 'off_h10', block: 'morning', time: '09:45', title: 'Отвезти мужа на работу к 10:00', done: false }] : []),
+                    ...(hasEarlyExit
+                        ? [
+                            { id: 'off1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога', done: false },
+                            ...morningDropTasks,
+                            { id: 'off2', block: 'morning', time: '08:30', title: 'Спокойный завтрак и дом', done: false }
+                        ]
+                        : [
+                            { id: 'off1', block: 'morning', time: '07:30', title: 'Мягкий подъём + йога (без школы)', done: false },
+                            { id: 'off2', block: 'morning', time: '08:30', title: 'Спокойный завтрак с семьёй', done: false }
+                        ]
+                    ),
+                    ...husb10Task,
                     { id: 'off3', block: 'lunch', time: '10:30', title: `🎬 Золотой час: Reels «${dLabel}» + анализ недели`, done: false },
                     { id: 'off4', block: 'lunch', time: '13:00', title: 'Семья / прогулка / заготовки еды', done: false },
                     { id: 'off5', block: 'evening', time: '18:00', title: 'Отдых, вышивка для души, ужин', done: false },
@@ -3058,6 +3258,7 @@
             astroExpanded: false,
             taxiShift: 'morning_day',
             husbandTime: '10:00',
+            schoolOverride: null,
             dayActivity: 'regular',
             taxiSubtab: 'bank',
             analyticsWeekOffset: 0,
@@ -3098,6 +3299,19 @@
                 debt: { id: 'debt', icon: '🔥', title: 'Закрыть долг', saved: 0, target: 160000 },
                 sea: { id: 'sea', icon: '🌊', title: 'Море в июне', saved: 0, target: 200000 },
                 custom: []
+            },
+            moneySplit: {
+                lastAmount: 3500,
+                source: '🚕 Такси',
+                editing: false,
+                buckets: [
+                    { id: 'b_debt', icon: '🔥', title: 'Закрыть долг (160к)', pct: 30, goalLink: 'debt', total: 0 },
+                    { id: 'b_sea', icon: '🌊', title: 'Море в июне (200к)', pct: 30, goalLink: 'sea', total: 0 },
+                    { id: 'b_life', icon: '🏠', title: 'Жизнь, дом и дочка', pct: 25, goalLink: 'none', total: 0 },
+                    { id: 'b_car', icon: '🚗', title: 'Авто / ТО и резерв', pct: 10, goalLink: 'none', total: 0 },
+                    { id: 'b_me', icon: '✨', title: 'Себе на радость / вышивка', pct: 5, goalLink: 'none', total: 0 }
+                ],
+                history: []
             },
             days100: Array(100).fill(false),
             ideas: [
@@ -3157,6 +3371,22 @@
             if (!Array.isArray(state.datedEvents)) state.datedEvents = [];
             if (!Array.isArray(state.sharedTasks)) state.sharedTasks = [];
             if (!state.husbandTime) state.husbandTime = '10:00';
+            if (!state.moneySplit || !Array.isArray(state.moneySplit.buckets) || !state.moneySplit.buckets.length) {
+                state.moneySplit = {
+                    lastAmount: 3500,
+                    source: '🚕 Такси',
+                    editing: false,
+                    buckets: [
+                        { id: 'b_debt', icon: '🔥', title: 'Закрыть долг (160к)', pct: 30, goalLink: 'debt', total: 0 },
+                        { id: 'b_sea', icon: '🌊', title: 'Море в июне (200к)', pct: 30, goalLink: 'sea', total: 0 },
+                        { id: 'b_life', icon: '🏠', title: 'Жизнь, дом и дочка', pct: 25, goalLink: 'none', total: 0 },
+                        { id: 'b_car', icon: '🚗', title: 'Авто / ТО и резерв', pct: 10, goalLink: 'none', total: 0 },
+                        { id: 'b_me', icon: '✨', title: 'Себе на радость / вышивка', pct: 5, goalLink: 'none', total: 0 }
+                    ],
+                    history: []
+                };
+            }
+            if (!Array.isArray(state.moneySplit.history)) state.moneySplit.history = [];
         }
 
         function loadState() {
@@ -3177,8 +3407,25 @@
         }
 
         /* ============================================================
-           HELPERS: FORMATTING, AUDIO, CONFETTI, TOAST, CLIPBOARD
+           COMMON HELPERS, FORMATTERS & CLIPBOARD
            ============================================================ */
+        const COPY_REGISTRY = {};
+
+        function registerCopyText(key, text) {
+            COPY_REGISTRY[key] = text;
+            return key;
+        }
+
+        function copyRegisteredText(key) {
+            const text = COPY_REGISTRY[key];
+            if (text) copyToClipboard(text, 'Текст скопирован! 📋');
+        }
+
+        function getCurrentDayNum() {
+            const done = (state.days100 || []).filter(Boolean).length;
+            return Math.min(100, done + 1);
+        }
+
         function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -3188,17 +3435,13 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function formatMoney(n) {
-            return Math.round(Number(n) || 0).toLocaleString('ru-RU') + ' ₽';
+        function formatMoney(val) {
+            return `${Math.round(Number(val) || 0).toLocaleString('ru-RU')} ₽`;
         }
 
-        function formatHours(h) {
-            const val = Math.round((Number(h) || 0) * 10) / 10;
-            return Number.isInteger(val) ? String(val) : val.toFixed(1).replace('.', ',');
-        }
-
-        function getCurrentDayNum() {
-            return Math.min(100, state.days100.filter(Boolean).length + 1);
+        function formatHours(val) {
+            const n = Math.round((Number(val) || 0) * 10) / 10;
+            return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
         }
 
         function showToast(msg) {
@@ -3212,9 +3455,101 @@
 
         function copyToClipboard(text, toastMsg = 'Скопировано! 📋') {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(toastMsg))
+                    .catch(() => fallbackCopy(text, toastMsg));
             } else {
                 fallbackCopy(text, toastMsg);
+            }
+        }
+
+        /* ============================================================
+           TAB 1B & 1C: SHIFT, HUSBAND TIME, SCHOOL & HABITS
+           ============================================================ */
+        function isSchoolDayToday() {
+            const today = getTodayISO();
+            if (state.schoolOverride && state.schoolOverride.date === today) {
+                return !!state.schoolOverride.hasSchool;
+            }
+            return getMonIndex(today) < 5; // Пн–Пт = школа, Сб–Вс = без школы
+        }
+
+        function toggleSchoolToday() {
+            const today = getTodayISO();
+            const nextVal = !isSchoolDayToday();
+            state.schoolOverride = { date: today, hasSchool: nextVal };
+            saveState();
+            renderShiftControls();
+            renderSchedule();
+            renderEfficiencyDashboard();
+            tapPingi(nextVal
+                ? 'Включила школу на сегодня — утренний выезд в 07:35–07:40 🎒'
+                : 'Убрала школу на сегодня — утро перестроено без школьного выезда 🌿');
+        }
+
+        function getCurrentScheduleKey() {
+            const schoolFlag = isSchoolDayToday() ? 'school' : 'noschool';
+            return `v2__${state.taxiShift || 'morning_day'}__${schoolFlag}__${state.husbandTime || '10:00'}`;
+        }
+
+        function getActiveTasks() {
+            const key = getCurrentScheduleKey();
+            if (!Array.isArray(state.schedulesByShift[key])) {
+                state.schedulesByShift[key] = buildShiftTemplate(
+                    state.taxiShift || 'morning_day',
+                    getCurrentDayNum(),
+                    state.husbandTime || '10:00',
+                    isSchoolDayToday()
+                );
+            }
+            return state.schedulesByShift[key];
+        }
+
+        function selectTaxiShift(shiftKey) {
+            state.taxiShift = shiftKey;
+            saveState();
+            renderShiftControls();
+            renderSchedule();
+            renderEfficiencyDashboard();
+            tapPingi(SHIFT_COMMENTS[shiftKey] || 'Расписание обновлено!');
+        }
+
+        function selectHusbandTime(hTime) {
+            state.husbandTime = hTime;
+            saveState();
+            renderShiftControls();
+            renderSchedule();
+            renderEfficiencyDashboard();
+            const msg = hTime === '08:00'
+                ? 'Перестроила график под ранний выезд мужа к 08:00! Без разрыва в 09:45 🚗'
+                : hTime === 'none'
+                    ? 'Убрала отвоз мужа — утро и смена идут сплошняком!'
+                    : 'Вернула классический отвоз мужа к 10:00 🕙';
+            tapPingi(msg);
+        }
+
+        function renderShiftControls() {
+            document.querySelectorAll('.shift-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.shift === state.taxiShift);
+            });
+            document.querySelectorAll('.h-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.htime === (state.husbandTime || '10:00'));
+            });
+
+            const today = getTodayISO();
+            const isWeekday = getMonIndex(today) < 5;
+            const hasSchool = isSchoolDayToday();
+            const isManual = !!(state.schoolOverride && state.schoolOverride.date === today);
+
+            const lbl = document.getElementById('school-status-label');
+            const btn = document.getElementById('school-toggle-btn');
+            if (lbl) {
+                lbl.textContent = hasSchool
+                    ? `🎒 Школа сегодня: Да (${isManual ? 'вручную' : 'Пн–Пт'})`
+                    : `🎒 Школа сегодня: Нет (${isManual ? 'каникулы/вручную' : isWeekday ? 'нет' : 'Сб–Вс выходной'})`;
+            }
+            if (btn) {
+                btn.textContent = hasSchool ? 'Убрать (каникулы)' : 'Включить школу';
             }
         }
 
@@ -3508,56 +3843,8 @@
         }
 
         /* ============================================================
-           TAB 1B & 1C: SHIFT, HUSBAND TIME, ACTIVITY & HABITS
+           TAB 1C: HABITS
            ============================================================ */
-        function getCurrentScheduleKey() {
-            return `${state.taxiShift || 'morning_day'}__regular__${state.husbandTime || '10:00'}`;
-        }
-
-        function getActiveTasks() {
-            const key = getCurrentScheduleKey();
-            if (!Array.isArray(state.schedulesByShift[key])) {
-                state.schedulesByShift[key] = buildShiftTemplate(
-                    state.taxiShift || 'morning_day',
-                    getCurrentDayNum(),
-                    state.husbandTime || '10:00'
-                );
-            }
-            return state.schedulesByShift[key];
-        }
-
-        function selectTaxiShift(shiftKey) {
-            state.taxiShift = shiftKey;
-            saveState();
-            renderShiftControls();
-            renderSchedule();
-            renderEfficiencyDashboard();
-            tapPingi(SHIFT_COMMENTS[shiftKey] || 'Расписание обновлено!');
-        }
-
-        function selectHusbandTime(hTime) {
-            state.husbandTime = hTime;
-            saveState();
-            renderShiftControls();
-            renderSchedule();
-            renderEfficiencyDashboard();
-            const msg = hTime === '08:00'
-                ? 'Перестроила график под ранний выезд мужа к 08:00! Без разрыва в 09:45 🚗'
-                : hTime === 'none'
-                    ? 'Убрала отвоз мужа — утро и смена идут сплошняком!'
-                    : 'Вернула классический отвоз мужа к 10:00 🕙';
-            tapPingi(msg);
-        }
-
-        function renderShiftControls() {
-            document.querySelectorAll('.shift-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.shift === state.taxiShift);
-            });
-            document.querySelectorAll('.h-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.htime === (state.husbandTime || '10:00'));
-            });
-        }
-
         function toggleHabit(id) {
             state.habits[id] = !state.habits[id];
             state.habitTotals[id] = Math.max(0, (state.habitTotals[id] || 0) + (state.habits[id] ? 1 : -1));
@@ -3941,6 +4228,7 @@
                             `).join('')}
                             ${blkTasks.map(t => {
                                 const isReelTask = /Reels|Золотой час/i.test(t.title);
+                                const isMoneyTask = /Разнос денег/i.test(t.title);
                                 return `
                                     <div class="task-item ${t.done ? 'done' : ''}" style="flex-direction:column; align-items:stretch; gap:0;">
                                         <div style="display:flex; align-items:center; gap:9px;">
@@ -3952,6 +4240,12 @@
                                         ${isReelTask ? `
                                             <button class="scenario-jump-btn" onclick="jumpToDayScenario(${curDay})">
                                                 <span>🎬 Открыть сценарий и раскадровку Дня ${curDay}</span>
+                                                <span>→</span>
+                                            </button>
+                                        ` : ''}
+                                        ${isMoneyTask ? `
+                                            <button class="scenario-jump-btn" onclick="jumpToMoneySplit()">
+                                                <span>💸 Разнести заработок по конвертам</span>
                                                 <span>→</span>
                                             </button>
                                         ` : ''}
@@ -4081,7 +4375,8 @@
             state.schedulesByShift[key] = buildShiftTemplate(
                 state.taxiShift || 'morning_day',
                 getCurrentDayNum(),
-                state.husbandTime || '10:00'
+                state.husbandTime || '10:00',
+                isSchoolDayToday()
             );
             saveState();
             closeModal('reset-schedule-modal');
@@ -4321,8 +4616,8 @@
             }
             const net = Math.max(0, gross - fuel - comm - other);
             state.shiftLogs.unshift({ id: 'sl_' + Date.now(), date, type, hours, gross, fuel, comm, other, net, note });
-
-            // Add hours into weekly bank if date is in current week (Mon-Sat)
+            state.moneySplit.lastAmount = Math.round(net);
+            state.moneySplit.source = '🚕 Такси';
             if (getMondayOfWeek(date) === getMondayOfWeek(getTodayISO())) {
                 const mIdx = getMonIndex(date);
                 if (mIdx >= 0 && mIdx <= 5) {
@@ -4340,6 +4635,7 @@
             renderTaxiBank();
             renderWeekShiftsList();
             renderTaxiAnalytics();
+            renderMoneySplit();
             renderEfficiencyDashboard();
             playBellDing();
             showToast(`Смена сохранена: +${formatMoney(net)} чистыми! 🚕`);
@@ -4739,25 +5035,71 @@
         }
 
         /* ============================================================
-           TAB 4: PADEL (STRICTLY JAN 12, 2027)
+           TAB 4: PADEL (RHYTHM, CALCULATOR, PRIZE POOL & 14 STEPS)
            ============================================================ */
+        function initPadelCalcInputs() {
+            const c = state.padel.calc || { players: 12, fee: 1500, courts: 2, hours: 3, courtPrice: 2500, supplies: 1500, poolPct: 15 };
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+            setVal('pc-players', c.players);
+            setVal('pc-fee', c.fee);
+            setVal('pc-courts', c.courts);
+            setVal('pc-hours', c.hours);
+            setVal('pc-court-price', c.courtPrice);
+            setVal('pc-supplies', c.supplies);
+            setVal('pc-pool-pct', c.poolPct);
+            updatePadelCalc();
+        }
+
+        function computePadelCalcValues() {
+            const c = state.padel.calc || { players: 12, fee: 1500, courts: 2, hours: 3, courtPrice: 2500, supplies: 1500, poolPct: 15 };
+            const rev = (Number(c.players) || 0) * (Number(c.fee) || 0);
+            const cost = (Number(c.courts) || 0) * (Number(c.hours) || 0) * (Number(c.courtPrice) || 0) + (Number(c.supplies) || 0);
+            const netBeforePool = rev - cost;
+            const poolAdd = netBeforePool > 0 ? Math.round(netBeforePool * ((Number(c.poolPct) || 0) / 100)) : 0;
+            const profit = netBeforePool - poolAdd;
+            return { rev, cost, poolAdd, profit };
+        }
+
+        function updatePadelCalc() {
+            const getNum = id => parseFloat(document.getElementById(id)?.value) || 0;
+            state.padel.calc = {
+                players: getNum('pc-players'),
+                fee: getNum('pc-fee'),
+                courts: getNum('pc-courts'),
+                hours: getNum('pc-hours'),
+                courtPrice: getNum('pc-court-price'),
+                supplies: getNum('pc-supplies'),
+                poolPct: getNum('pc-pool-pct')
+            };
+            saveState();
+
+            const res = computePadelCalcValues();
+            const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+            setTxt('pc-rev', formatMoney(res.rev));
+            setTxt('pc-cost', formatMoney(res.cost));
+            setTxt('pc-pool-add', formatMoney(res.poolAdd));
+            setTxt('pc-profit', formatMoney(res.profit));
+        }
+
         function shiftPadelWeek(delta) {
-            state.padel.weekOffset = (state.padel.weekOffset || 0) + delta;
+            state.padel.weekOffset = Math.max(0, (state.padel.weekOffset || 0) + delta);
             saveState();
             renderPadel();
         }
 
-        function togglePadelRhythm(id) {
+        function togglePadelRhythm(rId) {
             const wKey = 'w_' + (state.padel.weekOffset || 0);
+            if (!state.padel.rhythmByWeek) state.padel.rhythmByWeek = {};
             if (!state.padel.rhythmByWeek[wKey]) state.padel.rhythmByWeek[wKey] = {};
-            state.padel.rhythmByWeek[wKey][id] = !state.padel.rhythmByWeek[wKey][id];
+            state.padel.rhythmByWeek[wKey][rId] = !state.padel.rhythmByWeek[wKey][rId];
+            if (state.padel.rhythmByWeek[wKey][rId]) playBellDing();
             saveState();
             renderPadel();
-            if (state.padel.rhythmByWeek[wKey][id]) playBellDing();
         }
 
         function resetPadelRhythm() {
             const wKey = 'w_' + (state.padel.weekOffset || 0);
+            if (!state.padel.rhythmByWeek) state.padel.rhythmByWeek = {};
             state.padel.rhythmByWeek[wKey] = {};
             saveState();
             renderPadel();
@@ -4765,201 +5107,152 @@
         }
 
         function savePadelNote() {
-            state.padel.note = document.getElementById('padel-note').value;
+            const el = document.getElementById('padel-note');
+            if (el) {
+                state.padel.note = el.value;
+                saveState();
+            }
+        }
+
+        function togglePadelStep(stepId) {
+            if (!state.padel.stepsDone) state.padel.stepsDone = {};
+            state.padel.stepsDone[stepId] = !state.padel.stepsDone[stepId];
+            if (state.padel.stepsDone[stepId]) playBellDing();
             saveState();
-        }
-
-        function initPadelCalcInputs() {
-            const c = state.padel.calc;
-            document.getElementById('pc-players').value = c.players;
-            document.getElementById('pc-fee').value = c.fee;
-            document.getElementById('pc-courts').value = c.courts;
-            document.getElementById('pc-hours').value = c.hours;
-            document.getElementById('pc-court-price').value = c.courtPrice;
-            document.getElementById('pc-supplies').value = c.supplies;
-            document.getElementById('pc-pool-pct').value = c.poolPct;
-            updatePadelCalc();
-        }
-
-        function getPadelCalcNums() {
-            const c = state.padel.calc;
-            const rev = (c.players || 0) * (c.fee || 0);
-            const cost = (c.courts || 0) * (c.hours || 0) * (c.courtPrice || 0) + (c.supplies || 0);
-            const grossProfit = Math.max(0, rev - cost);
-            const poolAdd = Math.round(grossProfit * ((c.poolPct || 0) / 100));
-            const profit = rev - cost - poolAdd;
-            return { rev, cost, poolAdd, profit };
-        }
-
-        function updatePadelCalc() {
-            state.padel.calc = {
-                players: parseFloat(document.getElementById('pc-players').value) || 0,
-                fee: parseFloat(document.getElementById('pc-fee').value) || 0,
-                courts: parseFloat(document.getElementById('pc-courts').value) || 0,
-                hours: parseFloat(document.getElementById('pc-hours').value) || 0,
-                courtPrice: parseFloat(document.getElementById('pc-court-price').value) || 0,
-                supplies: parseFloat(document.getElementById('pc-supplies').value) || 0,
-                poolPct: parseFloat(document.getElementById('pc-pool-pct').value) || 0
-            };
-            saveState();
-            const n = getPadelCalcNums();
-            document.getElementById('pc-rev').textContent = formatMoney(n.rev);
-            document.getElementById('pc-cost').textContent = formatMoney(n.cost);
-            document.getElementById('pc-pool-add').textContent = formatMoney(n.poolAdd);
-            document.getElementById('pc-profit').textContent = formatMoney(n.profit);
+            renderPadel();
+            renderEfficiencyDashboard();
         }
 
         function addCalcToPrizePool() {
-            const n = getPadelCalcNums();
-            if (n.poolAdd <= 0) { showToast('Сумма в пулл равна 0'); return; }
-            adjustPrizePool(n.poolAdd);
+            const { poolAdd } = computePadelCalcValues();
+            if (poolAdd <= 0) {
+                showToast('Сумма в Пулл призов равна 0 ₽');
+                return;
+            }
+            adjustPrizePool(poolAdd);
         }
 
         function adjustPrizePool(delta) {
-            state.padel.prizePool.saved = Math.max(0, (state.padel.prizePool.saved || 0) + delta);
+            if (!state.padel.prizePool) state.padel.prizePool = { saved: 0, target: 20000 };
+            state.padel.prizePool.saved = Math.max(0, (Number(state.padel.prizePool.saved) || 0) + delta);
+            if (delta > 0) playBellDing();
             saveState();
             renderPadel();
             renderDayDashboard();
-            showToast(delta >= 0 ? `+${formatMoney(delta)} в Пулл призов 🏆` : `Скорректировано на ${formatMoney(delta)}`);
+            showToast(delta > 0 ? `+${formatMoney(delta)} в Пулл призов 🏆` : `Пулл призов обновлён`);
         }
 
         function togglePoolTargetEdit() {
-            const el = document.getElementById('pp-target-edit');
-            const open = el.style.display === 'flex';
-            el.style.display = open ? 'none' : 'flex';
-            if (!open) document.getElementById('pp-target-input').value = state.padel.prizePool.target || 20000;
+            const box = document.getElementById('pp-target-edit');
+            if (!box) return;
+            const open = box.style.display !== 'flex';
+            box.style.display = open ? 'flex' : 'none';
+            if (open) {
+                const inp = document.getElementById('pp-target-input');
+                if (inp) inp.value = state.padel.prizePool?.target || 20000;
+            }
         }
 
         function savePoolTarget() {
-            const val = parseFloat(document.getElementById('pp-target-input').value) || 20000;
+            const val = parseFloat(document.getElementById('pp-target-input')?.value) || 20000;
+            if (!state.padel.prizePool) state.padel.prizePool = { saved: 0, target: 20000 };
             state.padel.prizePool.target = Math.max(1000, val);
-            document.getElementById('pp-target-edit').style.display = 'none';
+            const box = document.getElementById('pp-target-edit');
+            if (box) box.style.display = 'none';
             saveState();
             renderPadel();
-        }
-
-        function togglePadelStep(id) {
-            state.padel.stepsDone[id] = !state.padel.stepsDone[id];
-            saveState();
-            renderPadel();
-            renderEfficiencyDashboard();
-            if (state.padel.stepsDone[id]) playBellDing();
+            showToast('Цель Пулла обновлена 🏆');
         }
 
         function renderPadel() {
-            const stepsDone = PADEL_STEPS_DEF.filter(s => !!state.padel.stepsDone[s.id]).length;
-            const pct = Math.round((stepsDone / PADEL_STEPS_DEF.length) * 100);
-            document.getElementById('padel-steps-pill').textContent = `${stepsDone} / ${PADEL_STEPS_DEF.length} шагов`;
-            document.getElementById('padel-steps-bar').style.width = pct + '%';
+            const stepsDone = PADEL_STEPS_DEF.filter(s => !!state.padel.stepsDone?.[s.id]).length;
+            const stepsPct = Math.round((stepsDone / PADEL_STEPS_DEF.length) * 100);
 
-            const dLeft = diffDays(getTodayISO(), PADEL_START_DATE);
-            document.getElementById('padel-countdown-label').textContent = dLeft > 0
-                ? `До старта: ${dLeft} дн`
-                : dLeft === 0 ? '🔥 Старт сегодня!' : `Идёт ${Math.abs(dLeft) + 1}-й день`;
+            const pillEl = document.getElementById('padel-steps-pill');
+            if (pillEl) pillEl.textContent = `${stepsDone} / ${PADEL_STEPS_DEF.length} шагов`;
+            const barEl = document.getElementById('padel-steps-bar');
+            if (barEl) barEl.style.width = `${stepsPct}%`;
 
+            const daysUntil = diffDays(getTodayISO(), PADEL_START_DATE);
+            const cdEl = document.getElementById('padel-countdown-label');
+            if (cdEl) {
+                cdEl.textContent = daysUntil > 0
+                    ? `До старта: ${daysUntil} дн`
+                    : daysUntil === 0
+                        ? '🔥 Старт сегодня!'
+                        : `В работе: ${Math.abs(daysUntil)} дн`;
+            }
+
+            // Weekly rhythm header
             const wOff = state.padel.weekOffset || 0;
-            const baseMon = getMondayOfWeek(PADEL_START_DATE);
-            const targetMon = addDays(baseMon, wOff * 7);
-            document.getElementById('padel-week-label').textContent = `Неделя ${wOff + 1} · ${formatWeekRange(targetMon)}`;
-            document.getElementById('padel-week-sub').textContent = wOff === 0 ? 'Старт 12 января 2027 (вторник)' : 'Регулярный ритм комьюнити';
+            const startMon = getMondayOfWeek(PADEL_START_DATE);
+            const curMon = addDays(startMon, wOff * 7);
+            const wLbl = document.getElementById('padel-week-label');
+            const wSub = document.getElementById('padel-week-sub');
+            if (wLbl) wLbl.textContent = `Неделя ${wOff + 1} · ${formatWeekRange(curMon)}`;
+            if (wSub) wSub.textContent = wOff === 0 ? 'Старт 12 января (вторник)' : 'Регулярный ритм комьюнити';
 
             const wKey = 'w_' + wOff;
-            const rMap = state.padel.rhythmByWeek[wKey] || {};
-            document.getElementById('padel-rhythm-list').innerHTML = PADEL_RHYTHM_DEF.map(r => {
-                const ok = !!rMap[r.id];
-                return `
-                    <div class="rhythm-item ${ok ? 'done' : ''}">
-                        <button class="task-check ${ok ? 'checked' : ''}" onclick="togglePadelRhythm('${r.id}')">${ok ? '✓' : ''}</button>
-                        <div>
-                            <div style="font-size:13px; font-weight:800;">${escapeHtml(r.title)}</div>
-                            <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(r.sub)}</div>
+            const wMap = state.padel.rhythmByWeek?.[wKey] || {};
+            const rList = document.getElementById('padel-rhythm-list');
+            if (rList) {
+                rList.innerHTML = PADEL_RHYTHM_DEF.map(r => {
+                    const ok = !!wMap[r.id];
+                    return `
+                        <div class="rhythm-item ${ok ? 'done' : ''}">
+                            <button class="task-check ${ok ? 'checked' : ''}" onclick="togglePadelRhythm('${r.id}')">${ok ? '✓' : ''}</button>
+                            <div style="flex:1;">
+                                <div style="font-size:13px; font-weight:800; ${ok ? 'text-decoration:line-through;' : ''}">${escapeHtml(r.title)}</div>
+                                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">${escapeHtml(r.sub)}</div>
+                            </div>
                         </div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+            }
 
             const noteEl = document.getElementById('padel-note');
-            if (noteEl && noteEl !== document.activeElement) noteEl.value = state.padel.note || '';
+            if (noteEl && document.activeElement !== noteEl) {
+                noteEl.value = state.padel.note || '';
+            }
 
-            const pp = state.padel.prizePool;
-            const ppPct = Math.min(100, Math.round(((pp.saved || 0) / (pp.target || 20000)) * 100));
-            document.getElementById('pp-pct').textContent = `${ppPct}%`;
-            document.getElementById('pp-meta').textContent = `Накоплено ${formatMoney(pp.saved)} из ${formatMoney(pp.target)}`;
-            document.getElementById('pp-bar').style.width = ppPct + '%';
+            // Prize pool progress
+            const pool = state.padel.prizePool || { saved: 0, target: 20000 };
+            const poolPct = Math.min(100, Math.round(((pool.saved || 0) / Math.max(1, pool.target || 1)) * 100));
+            const ppPct = document.getElementById('pp-pct');
+            const ppMeta = document.getElementById('pp-meta');
+            const ppBar = document.getElementById('pp-bar');
+            if (ppPct) ppPct.textContent = `${poolPct}%`;
+            if (ppMeta) ppMeta.textContent = `Накоплено ${formatMoney(pool.saved)} из ${formatMoney(pool.target)}`;
+            if (ppBar) ppBar.style.width = `${poolPct}%`;
 
-            let curStage = '';
-            document.getElementById('padel-steps-container').innerHTML = PADEL_STEPS_DEF.map(s => {
-                const head = s.stage !== curStage ? `<div class="padel-stage-head">${escapeHtml(s.stage)}</div>` : '';
-                curStage = s.stage;
-                const ok = !!state.padel.stepsDone[s.id];
-                return `${head}
-                    <div class="padel-step-item ${ok ? 'done' : ''}">
-                        <button class="task-check ${ok ? 'checked' : ''}" onclick="togglePadelStep(${s.id})">${ok ? '✓' : ''}</button>
-                        <div style="flex:1;">
-                            <div style="font-size:11px; font-weight:800; color:var(--indigo);">${escapeHtml(s.dateLabel)}</div>
-                            <div style="font-size:13px; font-weight:800; ${ok ? 'text-decoration:line-through;' : ''}">${escapeHtml(s.title)}</div>
-                            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(s.hint)}</div>
+            // 14 Launch Steps grouped by stage
+            const stepsBox = document.getElementById('padel-steps-container');
+            if (stepsBox) {
+                let lastStage = '';
+                stepsBox.innerHTML = PADEL_STEPS_DEF.map(s => {
+                    const ok = !!state.padel.stepsDone?.[s.id];
+                    const stageHtml = s.stage !== lastStage ? `<div class="padel-stage-head">${escapeHtml(s.stage)}</div>` : '';
+                    lastStage = s.stage;
+                    return `
+                        ${stageHtml}
+                        <div class="padel-step-item ${ok ? 'done' : ''}">
+                            <button class="task-check ${ok ? 'checked' : ''}" onclick="togglePadelStep(${s.id})">${ok ? '✓' : ''}</button>
+                            <div style="flex:1;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span class="time-pill">${escapeHtml(s.dateLabel)}</span>
+                                    <span style="font-size:13px; font-weight:800; ${ok ? 'text-decoration:line-through;' : ''}">${escapeHtml(s.title)}</span>
+                                </div>
+                                <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">${escapeHtml(s.hint)}</div>
+                            </div>
                         </div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+            }
         }
 
         /* ============================================================
-           TAB 5: 100 DAYS, FINANCIAL GOALS, IDEAS & EFFICIENCY
+           TAB 5: 100 DAYS GRID, FINANCIAL GOALS & IDEAS PARKING
            ============================================================ */
-        function toggleDay100(idx) {
-            state.days100[idx] = !state.days100[idx];
-            saveState();
-            render100();
-            renderEfficiencyDashboard();
-            if (state.days100[idx]) playBellDing();
-        }
-
-        function completeDayIn100() {
-            const idx = state.days100.findIndex(x => !x);
-            if (idx === -1) {
-                launchConfetti();
-                showToast('🏆 Все 100 дней закрыты! Ты легенда!');
-                return;
-            }
-            state.days100[idx] = true;
-            saveState();
-            render100();
-            renderEfficiencyDashboard();
-            playBellDing();
-            animatePingi('dance');
-            launchConfetti();
-            showToast(`🎉 День ${idx + 1} из 100 закрыт!`);
-        }
-
-        function render100() {
-            const doneCnt = state.days100.filter(Boolean).length;
-            const curDay = getCurrentDayNum();
-            document.getElementById('header-day-pill').textContent = `День ${curDay} / 100`;
-            document.getElementById('grid-progress-label').textContent = `${doneCnt} / 100 (${doneCnt}%)`;
-
-            document.getElementById('grid-100').innerHTML = state.days100.map((done, i) => `
-                <button class="day-cell ${done ? 'done' : ''}" onclick="toggleDay100(${i})">${i + 1}</button>
-            `).join('');
-
-            document.getElementById('habit-stats-row').innerHTML = HABITS_DEF.map(h => `
-                <div class="hstat-pill">${h.icon}<br>${state.habitTotals[h.id] || 0}</div>
-            `).join('');
-
-            renderGoals();
-            renderIdeas();
-        }
-
-        function toggleNewGoalForm() {
-            document.getElementById('new-goal-form').classList.toggle('open');
-        }
-
-        function selectGoalIcon(icon) {
-            selectedGoalIcon = icon;
-            renderGoalIconPicker();
-        }
-
         function renderGoalIconPicker() {
             const box = document.getElementById('goal-icon-picker');
             if (!box) return;
@@ -4968,39 +5261,77 @@
             `).join('');
         }
 
+        function selectGoalIcon(icon) {
+            selectedGoalIcon = icon;
+            renderGoalIconPicker();
+        }
+
+        function toggleNewGoalForm() {
+            const form = document.getElementById('new-goal-form');
+            if (form) form.classList.toggle('open');
+        }
+
         function prefillGoal(icon, title, target) {
             selectedGoalIcon = icon;
             renderGoalIconPicker();
-            document.getElementById('ng-title').value = title;
-            document.getElementById('ng-target').value = target;
+            const tEl = document.getElementById('ng-title');
+            const sumEl = document.getElementById('ng-target');
+            if (tEl) tEl.value = title;
+            if (sumEl) sumEl.value = target;
         }
 
         function createCustomGoal() {
-            const title = document.getElementById('ng-title').value.trim();
-            const target = parseFloat(document.getElementById('ng-target').value) || 0;
-            if (!title || target <= 0) { showToast('Укажи название и сумму цели'); return; }
-            state.goals.custom.push({ id: 'cg_' + Date.now(), icon: selectedGoalIcon, title, saved: 0, target });
+            const title = document.getElementById('ng-title')?.value.trim();
+            const target = parseFloat(document.getElementById('ng-target')?.value) || 0;
+            if (!title || target <= 0) {
+                showToast('Укажи название и сумму цели');
+                return;
+            }
+            if (!Array.isArray(state.goals.custom)) state.goals.custom = [];
+            state.goals.custom.push({
+                id: 'cg_' + Date.now(),
+                icon: selectedGoalIcon || '🎯',
+                title,
+                saved: 0,
+                target
+            });
             document.getElementById('ng-title').value = '';
             document.getElementById('ng-target').value = '';
-            document.getElementById('new-goal-form').classList.remove('open');
+            document.getElementById('new-goal-form')?.classList.remove('open');
             saveState();
-            renderGoals();
+            render100();
+            renderMoneySplit();
             renderDayDashboard();
-            showToast('Цель добавлена 🎯');
+            showToast('Новая цель добавлена! 🎯');
         }
 
-        function adjustGoalSaved(goalId, delta, isMain) {
-            const g = isMain ? state.goals[goalId] : state.goals.custom.find(x => x.id === goalId);
+        function getGoalObjById(goalId) {
+            if (goalId === 'debt') return state.goals.debt;
+            if (goalId === 'sea') return state.goals.sea;
+            return (state.goals.custom || []).find(g => g.id === goalId) || null;
+        }
+
+        function adjustGoalSaved(goalId, delta) {
+            const g = getGoalObjById(goalId);
             if (!g) return;
-            g.saved = Math.max(0, (g.saved || 0) + delta);
-            saveState();
-            renderGoals();
-            renderDayDashboard();
+            g.saved = Math.max(0, Math.round((Number(g.saved) || 0) + delta));
             if (delta > 0) playBellDing();
+            saveState();
+            render100();
+            renderDayDashboard();
+            showToast(delta > 0 ? `+${formatMoney(delta)} в «${g.title}»!` : `Обновлено: ${g.title}`);
         }
 
-        function openGoalEditModal(goalId) {
-            const g = state.goals.custom.find(x => x.id === goalId);
+        function addCustomGoalAmount(goalId) {
+            const inp = document.getElementById('g-add-' + goalId);
+            const val = parseFloat(inp?.value) || 0;
+            if (val === 0) return;
+            inp.value = '';
+            adjustGoalSaved(goalId, val);
+        }
+
+        function openGoalModal(goalId) {
+            const g = (state.goals.custom || []).find(x => x.id === goalId);
             if (!g) return;
             editingGoalId = goalId;
             document.getElementById('eg-title').value = g.title;
@@ -5009,213 +5340,611 @@
         }
 
         function saveGoalModal() {
-            const g = state.goals.custom.find(x => x.id === editingGoalId);
+            const g = (state.goals.custom || []).find(x => x.id === editingGoalId);
             if (!g) return;
-            g.title = document.getElementById('eg-title').value.trim() || g.title;
-            g.target = Math.max(100, parseFloat(document.getElementById('eg-target').value) || g.target);
+            const title = document.getElementById('eg-title').value.trim();
+            const target = parseFloat(document.getElementById('eg-target').value) || 0;
+            if (!title || target <= 0) {
+                showToast('Проверь название и сумму');
+                return;
+            }
+            g.title = title;
+            g.target = target;
             saveState();
             closeModal('goal-modal');
-            renderGoals();
+            render100();
+            renderMoneySplit();
+            showToast('Цель обновлена ✅');
         }
 
         function deleteCustomGoal() {
-            state.goals.custom = state.goals.custom.filter(x => x.id !== editingGoalId);
+            if (!editingGoalId) return;
+            state.goals.custom = (state.goals.custom || []).filter(x => x.id !== editingGoalId);
+            (state.moneySplit.buckets || []).forEach(b => {
+                if (b.goalLink === editingGoalId) b.goalLink = 'none';
+            });
+            editingGoalId = null;
             saveState();
             closeModal('goal-modal');
-            renderGoals();
+            render100();
+            renderMoneySplit();
             renderDayDashboard();
+            showToast('Цель удалена');
         }
 
-        function renderGoalCard(g, isMain) {
-            const pct = Math.min(100, Math.round(((g.saved || 0) / (g.target || 1)) * 100));
-            return `
-                <div class="goal-card">
-                    <div class="goal-head">
-                        <span class="goal-name">${escapeHtml(g.icon)} ${escapeHtml(g.title)}</span>
-                        <div style="display:flex; align-items:center; gap:4px;">
-                            <span style="font-size:12px; font-weight:800; color:var(--mint);">${pct}%</span>
-                            ${!isMain ? `<button class="edit-btn" onclick="openGoalEditModal('${g.id}')">✏️</button>` : ''}
-                        </div>
-                    </div>
-                    <div class="goal-meta">${formatMoney(g.saved)} из ${formatMoney(g.target)}</div>
-                    <div class="progress-track">
-                        <div class="progress-fill" style="width:${pct}%; background:linear-gradient(90deg, var(--mint-bright), var(--indigo));"></div>
-                    </div>
-                    <div class="quick-chips">
-                        <button class="chip-btn" onclick="adjustGoalSaved('${g.id}', 1000, ${isMain})">+1 000 ₽</button>
-                        <button class="chip-btn" onclick="adjustGoalSaved('${g.id}', 5000, ${isMain})">+5 000 ₽</button>
-                        <button class="chip-btn" onclick="adjustGoalSaved('${g.id}', -1000, ${isMain})">-1 000 ₽</button>
-                    </div>
-                </div>
-            `;
+        function toggleDay100(idx) {
+            state.days100[idx] = !state.days100[idx];
+            if (state.days100[idx]) playBellDing();
+            saveState();
+            render100();
+            renderEfficiencyDashboard();
         }
 
-        function renderGoals() {
-            const totalSaved = (state.goals.debt.saved || 0) + (state.goals.sea.saved || 0) +
-                state.goals.custom.reduce((s, g) => s + (g.saved || 0), 0);
-            document.getElementById('total-saved-label').textContent = formatMoney(totalSaved);
-
-            document.getElementById('main-goals-container').innerHTML =
-                renderGoalCard(state.goals.debt, true) + renderGoalCard(state.goals.sea, true);
-
-            const custBox = document.getElementById('custom-goals-container');
-            if (!state.goals.custom.length) {
-                custBox.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Нажми «➕ Добавить цель», чтобы завести дополнительную копилку.</div>`;
-            } else {
-                custBox.innerHTML = state.goals.custom.map(g => renderGoalCard(g, false)).join('');
+        function completeDayIn100() {
+            const nextIdx = state.days100.findIndex(d => !d);
+            if (nextIdx === -1) {
+                showToast('🏆 Все 100 дней челленджа пройдены!');
+                return;
             }
+            state.days100[nextIdx] = true;
+            saveState();
+            render100();
+            renderEfficiencyDashboard();
+            playBellDing();
+            animatePingi('dance');
+            launchConfetti();
+            tapPingi(`Ура! День ${nextIdx + 1} из 100 закрыт! Горжусь тобой, Кристина! 🎉🐧`);
+            showToast(`✅ День ${nextIdx + 1} из 100 выполнен!`);
         }
 
         function addIdea() {
             const inp = document.getElementById('idea-input');
-            const val = inp.value.trim();
-            if (!val) return;
-            state.ideas.unshift(val);
+            const text = inp?.value.trim();
+            if (!text) return;
+            if (!Array.isArray(state.ideas)) state.ideas = [];
+            state.ideas.push(text);
             inp.value = '';
             saveState();
-            renderIdeas();
+            render100();
             showToast('Идея припаркована 🅿️');
         }
 
         function deleteIdea(idx) {
             state.ideas.splice(idx, 1);
             saveState();
-            renderIdeas();
+            render100();
         }
 
-        function renderIdeas() {
-            document.getElementById('ideas-list').innerHTML = state.ideas.map((txt, i) => `
-                <div class="idea-item">
-                    <span>${escapeHtml(txt)}</span>
-                    <button class="del-btn" onclick="deleteIdea(${i})">✕</button>
+        function renderGoalCardHtml(g, isCustom = false) {
+            const saved = Number(g.saved) || 0;
+            const target = Math.max(1, Number(g.target) || 1);
+            const pct = Math.min(100, Math.round((saved / target) * 100));
+            const left = Math.max(0, target - saved);
+            return `
+                <div class="goal-card">
+                    <div class="goal-head">
+                        <span class="goal-name">${escapeHtml(g.icon || '🎯')} ${escapeHtml(g.title)}</span>
+                        <div style="display:flex; align-items:center; gap:5px;">
+                            <span style="font-size:12px; font-weight:800; color:var(--mint);">${pct}%</span>
+                            ${isCustom ? `<button class="edit-btn" onclick="openGoalModal('${g.id}')">✏️</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="goal-meta">${formatMoney(saved)} из ${formatMoney(target)} · осталось ${formatMoney(left)}</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${pct}%; background:linear-gradient(90deg, var(--mint-bright), var(--indigo));"></div>
+                    </div>
+                    <div class="quick-chips">
+                        <button class="chip-btn" onclick="adjustGoalSaved('${g.id}', 500)">+500 ₽</button>
+                        <button class="chip-btn" onclick="adjustGoalSaved('${g.id}', 1000)">+1 000 ₽</button>
+                        <button class="chip-btn" onclick="adjustGoalSaved('${g.id}', 3000)">+3 000 ₽</button>
+                        <button class="chip-btn" onclick="adjustGoalSaved('${g.id}', -1000)">-1 000</button>
+                    </div>
+                    <div class="inline-row">
+                        <input class="input" id="g-add-${g.id}" type="number" inputmode="numeric" placeholder="Другая сумма ₽" style="min-height:36px; padding:6px 9px; font-size:13px;">
+                        <button class="btn-sm" style="min-height:36px;" onclick="addCustomGoalAmount('${g.id}')">+ Внести</button>
+                    </div>
                 </div>
-            `).join('');
+            `;
+        }
+
+        function render100() {
+            const doneCnt = state.days100.filter(Boolean).length;
+            const curDay = getCurrentDayNum();
+
+            const dayPill = document.getElementById('header-day-pill');
+            if (dayPill) dayPill.textContent = `День ${curDay} / 100`;
+
+            const gridLbl = document.getElementById('grid-progress-label');
+            if (gridLbl) gridLbl.textContent = `${doneCnt} / 100 (${doneCnt}%)`;
+
+            const gridEl = document.getElementById('grid-100');
+            if (gridEl) {
+                gridEl.innerHTML = state.days100.map((ok, i) => `
+                    <button class="day-cell ${ok ? 'done' : ''}" onclick="toggleDay100(${i})">${i + 1}</button>
+                `).join('');
+            }
+
+            const hStats = document.getElementById('habit-stats-row');
+            if (hStats) {
+                hStats.innerHTML = HABITS_DEF.map(h => `
+                    <div class="hstat-pill">
+                        <div>${h.icon}</div>
+                        <div style="color:var(--mint); font-weight:800;">${state.habitTotals?.[h.id] || 0}</div>
+                    </div>
+                `).join('');
+            }
+
+            // Financial Goals
+            const debt = state.goals.debt;
+            const sea = state.goals.sea;
+            const custom = state.goals.custom || [];
+            const totalSaved = (Number(debt.saved) || 0) + (Number(sea.saved) || 0) +
+                custom.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+
+            const totalEl = document.getElementById('total-saved-label');
+            if (totalEl) totalEl.textContent = formatMoney(totalSaved);
+
+            const mainBox = document.getElementById('main-goals-container');
+            if (mainBox) mainBox.innerHTML = renderGoalCardHtml(debt, false) + renderGoalCardHtml(sea, false);
+
+            const custBox = document.getElementById('custom-goals-container');
+            if (custBox) {
+                custBox.innerHTML = custom.length
+                    ? custom.map(g => renderGoalCardHtml(g, true)).join('')
+                    : `<div style="font-size:12px; color:var(--text-muted); padding:2px 0;">Пока нет дополнительных целей — нажми «➕ Добавить цель».</div>`;
+            }
+
+            // Ideas parking
+            const ideasBox = document.getElementById('ideas-list');
+            if (ideasBox) {
+                const ideas = state.ideas || [];
+                ideasBox.innerHTML = ideas.length
+                    ? ideas.map((txt, idx) => `
+                        <div class="idea-item">
+                            <span style="flex:1;">${escapeHtml(txt)}</span>
+                            <button class="del-btn" onclick="deleteIdea(${idx})">✕</button>
+                        </div>
+                    `).join('')
+                    : `<div style="font-size:12px; color:var(--text-muted);">Парковка пуста — записывай сюда идеи на потом.</div>`;
+            }
         }
 
         /* ============================================================
-           OVERALL EFFICIENCY & ON-TIME ANALYTICS
+           MONEY SPLIT BY BUCKETS (РАЗНОС ЗАРАБОТКА ПО КОНВЕРТАМ)
            ============================================================ */
+        function getDefaultSplitBuckets() {
+            return [
+                { id: 'b_debt', icon: '🔥', title: 'Закрыть долг (160к)', pct: 30, goalLink: 'debt', total: 0 },
+                { id: 'b_sea', icon: '🌊', title: 'Море в июне (200к)', pct: 30, goalLink: 'sea', total: 0 },
+                { id: 'b_life', icon: '🏠', title: 'Жизнь, дом и дочка', pct: 25, goalLink: 'none', total: 0 },
+                { id: 'b_car', icon: '🚗', title: 'Авто / ТО и резерв', pct: 10, goalLink: 'none', total: 0 },
+                { id: 'b_me', icon: '✨', title: 'Себе на радость / вышивка', pct: 5, goalLink: 'none', total: 0 }
+            ];
+        }
+
+        function jumpToMoneySplit() {
+            switchTab('hundred');
+            const card = document.getElementById('money-split-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function openSplitFromShift() {
+            const g = parseFloat(document.getElementById('sl-gross')?.value) || 0;
+            const f = parseFloat(document.getElementById('sl-fuel')?.value) || 0;
+            const c = parseFloat(document.getElementById('sl-comm')?.value) || 0;
+            const o = parseFloat(document.getElementById('sl-other')?.value) || 0;
+            const previewNet = Math.max(0, g - f - c - o);
+
+            if (previewNet > 0) {
+                state.moneySplit.lastAmount = Math.round(previewNet);
+            } else if (state.shiftLogs.length > 0) {
+                state.moneySplit.lastAmount = Math.round(state.shiftLogs[0].net || 0);
+            }
+            state.moneySplit.source = '🚕 Такси';
+            saveState();
+            renderMoneySplit();
+            jumpToMoneySplit();
+        }
+
+        function toggleSplitSettings() {
+            state.moneySplit.editing = !state.moneySplit.editing;
+            saveState();
+            renderMoneySplit();
+        }
+
+        function onSplitAmountInput() {
+            const val = parseFloat(document.getElementById('ms-amount')?.value) || 0;
+            state.moneySplit.lastAmount = Math.max(0, val);
+            saveState();
+            renderMoneySplit(true);
+        }
+
+        function onSplitSourceChange() {
+            const el = document.getElementById('ms-source');
+            if (el) {
+                state.moneySplit.source = el.value;
+                saveState();
+            }
+        }
+
+        function useLastShiftForSplit() {
+            if (!state.shiftLogs.length) {
+                showToast('Сначала запиши смену во вкладке «🚕 Такси»');
+                return;
+            }
+            state.moneySplit.lastAmount = Math.round(state.shiftLogs[0].net || 0);
+            state.moneySplit.source = '🚕 Такси';
+            saveState();
+            renderMoneySplit();
+            showToast(`Подставила последнюю смену: ${formatMoney(state.moneySplit.lastAmount)}`);
+        }
+
+        function setSplitAmount(val) {
+            state.moneySplit.lastAmount = val;
+            saveState();
+            renderMoneySplit();
+        }
+
+        function addSplitAmount(delta) {
+            state.moneySplit.lastAmount = Math.max(0, (Number(state.moneySplit.lastAmount) || 0) + delta);
+            saveState();
+            renderMoneySplit();
+        }
+
+        function updateBucketPct(id, rawVal) {
+            const b = state.moneySplit.buckets.find(x => x.id === id);
+            if (!b) return;
+            b.pct = Math.max(0, Math.min(100, parseFloat(rawVal) || 0));
+            saveState();
+            renderMoneySplit(true);
+        }
+
+        function updateBucketLink(id, goalLink) {
+            const b = state.moneySplit.buckets.find(x => x.id === id);
+            if (!b) return;
+            b.goalLink = goalLink;
+            saveState();
+            renderMoneySplit();
+        }
+
+        function deleteSplitBucket(id) {
+            if (state.moneySplit.buckets.length <= 1) {
+                showToast('Должен остаться хотя бы 1 конверт');
+                return;
+            }
+            state.moneySplit.buckets = state.moneySplit.buckets.filter(x => x.id !== id);
+            saveState();
+            renderMoneySplit();
+        }
+
+        function addSplitBucket() {
+            const title = document.getElementById('ms-new-title')?.value.trim();
+            const pct = Math.max(0, Math.min(100, parseFloat(document.getElementById('ms-new-pct')?.value) || 0));
+            if (!title) {
+                showToast('Введи название пункта');
+                return;
+            }
+            state.moneySplit.buckets.push({
+                id: 'b_' + Date.now(),
+                icon: '💼',
+                title,
+                pct,
+                goalLink: 'none',
+                total: 0
+            });
+            document.getElementById('ms-new-title').value = '';
+            document.getElementById('ms-new-pct').value = '10';
+            saveState();
+            renderMoneySplit();
+            showToast('Пункт добавлен 💼');
+        }
+
+        function resetSplitBucketsDefault() {
+            state.moneySplit.buckets = getDefaultSplitBuckets();
+            saveState();
+            renderMoneySplit();
+            showToast('Проценты сброшены к базовым 🔄');
+        }
+
+        function applyMoneySplit() {
+            const amount = Math.round(Number(state.moneySplit.lastAmount) || 0);
+            if (amount <= 0) {
+                showToast('Введи сумму заработка для разноса');
+                return;
+            }
+            const buckets = state.moneySplit.buckets || [];
+            const items = buckets.map(b => {
+                const share = Math.round(amount * ((Number(b.pct) || 0) / 100));
+                b.total = (Number(b.total) || 0) + share;
+                if (b.goalLink && b.goalLink !== 'none' && share > 0) {
+                    const g = getGoalObjById(b.goalLink);
+                    if (g) g.saved = (Number(g.saved) || 0) + share;
+                }
+                return { bucketId: b.id, title: b.title, icon: b.icon, share, goalLink: b.goalLink || 'none' };
+            });
+
+            state.moneySplit.history.unshift({
+                id: 'msh_' + Date.now(),
+                date: getTodayISO(),
+                source: state.moneySplit.source || '🚕 Такси',
+                amount,
+                items
+            });
+            if (state.moneySplit.history.length > 30) state.moneySplit.history.length = 30;
+
+            saveState();
+            renderMoneySplit();
+            render100();
+            renderDayDashboard();
+            playBellDing();
+            launchConfetti();
+            tapPingi(`Разнесли ${formatMoney(amount)} по конвертам и пополнили твои цели! 💸✨`);
+            showToast(`Разнесено ${formatMoney(amount)} по конвертам! 💸`);
+        }
+
+        function undoMoneySplit(histId) {
+            const idx = state.moneySplit.history.findIndex(h => h.id === histId);
+            if (idx === -1) return;
+            const entry = state.moneySplit.history[idx];
+            (entry.items || []).forEach(it => {
+                const b = state.moneySplit.buckets.find(x => x.id === it.bucketId);
+                if (b) b.total = Math.max(0, (Number(b.total) || 0) - (Number(it.share) || 0));
+                if (it.goalLink && it.goalLink !== 'none') {
+                    const g = getGoalObjById(it.goalLink);
+                    if (g) g.saved = Math.max(0, (Number(g.saved) || 0) - (Number(it.share) || 0));
+                }
+            });
+            state.moneySplit.history.splice(idx, 1);
+            saveState();
+            renderMoneySplit();
+            render100();
+            renderDayDashboard();
+            showToast('Разнос отменён ↩️');
+        }
+
+        function renderMoneySplit(skipInputSync = false) {
+            const ms = state.moneySplit;
+            if (!ms) return;
+            const amount = Number(ms.lastAmount) || 0;
+            const amtEl = document.getElementById('ms-amount');
+            if (amtEl && !skipInputSync && document.activeElement !== amtEl) {
+                amtEl.value = amount > 0 ? amount : '';
+            }
+            const srcEl = document.getElementById('ms-source');
+            if (srcEl) srcEl.value = ms.source || '🚕 Такси';
+
+            const addBox = document.getElementById('ms-add-bucket-box');
+            if (addBox) addBox.style.display = ms.editing ? 'flex' : 'none';
+
+            const totalPct = (ms.buckets || []).reduce((s, b) => s + (Number(b.pct) || 0), 0);
+            const warnEl = document.getElementById('ms-pct-warn');
+            if (warnEl) {
+                if (Math.round(totalPct) !== 100) {
+                    warnEl.classList.add('show');
+                    warnEl.textContent = `⚠️ Сейчас сумма процентов: ${totalPct}%. Для точного разноса сделай 100% (нажми ⚙️).`;
+                } else {
+                    warnEl.classList.remove('show');
+                }
+            }
+
+            const goalOptions = [
+                { id: 'none', label: 'Без автозачисления' },
+                { id: 'debt', label: '🔥 В цель: Долг' },
+                { id: 'sea', label: '🌊 В цель: Море' },
+                ...(state.goals.custom || []).map(g => ({ id: g.id, label: `${g.icon || '🎯'} В цель: ${g.title}` }))
+            ];
+
+            const listEl = document.getElementById('ms-buckets-list');
+            if (listEl) {
+                listEl.innerHTML = (ms.buckets || []).map(b => {
+                    const share = Math.round(amount * ((Number(b.pct) || 0) / 100));
+                    const linkedObj = b.goalLink && b.goalLink !== 'none' ? getGoalObjById(b.goalLink) : null;
+                    return `
+                        <div class="split-bucket-row">
+                            <div class="split-bucket-top">
+                                <div class="split-bucket-name">
+                                    <span>${escapeHtml(b.icon || '💼')} ${escapeHtml(b.title)}</span>
+                                    <span class="split-pct-badge">${b.pct}%</span>
+                                    ${linkedObj ? `<span class="split-link-badge">→ ${escapeHtml(linkedObj.title)}</span>` : ''}
+                                </div>
+                                <span class="split-sum-val">+${formatMoney(share)}</span>
+                            </div>
+                            <div style="font-size:11px; color:var(--text-muted); font-weight:600;">
+                                Всего разнесено в конверт: <b>${formatMoney(b.total || 0)}</b>
+                            </div>
+                            ${ms.editing ? `
+                                <div class="split-edit-row">
+                                    <input class="split-pct-input" type="number" inputmode="numeric" value="${b.pct}" onchange="updateBucketPct('${b.id}', this.value)" title="Процент">
+                                    <span style="font-size:12px; font-weight:800;">%</span>
+                                    <select class="input" style="min-height:36px; padding:4px 8px; font-size:12px; flex:1;" onchange="updateBucketLink('${b.id}', this.value)">
+                                        ${goalOptions.map(o => `<option value="${o.id}" ${b.goalLink === o.id ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+                                    </select>
+                                    <button class="del-btn" onclick="deleteSplitBucket('${b.id}')" title="Удалить пункт">✕</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const hist = ms.history || [];
+            const cntEl = document.getElementById('ms-history-count');
+            if (cntEl) cntEl.textContent = String(hist.length);
+
+            const histEl = document.getElementById('ms-history-list');
+            if (histEl) {
+                if (!hist.length) {
+                    histEl.innerHTML = `<div>История пока пуста — внеси первую сумму и нажми «Разнести».</div>`;
+                } else {
+                    histEl.innerHTML = hist.map(h => `
+                        <div class="split-history-item">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                <b>${formatShortDate(h.date)} · ${escapeHtml(h.source)} · ${formatMoney(h.amount)}</b>
+                                <button class="del-btn" onclick="undoMoneySplit('${h.id}')" title="Откатить разнос">↩️</button>
+                            </div>
+                            <div style="color:var(--text-muted); font-size:11.5px;">
+                                ${(h.items || []).filter(i => i.share > 0).map(i => `${escapeHtml(i.icon || '')} ${formatMoney(i.share)}`).join(' · ')}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        /* ============================================================
+           OVERALL EFFICIENCY & ON-TIME ANALYTICS ENGINE
+           ============================================================ */
+        function jumpToEfficiency() {
+            switchTab('hundred');
+            const card = document.getElementById('efficiency-analytics-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         function computeEfficiencyMetrics() {
             const today = getTodayISO();
             const nowMin = getNowMinutes();
-            const tasks = getActiveTasks();
-            const datedAll = state.datedEvents || [];
+            const schedTasks = getActiveTasks();
+            const todayDated = (state.datedEvents || []).filter(ev => ev.date === today);
+            const pastOverdueDated = (state.datedEvents || []).filter(ev => ev.date < today && !ev.done);
 
             let onTimeCnt = 0;
             let lateCnt = 0;
             const overdueList = [];
 
-            tasks.forEach(t => {
+            const inspectTask = (t, labelPrefix = '') => {
                 if (t.done) {
                     if (t.onTime === false) lateCnt++;
                     else onTimeCnt++;
-                } else if (nowMin > timeToMinutes(t.time) + 30) {
-                    overdueList.push({ tab: 'day', time: t.time, title: t.title, tag: 'Сегодня' });
+                } else if (t.time && nowMin > timeToMinutes(t.time) + 30) {
+                    overdueList.push({ time: t.time, title: labelPrefix + t.title });
                 }
-            });
+            };
 
-            datedAll.forEach(ev => {
-                if (ev.done) {
-                    if (ev.onTime === false) lateCnt++;
-                    else onTimeCnt++;
-                } else if (ev.date < today || (ev.date === today && nowMin > timeToMinutes(ev.time || '23:59') + 30)) {
-                    overdueList.push({ tab: 'day', time: ev.time, title: ev.title, tag: getRelativeDateBadge(ev.date).label });
-                }
+            schedTasks.forEach(t => inspectTask(t));
+            todayDated.forEach(ev => inspectTask(ev, '📌 '));
+            pastOverdueDated.forEach(ev => {
+                overdueList.push({ time: formatShortDate(ev.date), title: '📌 ' + ev.title });
             });
 
             const punctDenom = onTimeCnt + lateCnt + overdueList.length;
             const punctualityPct = punctDenom > 0 ? Math.round((onTimeCnt / punctDenom) * 100) : 100;
 
-            // 1. Day tab
+            // Tab 1: Day (schedule + today's dated + 5 habits)
             const habitsDone = HABITS_DEF.filter(h => !!state.habits[h.id]).length;
-            const dayDone = tasks.filter(t => t.done).length + habitsDone;
-            const dayTotal = tasks.length + HABITS_DEF.length;
+            const dayTotal = schedTasks.length + todayDated.length + HABITS_DEF.length;
+            const dayDone = schedTasks.filter(t => t.done).length + todayDated.filter(ev => ev.done).length + habitsDone;
             const dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
 
-            // 2. Taxi tab
+            // Tab 2: Taxi (bank hours + taxi account content plan)
+            const taxiHours = (state.taxiBank.hours || []).reduce((s, x) => s + (Number(x) || 0), 0);
+            const taxiLimit = state.taxiBank.weeklyLimit || 30;
+            const taxiBankPct = Math.min(100, Math.round((taxiHours / taxiLimit) * 100));
             const taxiPlanDone = DAY0_STEPS.filter(s => !!state.day0Checks?.[s.id]).length +
                 CONTENT_PLAN.filter(d => !!state.planItemDone?.[d.taxi.id]).length;
             const taxiPlanTotal = DAY0_STEPS.length + CONTENT_PLAN.length;
-            const taxiHrs = state.taxiBank.hours.reduce((s, x) => s + (Number(x) || 0), 0);
-            const taxiHrsPct = Math.min(100, Math.round((taxiHrs / (state.taxiBank.weeklyLimit || 30)) * 100));
-            const taxiPct = Math.round(((taxiPlanDone / taxiPlanTotal) * 100 + taxiHrsPct) / 2);
+            const taxiPlanPct = Math.round((taxiPlanDone / taxiPlanTotal) * 100);
+            const taxiPct = Math.round((taxiBankPct + taxiPlanPct) / 2);
 
-            // 3. SP tab
+            // Tab 3: SP China
             const spDone = SP_PLAN_STEPS.filter(s => !!state.spStepsDone?.[s.id]).length;
-            const spPct = Math.round((spDone / SP_PLAN_STEPS.length) * 100);
+            const spTotal = SP_PLAN_STEPS.length;
+            const spPct = Math.round((spDone / spTotal) * 100);
 
-            // 4. Padel tab
-            const padelDone = PADEL_STEPS_DEF.filter(s => !!state.padel.stepsDone[s.id]).length;
-            const padelPct = Math.round((padelDone / PADEL_STEPS_DEF.length) * 100);
+            // Tab 4: Padel
+            const padelDone = PADEL_STEPS_DEF.filter(s => !!state.padel.stepsDone?.[s.id]).length;
+            const padelTotal = PADEL_STEPS_DEF.length;
+            const padelPct = Math.round((padelDone / padelTotal) * 100);
 
-            // 5. 100 days tab
+            // Tab 5: 100 days & personal blog
             const persDone = CONTENT_PLAN.filter(d => !!state.planItemDone?.[d.personal.id]).length;
             const daysDone = state.days100.filter(Boolean).length;
-            const hundredPct = Math.round(((persDone / CONTENT_PLAN.length) * 100 + daysDone) / 2);
+            const hundredDone = persDone + daysDone;
+            const hundredTotal = CONTENT_PLAN.length + 100;
+            const hundredPct = Math.min(100, Math.round((persDone / CONTENT_PLAN.length) * 50 + (daysDone / 100) * 50));
 
             const tabs = [
                 { id: 'day', icon: '📅', name: 'День и привычки', done: dayDone, total: dayTotal, pct: dayPct },
-                { id: 'taxi', icon: '🚕', name: 'Такси (часы + блог)', done: taxiPlanDone, total: taxiPlanTotal, pct: taxiPct },
-                { id: 'sp', icon: '🛍', name: 'СП Китай', done: spDone, total: SP_PLAN_STEPS.length, pct: spPct },
-                { id: 'padel', icon: '🎾', name: 'Падел-комьюнити', done: padelDone, total: PADEL_STEPS_DEF.length, pct: padelPct },
-                { id: 'hundred', icon: '🏆', name: '100 дней + личный блог', done: persDone + daysDone, total: CONTENT_PLAN.length + 100, pct: hundredPct }
+                { id: 'taxi', icon: '🚕', name: 'Такси (банк + блог)', done: taxiPlanDone, total: taxiPlanTotal, pct: taxiPct, extra: `${formatHours(taxiHours)}/${formatHours(taxiLimit)} ч` },
+                { id: 'sp', icon: '🛍', name: 'СП Китай', done: spDone, total: spTotal, pct: spPct },
+                { id: 'padel', icon: '🎾', name: 'Падел-комьюнити', done: padelDone, total: padelTotal, pct: padelPct },
+                { id: 'hundred', icon: '🏆', name: '100 дней + личный блог', done: hundredDone, total: hundredTotal, pct: hundredPct }
             ];
 
-            const totalScore = Math.round(dayPct * 0.45 + punctualityPct * 0.25 + ((taxiPct + spPct + padelPct + hundredPct) / 4) * 0.30);
-            const grade = totalScore >= 85 ? 'Огонь 🔥' : totalScore >= 65 ? 'Отличный темп ✨' : totalScore >= 40 ? 'В процессе 💪' : 'Разгон 🚀';
+            const totalScore = Math.round(
+                dayPct * 0.40 +
+                punctualityPct * 0.25 +
+                taxiPct * 0.15 +
+                spPct * 0.10 +
+                padelPct * 0.10
+            );
+
+            const grade = totalScore >= 85 ? '🔥 Супер-ритм'
+                : totalScore >= 60 ? '💪 Отличный темп'
+                : totalScore >= 35 ? '🚀 В процессе'
+                : '🌱 Старт';
 
             return { totalScore, grade, onTimeCnt, lateCnt, overdueList, punctualityPct, tabs };
         }
 
-        function jumpToEfficiency() {
-            switchTab('hundred');
-            const el = document.getElementById('efficiency-analytics-card');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
         function renderEfficiencyDashboard() {
             const m = computeEfficiencyMetrics();
-            renderDayDashboard();
-
             const effDateEl = document.getElementById('eff-date-label');
             if (effDateEl) effDateEl.textContent = `📅 Аналитика на: ${formatFullRuDate(getTodayISO())}`;
 
-            const hdrPill = document.getElementById('header-eff-pill');
-            if (hdrPill) hdrPill.textContent = `⚡ КПД ${m.totalScore}%`;
+            const pillEl = document.getElementById('header-eff-pill');
+            if (pillEl) pillEl.textContent = `⚡ КПД ${m.totalScore}%`;
 
-            document.getElementById('eff-total-score').textContent = m.totalScore;
-            document.getElementById('eff-grade-pill').textContent = m.grade;
-            document.getElementById('eff-ontime-cnt').textContent = m.onTimeCnt;
-            document.getElementById('eff-late-cnt').textContent = m.lateCnt;
-            document.getElementById('eff-overdue-cnt').textContent = m.overdueList.length;
-            document.getElementById('eff-punct-pct').textContent = `${m.punctualityPct}%`;
+            const gradeEl = document.getElementById('eff-grade-pill');
+            if (gradeEl) gradeEl.textContent = m.grade;
 
-            document.getElementById('eff-tabs-breakdown').innerHTML = m.tabs.map(t => `
-                <div class="eff-tab-row" onclick="switchTab('${t.id}')">
-                    <div class="eff-tab-head">
-                        <span>${t.icon} ${t.name}</span>
-                        <span style="color:var(--mint);">${t.pct}%</span>
-                    </div>
-                    <div class="progress-track">
-                        <div class="progress-fill" style="width:${t.pct}%; background:linear-gradient(90deg, var(--mint-bright), var(--indigo));"></div>
-                    </div>
-                    <div class="eff-tab-meta">Выполнено: ${t.done} из ${t.total}</div>
-                </div>
-            `).join('');
+            const scoreEl = document.getElementById('eff-total-score');
+            if (scoreEl) scoreEl.textContent = m.totalScore;
 
-            const ovBox = document.getElementById('eff-overdue-container');
-            if (m.overdueList.length) {
-                ovBox.innerHTML = `
-                    <div class="overdue-box">
-                        <div style="font-size:12px; font-weight:800; color:var(--rose);">⚠️ Незакрытые просроченные задачи (${m.overdueList.length})</div>
-                        ${m.overdueList.slice(0, 5).map(it => `
-                            <div style="font-size:12px;">• <b>${escapeHtml(it.time || '')}</b> ${escapeHtml(it.title)} <span style="color:var(--text-muted);">(${escapeHtml(it.tag)})</span></div>
-                        `).join('')}
+            const onTimeEl = document.getElementById('eff-ontime-cnt');
+            if (onTimeEl) onTimeEl.textContent = m.onTimeCnt;
+
+            const lateEl = document.getElementById('eff-late-cnt');
+            if (lateEl) lateEl.textContent = m.lateCnt;
+
+            const overEl = document.getElementById('eff-overdue-cnt');
+            if (overEl) overEl.textContent = m.overdueList.length;
+
+            const punctEl = document.getElementById('eff-punct-pct');
+            if (punctEl) punctEl.textContent = `${m.punctualityPct}%`;
+
+            const breakdownEl = document.getElementById('eff-tabs-breakdown');
+            if (breakdownEl) {
+                breakdownEl.innerHTML = m.tabs.map(t => `
+                    <div class="eff-tab-row" onclick="switchTab('${t.id}')">
+                        <div class="eff-tab-head">
+                            <span>${t.icon} ${escapeHtml(t.name)}</span>
+                            <span style="color:var(--mint);">${t.pct}%</span>
+                        </div>
+                        <div class="eff-tab-meta">Выполнено: ${t.done} из ${t.total}${t.extra ? ' · ' + escapeHtml(t.extra) : ''}</div>
+                        <div class="progress-track" style="height:7px;">
+                            <div class="progress-fill" style="width:${t.pct}%; background:linear-gradient(90deg, var(--mint-bright), var(--indigo));"></div>
+                        </div>
                     </div>
-                `;
-            } else {
-                ovBox.innerHTML = '';
+                `).join('');
             }
+
+            const overWrap = document.getElementById('eff-overdue-wrap');
+            if (overWrap) {
+                if (!m.overdueList.length) {
+                    overWrap.innerHTML = '';
+                } else {
+                    overWrap.innerHTML = `
+                        <div class="overdue-box">
+                            <div style="font-size:12px; font-weight:800; color:var(--rose);">⚠️ Просроченные задачи (${m.overdueList.length}):</div>
+                            ${m.overdueList.slice(0, 6).map(item => `
+                                <div style="font-size:12px;">• <b>${escapeHtml(item.time)}</b> — ${escapeHtml(item.title)}</div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            }
+
+            renderDayDashboard();
         }
 
         function copyEfficiencyReport() {
@@ -5275,6 +6004,7 @@
 
             renderPersonalPlan();
             render100();
+            renderMoneySplit();
             renderEfficiencyDashboard();
             switchTab(state.activeTab || 'day');
         }
