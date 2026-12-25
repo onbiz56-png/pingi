@@ -1704,6 +1704,15 @@
                     </details>
                 </div>
 
+                <details style="margin-top:10px;">
+                    <summary>🗓️ Заполнить неделю одной таблицей (Пн–Сб)</summary>
+                    <div class="details-body">
+                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Удобно для прошедшей недели: ◀ — предыдущая неделя. Отметь «пропуск» в нерабочие дни. Повторное сохранение дня заменяет запись этого слота — дублей не будет.</div>
+                        <div id="taxi-week-fill"></div>
+                        <button class="btn-primary" onclick="saveTaxiWeekFill()">💾 Сохранить неделю</button>
+                    </div>
+                </details>
+
                 <div id="taxi-analytics-stats"></div>
 
                 <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
@@ -2431,6 +2440,8 @@
         let logSlot = 'evening';
         let logDemand = 'normal';
         let logWeather = '';
+        let weekFillOffset = 0;
+        let weekFillRows = [];
 
         function loadState() {
             try {
@@ -3461,6 +3472,164 @@
             showToast('CSV сохранён ⬇');
         }
 
+
+        /* ============================================================
+           TAB 1: TAXI ANALYTICS — WEEK QUICK-FILL (Mon-Sat in one table)
+           Retro entry for a past week. Saving a day replaces the entry
+           with the same date+slot, so re-saving never creates duplicates.
+           ============================================================ */
+        function buildWeekFillRows() {
+            const monday = getMondayOfWeek(addDays(getTodayISO(), weekFillOffset * 7));
+            const rows = [];
+            for (let i = 0; i < 6; i++) {
+                const date = addDays(monday, i);
+                let slot = getTaxiSlot(i);
+                let ex = (state.taxiLog || []).find(e => e.date === date && e.slot === slot)
+                      || (state.taxiLog || []).find(e => e.date === date);
+                if (ex && ex.slot) slot = ex.slot;
+                if (i === FRIDAY_IDX) slot = 'evening';
+                const preset = slotTimePreset(slot);
+                rows.push({
+                    date, slot,
+                    start: (ex && ex.start) || preset.start,
+                    end: (ex && ex.end) || preset.end,
+                    orders: ex ? (ex.orders || '') : '',
+                    gross: ex ? (ex.gross || '') : '',
+                    expenses: ex ? (ex.expenses || '') : '',
+                    km: ex ? (ex.km || '') : '',
+                    other: ex ? (ex.other || '') : '',
+                    demand: (ex && TAXI_DEMAND_DEFS[ex.demand]) ? ex.demand : 'normal',
+                    skip: !!ex
+                });
+            }
+            return rows;
+        }
+
+        function harvestWeekFill() {
+            weekFillRows.forEach((row, i) => {
+                const numVal = id => { const el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; };
+                const dateEl = document.getElementById(`wk-date-${i}`);
+                if (dateEl && dateEl.value) row.date = dateEl.value;
+                const startEl = document.getElementById(`wk-start-${i}`);
+                if (startEl) row.start = startEl.value;
+                const endEl = document.getElementById(`wk-end-${i}`);
+                if (endEl) row.end = endEl.value;
+                row.orders = numVal(`wk-orders-${i}`);
+                row.gross = numVal(`wk-gross-${i}`);
+                row.expenses = numVal(`wk-expenses-${i}`);
+                row.km = numVal(`wk-km-${i}`);
+                row.other = numVal(`wk-other-${i}`);
+                const demandEl = document.getElementById(`wk-demand-${i}`);
+                if (demandEl && demandEl.value) row.demand = demandEl.value;
+                const skipEl = document.getElementById(`wk-skip-${i}`);
+                if (skipEl) row.skip = !!skipEl.checked;
+            });
+        }
+
+        function setWeekSlot(i, slot) {
+            harvestWeekFill();
+            if (i === FRIDAY_IDX) slot = 'evening';
+            weekFillRows[i].slot = slot;
+            const preset = slotTimePreset(slot);
+            weekFillRows[i].start = preset.start;
+            weekFillRows[i].end = preset.end;
+            renderTaxiWeekFill();
+        }
+
+        function shiftWeekFill(delta) {
+            weekFillOffset = Math.max(-8, Math.min(0, weekFillOffset + delta));
+            weekFillRows = buildWeekFillRows();
+            renderTaxiWeekFill();
+        }
+
+        function renderTaxiWeekFill() {
+            const container = document.getElementById('taxi-week-fill');
+            if (!container) return;
+            if (!weekFillRows.length) weekFillRows = buildWeekFillRows();
+            const monday = getMondayOfWeek(addDays(getTodayISO(), weekFillOffset * 7));
+            const demandOptions = cur => ['high', 'normal', 'low'].map(s =>
+                `<option value="${s}" ${s === cur ? 'selected' : ''}>${TAXI_DEMAND_DEFS[s].icon} ${TAXI_DEMAND_DEFS[s].label}</option>`).join('');
+            const slotPills = (i, row) => {
+                if (i === FRIDAY_IDX) {
+                    return `<button class="slot-btn slot-evening active locked" type="button"><span class="slot-main">🌆 Вечер</span><span class="slot-time">16:00–21:00 · всегда 🔒</span></button>`;
+                }
+                return ['morning', 'evening'].map(s => {
+                    const d = TAXI_SLOT_DEFS[s];
+                    return `<button class="slot-btn slot-${s} ${s === row.slot ? 'active' : ''}" type="button" onclick="setWeekSlot(${i},'${s}')"><span class="slot-main">${d.icon} ${d.label}</span><span class="slot-time">${d.time}</span></button>`;
+                }).join('');
+            };
+            const field = (label, inner) => `<div class="field"><label>${label}</label>${inner}</div>`;
+            container.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                    <button class="btn-sm" type="button" onclick="shiftWeekFill(-1)">◀</button>
+                    <b style="font-size:13px;">${formatWeekRange(monday)}</b>
+                    <button class="btn-sm" type="button" onclick="shiftWeekFill(1)" ${weekFillOffset === 0 ? 'disabled style="opacity:.4"' : ''}>▶</button>
+                </div>
+                ${weekFillRows.map((row, i) => {
+                    const d = parseISODate(row.date);
+                    return `<div class="taxi-slot-box" style="margin-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <b>${WEEKDAYS[i]} · ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</b>
+                            <label style="font-size:12px; font-weight:700;"><input type="checkbox" id="wk-skip-${i}" ${row.skip ? 'checked' : ''}> пропуск</label>
+                        </div>
+                        <div class="slot-row ${i === FRIDAY_IDX ? 'locked' : ''}" style="margin:8px 0;">${slotPills(i, row)}</div>
+                        <div class="calc-grid">
+                            ${field('Дата', `<input class="input" id="wk-date-${i}" type="date" value="${row.date}">`)}
+                            ${field('Спрос', `<select class="input" id="wk-demand-${i}">${demandOptions(row.demand)}</select>`)}
+                            ${field('Начало', `<input class="input" id="wk-start-${i}" type="time" value="${row.start || ''}">`)}
+                            ${field('Конец', `<input class="input" id="wk-end-${i}" type="time" value="${row.end || ''}">`)}
+                            ${field('Заказов', `<input class="input" id="wk-orders-${i}" type="number" min="0" inputmode="numeric" value="${row.orders || ''}" placeholder="12">`)}
+                            ${field('Выручка (₽)', `<input class="input" id="wk-gross-${i}" type="number" min="0" inputmode="numeric" value="${row.gross || ''}" placeholder="5200">`)}
+                            ${field('Топливо (₽)', `<input class="input" id="wk-expenses-${i}" type="number" min="0" inputmode="numeric" value="${row.expenses || ''}" placeholder="900">`)}
+                            ${field('Пробег (км)', `<input class="input" id="wk-km-${i}" type="number" min="0" inputmode="decimal" value="${row.km || ''}" placeholder="120">`)}
+                            ${field('Прочие (₽)', `<input class="input" id="wk-other-${i}" type="number" min="0" inputmode="numeric" value="${row.other || ''}" placeholder="0">`)}
+                        </div>
+                    </div>`;
+                }).join('')}
+            `;
+        }
+
+        function saveTaxiWeekFill() {
+            harvestWeekFill();
+            if (!Array.isArray(state.taxiLog)) state.taxiLog = [];
+            let saved = 0;
+            weekFillRows.forEach((row, i) => {
+                if (row.skip) return;
+                const orders = Number(row.orders) || 0;
+                const gross = Number(row.gross) || 0;
+                if (!orders && !gross) return;
+                let hours = computeHoursFromTimes(row.start, row.end);
+                if (!hours) {
+                    const p = slotTimePreset(row.slot);
+                    hours = computeHoursFromTimes(p.start, p.end);
+                }
+                if (!hours) hours = Number(state.taxiBank.stdShift) || 5;
+                state.taxiLog = state.taxiLog.filter(e => !(e.date === row.date && e.slot === row.slot));
+                state.taxiLog.push({
+                    id: 'log_' + Date.now() + '_' + i,
+                    date: row.date, slot: row.slot,
+                    start: row.start || '', end: row.end || '',
+                    hours: Math.round(hours * 10) / 10,
+                    orders, gross,
+                    expenses: Number(row.expenses) || 0,
+                    km: Number(row.km) || 0,
+                    other: Number(row.other) || 0,
+                    demand: TAXI_DEMAND_DEFS[row.demand] ? row.demand : 'normal',
+                    weather: '', note: ''
+                });
+                saved++;
+            });
+            if (!saved) {
+                showToast('Нет заполненных смен: введи заказы и выручку хотя бы в один день недели 📋');
+                return;
+            }
+            saveState();
+            renderTaxiAnalytics();
+            weekFillRows = buildWeekFillRows();
+            renderTaxiWeekFill();
+            showToast(`Неделя сохранена: смен ${saved} 💾`);
+        }
+
         /* ============================================================
            TAB 1: MODES & 4 SCHEDULE BLOCKS
            ============================================================ */
@@ -4288,6 +4457,8 @@
             logSlot = getTodayTaxiSlot() === 'evening' ? 'evening' : 'morning';
             applySlotTimePreset(logSlot);
             renderTaxiAnalytics();
+            weekFillRows = buildWeekFillRows();
+            renderTaxiWeekFill();
             renderSchedule();
             renderEveningPrep();
             renderPlan();
