@@ -259,6 +259,20 @@
             white-space: nowrap;
         }
 
+        .eff-pill {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--amber);
+            background: var(--amber-soft);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: var(--font);
+        }
+        .eff-pill:active { transform: scale(0.95); }
+
         .icon-btn {
             min-width: 36px;
             height: 36px;
@@ -771,6 +785,57 @@
             line-height: 1.38;
         }
         .overlap-warning.show { display: block; }
+
+        .husband-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .h-btn {
+            min-height: 38px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 6px 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .h-btn.active {
+            background: var(--amber-soft);
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .shared-item {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 10px 11px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .shared-item.incoming {
+            border-color: var(--mint-border);
+            background: var(--mint-soft);
+        }
+        .shared-status {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .shared-status.pending { background: var(--amber-soft); color: var(--amber); }
+        .shared-status.accepted { background: var(--green-soft); color: var(--green); }
+        .shared-status.declined { background: var(--rose-soft); color: var(--rose); }
 
         .habits-row {
             display: grid;
@@ -1483,6 +1548,77 @@
         }
 
         /* ============================================================
+           OVERALL EFFICIENCY & ON-TIME ANALYTICS
+           ============================================================ */
+        .eff-hero {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(145deg, var(--indigo-soft), var(--mint-soft));
+            border: 1px solid var(--mint-border);
+            border-radius: 16px;
+            padding: 13px 14px;
+            margin-bottom: 12px;
+        }
+        .eff-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--card);
+            border: 4px solid var(--mint-bright);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.22);
+        }
+        .eff-ring-num { font-size: 20px; font-weight: 900; line-height: 1; color: var(--mint); }
+        .eff-ring-sub { font-size: 9.5px; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
+        .eff-tab-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 9px 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+        .eff-tab-row:active { border-color: var(--mint-border); }
+        .eff-tab-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+        .eff-tab-meta { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        .status-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 6px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        .status-tag.ontime { background: var(--green-soft); color: var(--green); }
+        .status-tag.late { background: var(--amber-soft); color: var(--amber); }
+        .status-tag.overdue { background: var(--rose-soft); color: var(--rose); }
+        .overdue-box {
+            background: var(--rose-soft);
+            border: 1px solid rgba(225, 29, 72, 0.32);
+            border-radius: 12px;
+            padding: 10px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        /* ============================================================
            MODALS & TOAST
            ============================================================ */
         .modal-backdrop {
@@ -1621,7 +1757,10 @@
 
                 <div class="hero-right">
                     <div class="hero-meta-bar">
-                        <span class="day-pill" id="header-day-pill">День 1 / 100</span>
+                        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                            <span class="day-pill" id="header-day-pill">День 1 / 100</span>
+                            <button class="eff-pill" id="header-eff-pill" onclick="jumpToEfficiency()" title="Открыть итоговую аналитику">⚡ КПД 0%</button>
+                        </div>
                         <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Сменить тему">☀️</button>
                     </div>
                     <div class="speech-bubble" onclick="tapPingi()">
@@ -1705,6 +1844,13 @@
                         <span class="sh-title">🌿 Без такси</span>
                         <span class="sh-time">Выходной / семья / турнир</span>
                     </button>
+                </div>
+
+                <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:-4px;">🚗 Отвезти мужа на работу:</div>
+                <div class="husband-row">
+                    <button class="h-btn active" data-htime="10:00" onclick="selectHusbandTime('10:00')">🕙 К 10:00</button>
+                    <button class="h-btn" data-htime="08:00" onclick="selectHusbandTime('08:00')">🕗 К 08:00</button>
+                    <button class="h-btn" data-htime="none" onclick="selectHusbandTime('none')">🚫 Не везу</button>
                 </div>
 
                 <div class="activity-row">
@@ -1891,6 +2037,15 @@
                 </div>
             </section>
 
+            <!-- D3. SHARED TASKS WITH HUSBAND -->
+            <section class="card" id="shared-tasks-section">
+                <div class="section-head" style="margin-bottom:6px;">
+                    <span class="section-title">🤝 Задачи с мужем</span>
+                    <button class="btn-mint" onclick="openSendPartnerModal()">📤 Передать мужу</button>
+                </div>
+                <div id="shared-tasks-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+            </section>
+
             <!-- E. 4 DAILY SCHEDULE BLOCKS -->
             <div id="schedule-container" style="display:flex; flex-direction:column; gap:12px;"></div>
 
@@ -2032,6 +2187,51 @@
              6. TAB 4: «🏆 100 дн»
              ============================================================ -->
         <main id="tab-hundred" class="tab-panel">
+            <!-- OVERALL EFFICIENCY & ON-TIME ANALYTICS -->
+            <section class="card" id="efficiency-analytics-card">
+                <div class="section-head" style="margin-bottom:10px;">
+                    <span class="section-title">📊 Итоговая аналитика и КПД</span>
+                    <span class="day-pill" id="eff-grade-pill">Старт</span>
+                </div>
+
+                <div class="eff-hero">
+                    <div class="eff-ring" id="eff-ring">
+                        <span class="eff-ring-num" id="eff-total-score">0</span>
+                        <span class="eff-ring-sub">из 100</span>
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size:14px; font-weight:800;" id="eff-title">Общий счёт эффективности</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.38;" id="eff-subtitle">Считаю выполнение задач, сроки и прогресс по всем 4 вкладкам.</div>
+                    </div>
+                </div>
+
+                <div class="calc-results" style="margin-bottom:10px;">
+                    <div class="res-tile">
+                        <div class="res-label">✅ Выполнено в срок</div>
+                        <div class="res-val" id="eff-ontime-cnt" style="color:var(--green);">0</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">⏳ С опозданием</div>
+                        <div class="res-val" id="eff-late-cnt" style="color:var(--amber);">0</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">⚠️ Просрочено</div>
+                        <div class="res-val" id="eff-overdue-cnt" style="color:var(--rose);">0</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">🎯 Пунктуальность</div>
+                        <div class="res-val" id="eff-punct-pct" style="color:var(--indigo);">100%</div>
+                    </div>
+                </div>
+
+                <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin:10px 0 6px; text-transform:uppercase;">Эффективность по всем вкладкам</div>
+                <div id="eff-tabs-breakdown" style="display:flex; flex-direction:column; gap:7px;"></div>
+
+                <div id="eff-overdue-container"></div>
+
+                <button class="btn-mint" style="width:100%; margin-top:10px;" onclick="copyEfficiencyReport()">📋 Скопировать отчёт эффективности</button>
+            </section>
+
             <section class="card">
                 <div class="section-head" style="margin-bottom:8px;">
                     <span class="section-title">🏆 Меняю жизнь за 100 дней</span>
@@ -2165,114 +2365,308 @@
         </div>
     </div>
 
+    <div class="modal-backdrop" id="send-partner-modal" onclick="closeBackdrop(event, 'send-partner-modal')">
+        <div class="modal-box">
+            <h3 style="font-size:16px; font-weight:800;">🤝 Передать задачу мужу</h3>
+            <p style="font-size:12px; color:var(--text-muted);">Откроется отправка в Telegram / WhatsApp со ссылкой прямо в его «Компас» — он сможет принять её или отклонить с комментарием.</p>
+            <div class="field"><label>Что нужно сделать</label><input class="input" id="sp-title" type="text" placeholder="Например: Забрать дочку / подготовить сетку падела"></div>
+            <div class="calc-grid">
+                <div class="field"><label>Дата</label><input class="input" id="sp-date" type="date"></div>
+                <div class="field"><label>Время (необяз.)</label><input class="input" id="sp-time" type="time" value="18:00"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-outline" style="flex:1;" onclick="closeModal('send-partner-modal')">Отмена</button>
+                <button class="btn-mint" style="flex:1;" onclick="sendTaskToPartner()">📤 Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="decline-shared-modal" onclick="closeBackdrop(event, 'decline-shared-modal')">
+        <div class="modal-box">
+            <h3 style="font-size:16px; font-weight:800;">❌ Почему не получится?</h3>
+            <div class="field"><label>Комментарий мужу</label><input class="input" id="ds-reason" type="text" placeholder="Например: В это время смена, смогу после 19:00"></div>
+            <div class="modal-actions">
+                <button class="btn-outline" style="flex:1;" onclick="closeModal('decline-shared-modal')">Отмена</button>
+                <button class="btn-danger" style="flex:1;" onclick="confirmDeclineShared()">Отклонить и ответить</button>
+            </div>
+        </div>
+    </div>
+
     <div class="toast" id="toast">Готово!</div>
 
     <script>
         /* ============================================================
-           CONSTANTS & TEMPLATES
+           CONSTANTS & CONTENT DATA
            ============================================================ */
-        const STORAGE_KEY = 'pingi_kristina_v8';
+        const STORAGE_KEY = 'pingi_app_v9_state';
         const PADEL_START_DATE = '2027-01-12';
         const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
         const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-        const GOAL_ICONS = ['👟', '👗', '🏠', '🌱', '🎁', '🚗', '💅', '📦'];
+        const GOAL_ICONS = ['👟', '🚗', '🌱', '🎁', '💅', '🏠', '📱', '✈️', '🎾', '📚'];
+
+        const PHRASES = [
+            'Псст! Выбирай смену с утра — и день сложится как по нотам 👇',
+            'Маленький шаг каждый день бьёт идеальный план в голове ✨',
+            'Сначала разнос денег после смены — потом спокойный отдых 💰',
+            'Не гонись за 100% идеалом: 80% в срок уже победа! 🐧',
+            'Ты строишь свою свободу, своё комьюнити и дорогу к морю 🌊'
+        ];
+
+        const SHIFT_COMMENTS = {
+            morning_day: 'Классическая смена «Утро + День»! После 14:00 сразу разносим деньги и отдыхаем 🚕',
+            day_only: 'Утро оставляем тебе на Золотой час, а в 10:15 спокойно выходим на линию ☀️',
+            morning_evening: 'Два пика (утро + вечер), а днём — семья, обед и вышивка 🌆',
+            evening_only: 'Весь день свободен для семьи и проектов, а вечером забираем пиковые кэфы 🌙',
+            day_off: 'День без такси! Восстанавливай силы, закрывай личные цели и отдыхай 🌿'
+        };
 
         const HABITS_DEF = [
-            { id: 'wake', icon: '⏰', label: 'Подъём' },
+            { id: 'wake', icon: '🌅', label: '06:30' },
             { id: 'yoga', icon: '🧘‍♀️', label: 'Йога' },
-            { id: 'taxi', icon: '🚗', label: 'Такси' },
-            { id: 'reel', icon: '🎬', label: 'Ролик' },
+            { id: 'taxi', icon: '🚕', label: 'Смена' },
+            { id: 'reel', icon: '🎬', label: 'Reels' },
             { id: 'embroidery', icon: '🧵', label: 'Вышивка' }
         ];
 
         const BLOCKS_DEF = [
-            { id: 'morning', title: '🌅 Утро', sub: '06:30 – 10:15' },
-            { id: 'lunch', title: '☀️ Обед', sub: '10:15 – 16:00' },
-            { id: 'evening', title: '🌆 Вечер', sub: '16:00 – 21:30' },
-            { id: 'sleep', title: '🌙 Сон', sub: '22:00 – 22:30' }
+            { id: 'morning', title: '🌅 Утро', sub: '06:30–10:15' },
+            { id: 'lunch', title: '☀️ Обед и дела', sub: '10:15–16:30' },
+            { id: 'evening', title: '🌆 Вечер', sub: '16:30–22:00' },
+            { id: 'sleep', title: '🌙 Сон', sub: '22:00+' }
         ];
 
-        const SHIFT_COMMENTS = {
-            morning_day: 'Классика! Закроешь такси до 14:00, а после обеда спокойно снимешь Reels и отдохнёшь 🌅',
-            day_only: 'Утро твоё! С 08:00 до 09:45 спокойно делаешь «Золотой час» и Reels, а в 10:15 на линию ☀️',
-            morning_evening: 'Ловим оба пика! Днём будет пауза на Reels, дом и дочку, а вечером добьём смену 🌆',
-            evening_only: 'Весь день свободный для себя, блога и дел, а с 16:30 спокойно катаем вечерний пик 🌙',
-            day_off: 'День без руля! Восстанавливай силы, будь с семьёй или на турнире 🌿'
-        };
-
-        const PHRASES = [
-            'Выход в 07:40 — держим спокойное утро без гонки ✨',
-            'Записывай каждую смену за 15 секунд — в конце недели покажу, где твои лучшие деньги 📊',
-            'Твоё Солнце во Льве любит масштаб, а Марс в Тельце умеет копить 🦁💰',
-            'Воскресенье — святой день отдыха без такси 🌿',
-            'Падел-комьюнити стартует 12 января 2027 — всё уже разложено по датам 🎾',
-            'Маленький шаг каждый день сильнее идеального плана на бумаге 💙'
+        const DAY0_STEPS = [
+            { id: 'd0_nick', title: '1. Выбрать ник и имя профиля такси', desc: 'Ник: @taxi_oren_... · Имя для поиска: Такси Оренбург | Свой автопарк' },
+            { id: 'd0_ava', title: '2. Поставить живую аватарку за рулём', desc: 'Фото по пояс на водительском месте при дневном свете, лёгкая улыбка, без тёмных очков.' },
+            {
+                id: 'd0_bio', title: '3. Заполнить шапку профиля',
+                copyLabel: '📋 Копировать шапку профиля',
+                copyText: '🚕 Сама за рулём в Оренбурге — показываю реальные смены и цифры\n🤝 Подключаю водителей в свой парк: честная комиссия [Х]%, моментальный вывод\n👇 Написать «ПАРК» и подключиться за 10 минут: [ссылка]'
+            },
+            {
+                id: 'd0_post', title: '4. Выложить первый закреплённый пост-карусель',
+                desc: 'Слайд 1: ты у чистой машины + текст «Вожу сама. Подключаю честно». Слайд 2: 4 условия парка.',
+                copyLabel: '📋 Копировать текст поста',
+                copyText: 'Привет! Я сама выхожу на линию в Оренбурге и знаю всю кухню изнутри: где парки режут проценты, как бесят задержки вывода и как важно, чтобы отвечал живой человек.\n\nЗдесь буду показывать реальные итоги смен без прикрас. Если нужен нормальный парк — пиши «ПАРК» в директ, подключу за 10 минут 🚕'
+            }
         ];
 
-        function buildShiftTemplate(shiftKey, dayNum) {
+        const CONTENT_PLAN = [
+            {
+                day: 1, title: 'Запуск челленджа и откровение про такси',
+                personal: {
+                    id: 'd1_p', title: 'Сторис-интрига + Reels-откровение (День 1/100)',
+                    visual: 'Утром фото руля и карты без лица («Выхожу на линию. Подробности днём»). В 15:00 — говорящая голова в припаркованной машине при дневном свете.',
+                    storyboard: [
+                        { sec: '0–3 с', screen: 'Из офиса → в такси', frame: 'Крупный план за рулём', say: '«Да, вы не ослышались — после хорошей зарплаты в компании я пошла работать в такси».' },
+                        { sec: '3–14 с', screen: 'Выбрала себя', frame: 'Живой рассказ', say: '«Ушла, потому что устала терпеть нападки руководителя. Но обязательства остались, а быстрые деньги — только за рулём. И мне реально понравилось!»' },
+                        { sec: '14–32 с', screen: 'День 1 из 100', frame: 'Улыбка, самоирония', say: '«Про такси завела отдельный аккаунт, а здесь запускаю челлендж: 100 дней меняю жизнь. Даю 90%, что сольюсь, но пора что-то менять. Погнали!»' }
+                    ],
+                    cover: 'ДЕНЬ 1 ИЗ 100. Почему я в такси?',
+                    caption: 'Ставки принимаются: дойду до 100-го дня или сойду на 10-м? 😅 Ставьте 🔥, если будете следить! Кому интересна кухня такси — переходите в @ник_такси.'
+                },
+                taxi: {
+                    id: 'd1_t', title: 'Reels «День 1: реальный итог смены»',
+                    visual: 'Снимаешь в 14:00 сразу после смены прямо в машине на держателе.',
+                    storyboard: [
+                        { sec: '0–3 с', screen: 'Оренбург. Смена [Х] ч', frame: 'Руль и твой взгляд', say: '«Сколько реально можно заработать в такси в Оренбурге за [Х] часов? Показываю без сказок».' },
+                        { sec: '3–15 с', screen: 'Грязными / Чистыми', frame: 'Цифры на экране', say: '«Откатала [Х] ч, грязными [Сумма], минус бензин и комиссия — чистыми [Сумма] ₽».' },
+                        { sec: '15–25 с', screen: 'Пиши «ПАРК» 🚕', frame: 'Твоё лицо', say: '«Устал отдавать конскую комиссию? Пиши „ПАРК“ в директ — подключу за 10 минут».' }
+                    ],
+                    calc: 'shift'
+                }
+            },
+            {
+                day: 2, title: 'ИИ-помощник Пинги и боли водителей',
+                personal: {
+                    id: 'd2_p', title: 'Reels «Как не слиться: мой ИИ-помощник»',
+                    visual: 'Кадр выхода в 07:40 + запись экрана Пинги (пингвинёнок звенит и перестраивает день).',
+                    caption: 'День 2 из 100. Сделала себе личного ИИ-помощника Пинги, чтобы не сойти с дистанции. У кого тоже вечная беда с дисциплиной?'
+                },
+                taxi: {
+                    id: 'd2_t', title: 'Карусель «3 причины, почему водители бегут из парков»',
+                    visual: '4 тёмных слайда: 1. Обложка (рука на руле), 2. Скрытые списания, 3. Поддержка-призрак, 4. Задержки вывода + призыв «Пиши ПАРК».'
+                }
+            },
+            {
+                day: 3, title: 'Точка А в цифрах + СП Китай',
+                personal: {
+                    id: 'd3_p', title: 'Пост «Моя точка А: 160к долг + 200к море»',
+                    visual: 'Уютное вечернее фото: чай, блокнот/экран Пинги и вышивка.',
+                    caption: 'День 3 из 100. Страшно писать цифры публично, но когда они на виду — прятаться некуда. Цель до июня: 160 000 ₽ долг и 200 000 ₽ на море. А какая у вас главная финансовая цель?',
+                    calc: 'china'
+                },
+                taxi: {
+                    id: 'd3_t', title: 'Reels «Сколько реально съедает машина на смене»',
+                    visual: 'Кадр на заправке (пистолет/чек) → расчёт чистых ₽/час в салоне.'
+                }
+            },
+            {
+                day: 4, title: 'Первый кризис и история со смены',
+                personal: {
+                    id: 'd4_p', title: 'Reels «День 4: когда хочется всё бросить»',
+                    visual: 'Выдох за рулём → нарезка обеда, галочек в Пинги и 15 минут вышивки.'
+                },
+                taxi: {
+                    id: 'd4_t', title: 'Reels «История со смены» (на широкие охваты)',
+                    visual: 'Припаркованная машина, без лиц пассажиров. Перескажи самый смешной или тёплый диалог за неделю + вопрос водителям в комментарии.'
+                }
+            },
+            {
+                day: 5, title: 'Золотой час и подключение за 10 минут',
+                personal: {
+                    id: 'd5_p', title: 'Сторис-сериал «Мой золотой час за кадром»',
+                    visual: '3 сторис: таймер на 60 минут → короткий таймлапс работы → скрин галочки «День 5 закрыт».'
+                },
+                taxi: {
+                    id: 'd5_t', title: 'Пост «Как подключиться в мой парк за 10 минут»',
+                    visual: 'Твоё фото в машине с телефоном, текст: «Подключение за 10 минут. Без офиса». 4 простых шага в описании.'
+                }
+            },
+            {
+                day: 6, title: 'Ответы на вопросы и самая выгодная смена',
+                personal: {
+                    id: 'd6_p', title: 'Reels «Девушка в такси: топ-3 вопроса»',
+                    visual: 'Динамичные ответы за рулём: не страшно ли? как реагируют пассажиры? что говорит семья?'
+                },
+                taxi: {
+                    id: 'd6_t', title: 'Reels «Какая смена в Оренбурге самая выгодная?»',
+                    visual: 'Возьми реальные цифры ₽/ч из вкладки «📊 Анализ недели» в Пинги и сравни утро/день/вечер.'
+                }
+            },
+            {
+                day: 7, title: 'Итоги Недели 1 в обоих аккаунтах',
+                personal: {
+                    id: 'd7_p', title: 'Reels «Итоги Недели 1 из 100: не слилась!»',
+                    visual: 'Нарезка моментов недели + крупные цифры: часы, заработок, отложено в Долг/Море и КПД недели.'
+                },
+                taxi: {
+                    id: 'd7_t', title: 'Reels «Итог недели в спокойном графике до 30 часов»',
+                    visual: 'Озвучь готовый итог из кнопки «Скопировать итог недели» в аналитике такси + призыв «Пиши ПАРК».'
+                }
+            }
+        ];
+
+        const COPY_REGISTRY = {};
+        function registerCopyText(key, text) {
+            COPY_REGISTRY[key] = text;
+            return key;
+        }
+        function copyRegisteredText(key) {
+            if (COPY_REGISTRY[key]) copyToClipboard(COPY_REGISTRY[key], 'Текст скопирован! 📋');
+        }
+
+        function buildShiftTemplate(shiftKey, dayNum, activity = 'regular', husbandTime = '10:00') {
             const dLabel = `День ${dayNum} из 100`;
-            const map = {
-                morning_day: [
+            const isEarly = husbandTime === '08:00';
+            const isNoHusb = husbandTime === 'none';
+
+            const morningDrop = isEarly
+                ? { id: 'm_drop', block: 'morning', time: '07:35', title: 'Выход из дома: дочка в школу + муж на работу к 08:00', done: false }
+                : { id: 'm_drop', block: 'morning', time: '07:40', title: 'Выход из дома: дочка в школу к 08:00', done: false };
+
+            const husb10Task = (!isEarly && !isNoHusb)
+                ? [{ id: 'm_husb10', block: 'morning', time: '09:45', title: 'Отвезти мужа на работу к 10:00', done: false }]
+                : [];
+
+            let tasks = [];
+            if (shiftKey === 'morning_day') {
+                tasks = [
                     { id: 'md1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
-                    { id: 'md2', block: 'morning', time: '07:00', title: 'Твой завтрак и сборы (выход в 07:40)', done: false },
-                    { id: 'md3', block: 'morning', time: '07:40', title: 'Выход из дома: дочка в школу к 08:00', done: false },
-                    { id: 'md4', block: 'morning', time: '08:00', title: '🚕 Такси — ч.1 (утренний пик до 09:45)', done: false },
-                    { id: 'md5', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
-                    { id: 'md6', block: 'lunch', time: '10:15', title: '🚕 Такси — ч.2 (до 14:00)', done: false },
-                    { id: 'md7', block: 'lunch', time: '14:00', title: 'Обед, тишина + записать смену в Пинги', done: false },
+                    { id: 'md2', block: 'morning', time: '07:00', title: isEarly ? 'Завтрак и сборы (ранний выход в 07:35)' : 'Твой завтрак и сборы (выход в 07:40)', done: false },
+                    morningDrop,
+                    ...(isEarly || isNoHusb
+                        ? [{ id: 'md4', block: 'morning', time: '08:10', title: '🚕 Такси — сплошная смена (08:10–14:00 без разрыва)', done: false }]
+                        : [
+                            { id: 'md4', block: 'morning', time: '08:00', title: '🚕 Такси — ч.1 (утренний пик до 09:45)', done: false },
+                            ...husb10Task,
+                            { id: 'md6', block: 'lunch', time: '10:15', title: '🚕 Такси — ч.2 (до 14:00)', done: false }
+                        ]
+                    ),
+                    { id: 'md7', block: 'lunch', time: '14:00', title: '💰 Разнос денег (Долг / Море) + записать смену в Пинги + обед', done: false },
                     { id: 'md8', block: 'lunch', time: '15:00', title: `🎬 Золотой час: Reels «${dLabel}» + автопарк/СП Китай`, done: false },
-                    { id: 'md9', block: 'evening', time: '16:00', title: 'Свободное окно: дочка, падел, дом', done: false },
+                    { id: 'md9', block: 'evening', time: '16:30', title: 'Свободное окно: дочка, дом, личные дела', done: false },
                     { id: 'md10', block: 'evening', time: '20:00', title: 'Семейный ужин', done: false },
-                    { id: 'md11', block: 'evening', time: '21:00', title: 'Разнос денег + вышивка (20–30 мин)', done: false },
+                    { id: 'md11', block: 'evening', time: '21:00', title: 'Вышивка и отдых (20–30 мин)', done: false },
                     { id: 'md12', block: 'sleep', time: '22:00', title: 'Вечерняя подготовка и сон к 22:30', done: false }
-                ],
-                day_only: [
+                ];
+            } else if (shiftKey === 'day_only') {
+                tasks = [
                     { id: 'do1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
-                    { id: 'do2', block: 'morning', time: '07:40', title: 'Выход из дома: дочка в школу', done: false },
-                    { id: 'do3', block: 'morning', time: '08:00', title: `🎬 Золотой час утром: Reels «${dLabel}», СП Китай, падел`, done: false },
-                    { id: 'do4', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
-                    { id: 'do5', block: 'lunch', time: '10:15', title: '🚕 Такси — основная смена (до 15:30)', done: false },
-                    { id: 'do6', block: 'lunch', time: '15:30', title: 'Обед + записать смену в Пинги', done: false },
-                    { id: 'do7', block: 'evening', time: '16:30', title: 'Дочка, падел / домашние дела', done: false },
+                    morningDrop,
+                    { id: 'do3', block: 'morning', time: '08:10', title: `🎬 Золотой час утром: Reels «${dLabel}», СП Китай, падел`, done: false },
+                    ...husb10Task,
+                    { id: 'do5', block: 'lunch', time: (isEarly || isNoHusb) ? '10:00' : '10:15', title: '🚕 Такси — основная смена (до 15:30)', done: false },
+                    { id: 'do6', block: 'lunch', time: '15:30', title: '💰 Разнос денег (Долг / Море) + записать смену в Пинги + обед', done: false },
+                    { id: 'do7', block: 'evening', time: '16:30', title: 'Дочка, домашние дела', done: false },
                     { id: 'do8', block: 'evening', time: '20:00', title: 'Семейный ужин', done: false },
-                    { id: 'do9', block: 'evening', time: '21:00', title: 'Разнос денег + вышивка', done: false },
+                    { id: 'do9', block: 'evening', time: '21:00', title: 'Вышивка и отдых (20–30 мин)', done: false },
                     { id: 'do10', block: 'sleep', time: '22:00', title: 'Вечерняя подготовка и сон к 22:30', done: false }
-                ],
-                morning_evening: [
+                ];
+            } else if (shiftKey === 'morning_evening') {
+                tasks = [
                     { id: 'me1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20–25 мин)', done: false },
-                    { id: 'me2', block: 'morning', time: '07:40', title: 'Выход из дома: дочка в школу', done: false },
-                    { id: 'me3', block: 'morning', time: '08:00', title: '🚕 Такси — утренний пик (до 09:45)', done: false },
-                    { id: 'me4', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
-                    { id: 'me5', block: 'lunch', time: '10:30', title: `🎬 Золотой час: Reels «${dLabel}», автопарк/СП Китай`, done: false },
+                    morningDrop,
+                    { id: 'me3', block: 'morning', time: '08:10', title: (isEarly || isNoHusb) ? '🚕 Такси — утренний пик (до 10:30)' : '🚕 Такси — утренний пик (до 09:45)', done: false },
+                    ...husb10Task,
+                    { id: 'me5', block: 'lunch', time: '10:45', title: `🎬 Золотой час: Reels «${dLabel}», автопарк/СП Китай`, done: false },
                     { id: 'me6', block: 'lunch', time: '13:00', title: 'Обед и отдых (до 14:30)', done: false },
                     { id: 'me7', block: 'lunch', time: '14:30', title: 'Дочка, дом, вышивка (до 16:30)', done: false },
                     { id: 'me8', block: 'evening', time: '17:00', title: '🚕 Такси — вечерний пик (до 20:30)', done: false },
-                    { id: 'me9', block: 'evening', time: '20:45', title: 'Ужин + записать смену в Пинги', done: false },
+                    { id: 'me9', block: 'evening', time: '20:40', title: '💰 Разнос денег (Долг / Море) + записать смену + ужин', done: false },
                     { id: 'me10', block: 'sleep', time: '22:00', title: 'Вечерняя подготовка и сон к 22:30', done: false }
-                ],
-                evening_only: [
+                ];
+            } else if (shiftKey === 'evening_only') {
+                tasks = [
                     { id: 'eo1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога', done: false },
-                    { id: 'eo2', block: 'morning', time: '07:40', title: 'Выход из дома: дочка в школу', done: false },
-                    { id: 'eo3', block: 'morning', time: '08:00', title: 'Спокойный дом, завтрак, падел-организация', done: false },
-                    { id: 'eo4', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
+                    morningDrop,
+                    { id: 'eo3', block: 'morning', time: '08:15', title: 'Спокойный дом, завтрак, падел-организация', done: false },
+                    ...husb10Task,
                     { id: 'eo5', block: 'lunch', time: '10:30', title: `🎬 Золотой час: Reels «${dLabel}», автопарк, СП Китай`, done: false },
                     { id: 'eo6', block: 'lunch', time: '13:00', title: 'Обед и отдых', done: false },
                     { id: 'eo7', block: 'lunch', time: '14:00', title: 'Дочка, дела, вышивка (до 16:00)', done: false },
                     { id: 'eo8', block: 'evening', time: '16:30', title: '🚕 Вечерняя смена такси (до 21:00)', done: false },
-                    { id: 'eo9', block: 'evening', time: '21:15', title: 'Ужин + записать смену в Пинги', done: false },
+                    { id: 'eo9', block: 'evening', time: '21:10', title: '💰 Разнос денег (Долг / Море) + записать смену + ужин', done: false },
                     { id: 'eo10', block: 'sleep', time: '22:15', title: 'Вечерняя подготовка и сон к 22:30', done: false }
-                ],
-                day_off: [
+                ];
+            } else {
+                tasks = [
                     { id: 'off1', block: 'morning', time: '07:30', title: 'Мягкий подъём + йога', done: false },
+                    ...(isEarly ? [{ id: 'off_h8', block: 'morning', time: '07:45', title: 'Отвезти мужа на работу к 08:00', done: false }] : []),
                     { id: 'off2', block: 'morning', time: '08:30', title: 'Спокойный завтрак с семьёй', done: false },
+                    ...(husbandTime === '10:00' ? [{ id: 'off_h10', block: 'morning', time: '09:45', title: 'Отвезти мужа на работу к 10:00', done: false }] : []),
                     { id: 'off3', block: 'lunch', time: '10:30', title: `🎬 Золотой час: Reels «${dLabel}» + анализ недели`, done: false },
-                    { id: 'off4', block: 'lunch', time: '13:00', title: 'Семья / падел-турнир / заготовки еды', done: false },
+                    { id: 'off4', block: 'lunch', time: '13:00', title: 'Семья / прогулка / заготовки еды', done: false },
                     { id: 'off5', block: 'evening', time: '18:00', title: 'Отдых, вышивка для души, ужин', done: false },
                     { id: 'off6', block: 'evening', time: '21:00', title: 'Итоги дня и подготовка к утру', done: false },
                     { id: 'off7', block: 'sleep', time: '22:30', title: 'Отбой (восстановление сил)', done: false }
-                ]
-            };
-            return JSON.parse(JSON.stringify(map[shiftKey] || map.morning_day));
+                ];
+            }
+
+            // Activity-specific independent schedule adaptations
+            if (activity === 'padel') {
+                tasks = tasks.filter(t => t.block !== 'evening');
+                tasks.push(
+                    { id: 'pd_e1', block: 'evening', time: '18:15', title: 'Сборы на падел: форма, ракетка, вода, перекус', done: false },
+                    { id: 'pd_e2', block: 'evening', time: '19:00', title: '🎾 Падел (тренировка с тренером / «Американо»)', done: false },
+                    { id: 'pd_e3', block: 'evening', time: '20:45', title: 'Душ, лёгкий ужин и выложить 1–2 видео в чат', done: false }
+                );
+            } else if (activity === 'tournament') {
+                tasks = [
+                    { id: 'tr1', block: 'morning', time: '07:30', title: 'Подъём, лёгкая растяжка и плотный завтрак', done: false },
+                    ...(isEarly ? [{ id: 'tr_h8', block: 'morning', time: '07:45', title: 'Отвезти мужа на работу к 08:00', done: false }] : []),
+                    { id: 'tr2', block: 'morning', time: '09:30', title: 'Сбор инвентаря: вода, бананы, мячи, сетка, призы', done: false },
+                    ...(husbandTime === '10:00' ? [{ id: 'tr_h10', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false }] : []),
+                    { id: 'tr3', block: 'lunch', time: '11:30', title: 'Приезд в клуб, встреча участников, разминка', done: false },
+                    { id: 'tr4', block: 'lunch', time: '12:00', title: '🏆 Падел-турнир (игры, фото, атмосфера)', done: false },
+                    { id: 'tr5', block: 'lunch', time: '15:30', title: '💰 Подсчёт взносов, 15% в Пулл призов + разнос прибыли', done: false },
+                    { id: 'tr6', block: 'evening', time: '17:30', title: 'Выложить фотоотчёт и очки Лиги в чат (пока горячо!)', done: false },
+                    { id: 'tr7', block: 'evening', time: '19:30', title: 'Семейный ужин и заслуженный отдых', done: false },
+                    { id: 'tr8', block: 'sleep', time: '22:00', title: 'Вечерняя подготовка и сон к 22:30', done: false }
+                ];
+            }
+
+            return JSON.parse(JSON.stringify(tasks));
         }
 
         const PLAN_DAYS = [
@@ -2542,6 +2936,7 @@
             astroOffset: 0,
             astroExpanded: false,
             taxiShift: 'morning_day',
+            husbandTime: '10:00',
             dayActivity: 'regular',
             taxiSubtab: 'bank',
             analyticsWeekOffset: 0,
@@ -2550,6 +2945,7 @@
             habitTotals: { wake: 0, yoga: 0, taxi: 0, reel: 0, embroidery: 0 },
             schedulesByShift: {},
             datedEvents: [],
+            sharedTasks: [],
             taxiBank: {
                 weeklyLimit: 30,
                 stdShift: 5,
@@ -2592,8 +2988,10 @@
         let editingTaskId = null;
         let editingTaskIsDated = false;
         let editingGoalId = null;
+        let decliningSharedId = null;
         let selectedGoalIcon = GOAL_ICONS[0];
         let toastTimer = null;
+        const PARTNER_APP_URL = 'https://pingi-mocha.vercel.app/kompas';
 
         function deepMergeDefaults(saved) {
             if (!saved || typeof saved !== 'object') return;
@@ -2632,6 +3030,8 @@
             if (!state.chinaCalc) state.chinaCalc = { yuan: 45, rate: 13.5, weight: 0.6, deliveryPerKg: 450, orgPct: 25 };
             if (!Array.isArray(state.shiftLogs)) state.shiftLogs = [];
             if (!Array.isArray(state.datedEvents)) state.datedEvents = [];
+            if (!Array.isArray(state.sharedTasks)) state.sharedTasks = [];
+            if (!state.husbandTime) state.husbandTime = '10:00';
         }
 
         function loadState() {
@@ -2937,11 +3337,31 @@
             saveState();
             renderShiftControls();
             renderSchedule();
+            const actMsgs = {
+                regular: 'Обычный рабочий план загружен! Всё по полочкам ✨',
+                padel: 'Открыла отдельное расписание для дня с паделом 🎾',
+                tournament: 'Режим Турнира! Собрала отдельный план дня без лишней рутины 🏆'
+            };
+            tapPingi(actMsgs[act] || actMsgs.regular);
+        }
+
+        function selectHusbandTime(ht) {
+            state.husbandTime = ht;
+            saveState();
+            renderShiftControls();
+            renderSchedule();
+            const msgs = {
+                '08:00': 'Перестроила весь день под ранний выезд мужа к 08:00! Разрыва в 09:45 больше нет 🕗✨',
+                '10:00': 'Вернула стандартный график с выездом мужа к 10:00 🕙',
+                'none': 'Убрала поездку за мужем — утро и смена идут сплошняком 🚗'
+            };
+            tapPingi(msgs[ht] || msgs['10:00']);
         }
 
         function renderShiftControls() {
             document.querySelectorAll('.shift-btn').forEach(b => b.classList.toggle('active', b.dataset.shift === state.taxiShift));
             document.querySelectorAll('.act-btn').forEach(b => b.classList.toggle('active', b.dataset.act === state.dayActivity));
+            document.querySelectorAll('.h-btn').forEach(b => b.classList.toggle('active', b.dataset.htime === (state.husbandTime || '10:00')));
             const warn = document.getElementById('overlap-warning');
             const isEveningTaxi = state.taxiShift === 'morning_evening' || state.taxiShift === 'evening_only';
             if (isEveningTaxi && state.dayActivity === 'padel') {
@@ -3358,10 +3778,56 @@
             document.getElementById('m-block').value = block;
         }
 
+        /* ============================================================
+           ON-TIME / OVERDUE TIME HELPERS
+           ============================================================ */
+        function getNowHHMM() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function timeToMinutes(hhmm) {
+            if (!hhmm || !hhmm.includes(':')) return 0;
+            const [h, m] = hhmm.split(':').map(Number);
+            return (h || 0) * 60 + (m || 0);
+        }
+
+        function getTaskTimeStatus(task, isDated = false) {
+            const today = getTodayISO();
+            const nowMin = timeToMinutes(getNowHHMM());
+            const schedMin = timeToMinutes(task.time || '23:59');
+
+            if (task.done) {
+                if (task.onTime === false) return { code: 'late', label: '⏳ Позже срока' };
+                return { code: 'ontime', label: '✅ В срок' };
+            }
+
+            if (isDated && task.date) {
+                if (task.date < today) return { code: 'overdue', label: '⚠️ Просрочено' };
+                if (task.date === today && nowMin > schedMin + 30) return { code: 'overdue', label: '⚠️ Просрочено' };
+                return { code: 'upcoming', label: '' };
+            }
+
+            if (nowMin > schedMin + 30) return { code: 'overdue', label: '⚠️ Просрочено' };
+            return { code: 'upcoming', label: '' };
+        }
+
+        function getScheduleCompositeKey() {
+            const shift = state.taxiShift || 'morning_day';
+            const act = state.dayActivity || 'regular';
+            const hTime = state.husbandTime || '10:00';
+            return `${shift}__${act}__${hTime}`;
+        }
+
         function getActiveScheduleList() {
-            const key = state.taxiShift || 'morning_day';
+            const key = getScheduleCompositeKey();
             if (!Array.isArray(state.schedulesByShift[key])) {
-                state.schedulesByShift[key] = buildShiftTemplate(key, getCurrentDayNum());
+                state.schedulesByShift[key] = buildShiftTemplate(
+                    state.taxiShift || 'morning_day',
+                    getCurrentDayNum(),
+                    state.dayActivity || 'regular',
+                    state.husbandTime || '10:00'
+                );
             }
             return state.schedulesByShift[key];
         }
@@ -3373,11 +3839,6 @@
                 .filter(ev => ev.date === today)
                 .map(ev => ({ ...ev, isDated: true }));
             const displayList = [...baseList, ...todayDated];
-            if (state.dayActivity === 'padel') {
-                displayList.push({ id: 'dyn_padel', block: 'evening', time: '19:00', title: '🎾 Падел (тренировка / игровой вечер)', done: false, isDynamic: true });
-            } else if (state.dayActivity === 'tournament') {
-                displayList.push({ id: 'dyn_tourn', block: 'lunch', time: '12:00', title: '🏆 Падел-турнир (вода, бананы, фото, 15% в Пулл)', done: false, isDynamic: true });
-            }
 
             document.getElementById('schedule-container').innerHTML = BLOCKS_DEF.map(block => {
                 const items = displayList.filter(t => t.block === block.id).sort((a, b) => a.time.localeCompare(b.time));
@@ -3400,7 +3861,13 @@
                                                 ? `<span style="font-size:16px;">✨</span>`
                                                 : `<button class="task-check ${t.done ? 'checked' : ''}" onclick="${checkAction}">${t.done ? '✓' : ''}</button>`}
                                             <span class="time-pill">${escapeHtml(t.time)}</span>
-                                            <span class="task-text">${t.isDated ? '<span class="prep-badge">На сегодня</span>' : ''}${escapeHtml(t.title)}</span>
+                                            <span class="task-text">
+                                                ${t.isDated ? '<span class="prep-badge">На сегодня</span>' : ''}${escapeHtml(t.title)}
+                                                ${(() => {
+                                                    const st = getTaskTimeStatus(t, !!t.isDated);
+                                                    return st.label ? `<span class="status-tag ${st.code}">${st.label}</span>` : '';
+                                                })()}
+                                            </span>
                                             ${t.isDynamic ? '' : `<button class="edit-btn" onclick="${editAction}">✏️</button>`}
                                         </div>
                                         ${isReelsTask ? `<button class="scenario-jump-btn" onclick="openScenarioForToday()"><span>🎬 Открыть сценарий и раскадровку дня</span><span>→</span></button>` : ''}
@@ -3418,22 +3885,68 @@
             const item = list.find(t => t.id === id);
             if (!item) return;
             item.done = !item.done;
+            if (item.done) {
+                const nowHHMM = getNowHHMM();
+                item.completedAt = new Date().toISOString();
+                item.completedTime = nowHHMM;
+                item.onTime = timeToMinutes(nowHHMM) <= timeToMinutes(item.time || '23:59') + 30;
+            } else {
+                delete item.completedAt;
+                delete item.completedTime;
+                delete item.onTime;
+            }
             saveState();
             renderSchedule();
+            renderEfficiencyDashboard();
             if (item.done) playBellDing();
+        }
+        function toggleDatedEvent(id) {
+            const ev = (state.datedEvents || []).find(x => x.id === id);
+            if (!ev) return;
+            ev.done = !ev.done;
+            if (ev.done) {
+                const today = getTodayISO();
+                const nowHHMM = getNowHHMM();
+                ev.completedAt = new Date().toISOString();
+                ev.completedDate = today;
+                if (ev.date > today) ev.onTime = true;
+                else if (ev.date < today) ev.onTime = false;
+                else ev.onTime = timeToMinutes(nowHHMM) <= timeToMinutes(ev.time || '23:59') + 30;
+            } else {
+                delete ev.completedAt;
+                delete ev.completedDate;
+                delete ev.onTime;
+            }
+            saveState();
+            renderDatedEvents();
+            renderSchedule();
+            renderEfficiencyDashboard();
+            if (ev.done) playBellDing();
         }
 
         function openTaskModal(id = null, isDated = false) {
             editingTaskId = id;
             editingTaskIsDated = !!isDated;
-            const list = isDated ? (state.datedEvents || []) : getActiveScheduleList();
-            const existing = id ? list.find(t => t.id === id) : null;
-            document.getElementById('modal-title').textContent = existing ? 'Редактировать задачу' : 'Новая задача';
-            document.getElementById('m-date').value = (existing && existing.date) ? existing.date : '';
-            document.getElementById('m-time').value = existing ? existing.time : '12:00';
-            document.getElementById('m-block').value = existing ? existing.block : 'lunch';
-            document.getElementById('m-title').value = existing ? existing.title : '';
-            document.getElementById('m-delete').style.display = existing ? 'inline-flex' : 'none';
+            const delBtn = document.getElementById('m-delete');
+            if (id) {
+                const item = isDated
+                    ? (state.datedEvents || []).find(x => x.id === id)
+                    : getActiveScheduleList().find(t => t.id === id);
+                if (!item) return;
+                document.getElementById('modal-title').textContent = 'Редактировать задачу';
+                document.getElementById('m-date').value = isDated ? (item.date || '') : '';
+                document.getElementById('m-time').value = item.time || '12:00';
+                document.getElementById('m-block').value = item.block || 'lunch';
+                document.getElementById('m-title').value = item.title || '';
+                if (delBtn) delBtn.style.display = 'inline-flex';
+            } else {
+                document.getElementById('modal-title').textContent = 'Новая задача';
+                document.getElementById('m-date').value = '';
+                document.getElementById('m-time').value = '12:00';
+                document.getElementById('m-block').value = 'lunch';
+                document.getElementById('m-title').value = '';
+                if (delBtn) delBtn.style.display = 'none';
+            }
             openModal('task-modal');
         }
 
@@ -3447,7 +3960,7 @@
             if (dateVal) {
                 // Save as dated event (remove from template if it was moved)
                 if (editingTaskId && !editingTaskIsDated) {
-                    const key = state.taxiShift || 'morning_day';
+                    const key = getScheduleCompositeKey();
                     state.schedulesByShift[key] = getActiveScheduleList().filter(t => t.id !== editingTaskId);
                     editingTaskId = null;
                 }
@@ -3474,6 +3987,17 @@
                 state.datedEvents = state.datedEvents.filter(x => x.id !== editingTaskId);
                 editingTaskId = null;
             }
+            // If user edits husband drop-off time directly to early morning (< 09:00), rebuild day schedule for 08:00
+            if (/мужа|муж /i.test(title) && time < '09:00' && state.husbandTime !== '08:00') {
+                state.husbandTime = '08:00';
+                saveState();
+                closeModal('task-modal');
+                renderShiftControls();
+                renderSchedule();
+                tapPingi('Увидела, что мужа нужно везти рано! Перестроила весь график дня под выезд к 08:00 🕗✨');
+                showToast('График дня перестроен под 08:00!');
+                return;
+            }
             const list = getActiveScheduleList();
             if (editingTaskId) {
                 const item = list.find(t => t.id === editingTaskId);
@@ -3493,7 +4017,7 @@
             if (editingTaskIsDated) {
                 state.datedEvents = (state.datedEvents || []).filter(x => x.id !== editingTaskId);
             } else {
-                const key = state.taxiShift || 'morning_day';
+                const key = getScheduleCompositeKey();
                 state.schedulesByShift[key] = getActiveScheduleList().filter(t => t.id !== editingTaskId);
             }
             saveState();
@@ -3501,314 +4025,482 @@
             renderDatedEvents();
             renderSchedule();
             renderEveningPrep();
+            renderEfficiencyDashboard();
             showToast('Задача удалена');
         }
 
         function confirmResetSchedule() {
-            const key = state.taxiShift || 'morning_day';
-            state.schedulesByShift[key] = buildShiftTemplate(key, getCurrentDayNum());
+            const key = getScheduleCompositeKey();
+            state.schedulesByShift[key] = buildShiftTemplate(
+                state.taxiShift || 'morning_day',
+                getCurrentDayNum(),
+                state.dayActivity || 'regular',
+                state.husbandTime || '10:00'
+            );
             saveState();
             closeModal('reset-schedule-modal');
             renderSchedule();
+            renderEfficiencyDashboard();
             showToast('Расписание сброшено к шаблону 🔄');
         }
 
         /* ============================================================
            TAB 1F: EVENING PREP CHECKLIST
            ============================================================ */
+        function getEveningPrepItemsForDay(dayIdx) {
+            const isWeekend = dayIdx === 5 || dayIdx === 6;
+            const base = isWeekend ? EVENING_PREP_BASE_WEEKEND : EVENING_PREP_BASE_WEEKDAY;
+            const special = (EVENING_PREP_BY_DAY[dayIdx]?.items || []).slice();
+            // Auto-remind about tomorrow's dated events
+            const tomorrow = addDays(getTodayISO(), 1);
+            if (dayIdx === getTodayMonSunIdx()) {
+                (state.datedEvents || []).filter(ev => ev.date === tomorrow && !ev.done).forEach(ev => {
+                    special.unshift({ id: 'auto_' + ev.id, tag: 'Завтра · Событие', text: `Подготовиться к «${ev.title}» (${ev.time})` });
+                });
+            }
+            const custom = (state.eveningPrep.customByDay?.[dayIdx] || []);
+            return { base, special, custom };
+        }
+
+        function renderEveningPrep() {
+            const ep = state.eveningPrep;
+            const dayIdx = ep.selectedDay ?? getTodayMonSunIdx();
+            const doneMap = ep.doneByDay?.[dayIdx] || {};
+            const { base, special, custom } = getEveningPrepItemsForDay(dayIdx);
+            const allItems = [...base, ...special, ...custom];
+            const doneCount = allItems.filter(it => !!doneMap[it.id]).length;
+
+            const pill = document.getElementById('prep-progress-pill');
+            if (pill) pill.textContent = `${doneCount} / ${allItems.length}`;
+
+            const daysRow = document.getElementById('prep-days-row');
+            if (daysRow) {
+                daysRow.innerHTML = WEEKDAYS.map((name, i) => `
+                    <button class="prep-day-btn ${dayIdx === i ? 'active' : ''}" onclick="selectPrepDay(${i})">${name}</button>
+                `).join('');
+            }
+
+            const banner = document.getElementById('prep-context-banner');
+            if (banner) banner.textContent = EVENING_PREP_BY_DAY[dayIdx]?.banner || 'Подготовка к завтрашнему дню';
+
+            const renderList = (items, allowDelete = false) => items.map(it => {
+                const checked = !!doneMap[it.id];
+                return `
+                    <div class="prep-item ${checked ? 'done' : ''}">
+                        <button class="task-check ${checked ? 'checked' : ''}" onclick="toggleEveningPrep(${dayIdx}, '${it.id}')">${checked ? '✓' : ''}</button>
+                        <span class="prep-text">${it.tag ? `<span class="prep-badge">${escapeHtml(it.tag)}</span>` : ''}${escapeHtml(it.text)}</span>
+                        ${allowDelete ? `<button class="del-btn" onclick="deleteCustomPrepItem(${dayIdx}, '${it.id}')">✕</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const container = document.getElementById('prep-lists-container');
+            if (container) {
+                container.innerHTML = `
+                    <div class="prep-subhead">✨ База к завтрашнему утру</div>
+                    <div class="prep-list">${renderList(base)}</div>
+                    <div class="prep-subhead">📅 К ближайшим дням</div>
+                    <div class="prep-list">${renderList(special)}</div>
+                    ${custom.length > 0 ? `<div class="prep-subhead">📝 Свои пункты</div><div class="prep-list">${renderList(custom, true)}</div>` : ''}
+                `;
+            }
+        }
+
         function selectPrepDay(idx) {
             state.eveningPrep.selectedDay = idx;
             saveState();
             renderEveningPrep();
         }
 
-        function renderEveningPrep() {
-            const ep = state.eveningPrep;
-            const dIdx = ep.selectedDay ?? getTodayMonSunIdx();
-            const isWeekend = dIdx === 4 || dIdx === 5;
-            const baseItems = isWeekend ? EVENING_PREP_BASE_WEEKEND : EVENING_PREP_BASE_WEEKDAY;
-            const daySpec = EVENING_PREP_BY_DAY[dIdx] || EVENING_PREP_BY_DAY[0];
-            const tomorrowIso = addDays(getTodayISO(), 1);
-            const tomorrowDatedItems = (dIdx === getTodayMonSunIdx() ? (state.datedEvents || []).filter(ev => ev.date === tomorrowIso) : [])
-                .map(ev => ({
-                    id: 'tmr_' + ev.id,
-                    tag: `Завтра · ${ev.time}`,
-                    text: `Подготовиться к событию: ${ev.title}`
-                }));
-            const upcomingItems = [...tomorrowDatedItems, ...daySpec.items];
-            const customItems = (ep.customByDay && ep.customByDay[dIdx]) ? ep.customByDay[dIdx] : [];
-            const doneMap = (ep.doneByDay && ep.doneByDay[dIdx]) ? ep.doneByDay[dIdx] : {};
-
-            const total = baseItems.length + upcomingItems.length + customItems.length;
-            const doneCount = [
-                ...baseItems.map(x => x.id),
-                ...upcomingItems.map(x => x.id),
-                ...customItems.map(x => x.id)
-            ].filter(id => !!doneMap[id]).length;
-
-            document.getElementById('prep-progress-pill').textContent = `${doneCount} / ${total}`;
-            document.getElementById('prep-days-row').innerHTML = WEEKDAYS.map((w, i) => `
-                <button class="prep-day-btn ${i === dIdx ? 'active' : ''}" onclick="selectPrepDay(${i})">${w}</button>
-            `).join('');
-            document.getElementById('prep-context-banner').textContent = daySpec.banner;
-
-            const renderRow = (item, isCustom = false, customIdx = -1) => {
-                const checked = !!doneMap[item.id];
-                return `
-                    <div class="prep-item ${checked ? 'done' : ''}">
-                        <button class="task-check ${checked ? 'checked' : ''}" onclick="togglePrepItem(${dIdx}, '${item.id}')">${checked ? '✓' : ''}</button>
-                        <span class="prep-text">${item.tag ? `<span class="prep-badge">${escapeHtml(item.tag)}</span>` : ''}${escapeHtml(item.text)}</span>
-                        ${isCustom ? `<button class="del-btn" onclick="deleteCustomPrepItem(${dIdx}, ${customIdx})">✕</button>` : ''}
-                    </div>
-                `;
-            };
-
-            document.getElementById('prep-lists-container').innerHTML = `
-                <div class="prep-subhead">✨ База к завтрашнему утру</div>
-                <div class="prep-list">${baseItems.map(it => renderRow(it)).join('')}</div>
-                <div class="prep-subhead">📅 Подготовка к ближайшим дням</div>
-                <div class="prep-list">${upcomingItems.map(it => renderRow(it)).join('')}</div>
-                ${customItems.length > 0 ? `
-                    <div class="prep-subhead">📝 Свои пункты</div>
-                    <div class="prep-list">${customItems.map((it, idx) => renderRow(it, true, idx)).join('')}</div>
-                ` : ''}
-            `;
-        }
-
-        function togglePrepItem(dIdx, itemId) {
-            if (!state.eveningPrep.doneByDay[dIdx]) state.eveningPrep.doneByDay[dIdx] = {};
-            state.eveningPrep.doneByDay[dIdx][itemId] = !state.eveningPrep.doneByDay[dIdx][itemId];
+        function toggleEveningPrep(dayIdx, id) {
+            if (!state.eveningPrep.doneByDay) state.eveningPrep.doneByDay = {};
+            if (!state.eveningPrep.doneByDay[dayIdx]) state.eveningPrep.doneByDay[dayIdx] = {};
+            state.eveningPrep.doneByDay[dayIdx][id] = !state.eveningPrep.doneByDay[dayIdx][id];
             saveState();
             renderEveningPrep();
-            if (state.eveningPrep.doneByDay[dIdx][itemId]) playBellDing();
+            renderEfficiencyDashboard();
+            if (state.eveningPrep.doneByDay[dayIdx][id]) playBellDing();
+        }
+
+        function resetEveningPrepDay() {
+            const dayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
+            if (!state.eveningPrep.doneByDay) state.eveningPrep.doneByDay = {};
+            state.eveningPrep.doneByDay[dayIdx] = {};
+            saveState();
+            renderEveningPrep();
+            renderEfficiencyDashboard();
+            showToast('Вечерний чек-лист сброшен');
         }
 
         function addCustomPrepItem() {
             const inp = document.getElementById('prep-custom-input');
             const text = inp.value.trim();
             if (!text) return;
-            const dIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
-            if (!state.eveningPrep.customByDay[dIdx]) state.eveningPrep.customByDay[dIdx] = [];
-            state.eveningPrep.customByDay[dIdx].push({ id: 'cp_' + Date.now(), text });
+            const dayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
+            if (!state.eveningPrep.customByDay) state.eveningPrep.customByDay = {};
+            if (!state.eveningPrep.customByDay[dayIdx]) state.eveningPrep.customByDay[dayIdx] = [];
+            state.eveningPrep.customByDay[dayIdx].push({ id: 'cp_' + Date.now(), text });
             inp.value = '';
             saveState();
             renderEveningPrep();
-            showToast('Пункт добавлен на этот вечер 🌙');
+            renderEfficiencyDashboard();
         }
 
-        function deleteCustomPrepItem(dIdx, idx) {
-            if (!state.eveningPrep.customByDay[dIdx]) return;
-            state.eveningPrep.customByDay[dIdx].splice(idx, 1);
+        function deleteCustomPrepItem(dayIdx, id) {
+            if (!state.eveningPrep.customByDay?.[dayIdx]) return;
+            state.eveningPrep.customByDay[dayIdx] = state.eveningPrep.customByDay[dayIdx].filter(x => x.id !== id);
             saveState();
             renderEveningPrep();
-        }
-
-        function resetEveningPrepDay() {
-            const dIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
-            state.eveningPrep.doneByDay[dIdx] = {};
-            saveState();
-            renderEveningPrep();
-            showToast('Галочки вечера сброшены');
+            renderEfficiencyDashboard();
         }
 
         /* ============================================================
-           TAB 2: FULL CONTENT PLAN & STORYBOARDS (DAY 0 + DAYS 1–7)
+           OVERALL EFFICIENCY & ON-TIME ANALYTICS ENGINE
            ============================================================ */
-        const DAY0_STEPS = [
-            {
-                id: 'd0_nick',
-                title: '1. Создать аккаунт, ник и имя профиля',
-                desc: 'Ник короткий (например, @taxi_oren_... или @твоёимя_taxi). В строку «Имя» пиши ключевые слова для поиска: «Такси Оренбург | Свой автопарк».'
-            },
-            {
-                id: 'd0_ava',
-                title: '2. Поставить живую аватарку',
-                desc: 'Фото по пояс на водительском месте в салоне: дневной свет из окна, уверенная лёгкая улыбка, рука на руле, без тёмных очков и тяжёлых фильтров.'
-            },
-            {
-                id: 'd0_bio',
-                title: '3. Оформить шапку профиля',
-                copyLabel: '📋 Копировать шапку профиля',
-                copyText: '🚕 Сама за рулём в Оренбурге — показываю реальные смены и цифры\n🤝 Подключаю водителей в свой парк: честная комиссия [Х]%, моментальный вывод\n👇 Написать «ПАРК» и подключиться за 10 минут: [ссылка]'
-            },
-            {
-                id: 'd0_post',
-                title: '4. Выложить 1-й закреплённый пост-карусель',
-                desc: 'Слайд 1: фото рядом с чистой машиной или за рулём с кофе, текст «Вожу сама. Подключаю к парку честно». Слайд 2: тёмный фон с 4 пунктами условий (комиссия, вывод, поддержка, без скрытых списаний).',
-                copyLabel: '📋 Копировать текст закрепа',
-                copyText: 'Привет! Я сама выхожу на линию в Оренбурге и знаю всю кухню изнутри: где парки режут проценты, как бесят задержки вывода и как важно, чтобы диспетчер отвечал живым голосом, а не ботом.\n\nВ этом аккаунте буду каждый день показывать реальные итоги смен — без прикрас. Если нужен нормальный парк с прозрачными условиями — пиши «ПАРК» в директ, всё расскажу и подключу за 10 минут.'
-            }
-        ];
+        function computeEfficiencyMetrics() {
+            const today = getTodayISO();
+            const nowMin = timeToMinutes(getNowHHMM());
 
-        const CONTENT_PLAN = [
-            {
-                day: 1,
-                title: 'Запуск 2 аккаунтов: Reels-откровение + Итог смены',
-                personal: {
-                    id: 'p_d1',
-                    title: 'Сторис-интрига утром + Reels-откровение днём',
-                    visual: 'Утро (~08:10): фото с водительского места (руль, дорога, экран карты, без лица) с подписью «Выхожу на линию. Да, это то, о чём вы подумали 😅 Подробности днём». Обед (~13:30): скрин 2–3 реакций из директа + ссылка на Reels. В 15:00 — говорящая голова в припаркованной машине.',
-                    storyboard: [
-                        { sec: '0–3 с', screen: 'Из офиса с хорошей з/п → в такси', frame: 'Крупный план, смотришь прямо в камеру', say: '«Да, вы не ослышались — после хорошей зарплаты в компании я пошла работать в такси».' },
-                        { sec: '3–12 с', screen: 'Устала терпеть токсичного босса', frame: 'Тот же кадр, чуть меняешь позу', say: '«Я ушла с прошлой работы, потому что устала терпеть постоянные нападки руководителя. Морально стало просто невыносимо, и я выбрала себя».' },
-                        { sec: '12–22 с', screen: 'Пошла за быстрыми деньгами — и втянулась', frame: 'Перебивка 2 с (руль/дорога), затем снова ты', say: '«Но обязательства никуда не делись, а быстро заработать я могла только за рулём. Думала — временно. А в итоге мне реально понравилось, и я осталась».' },
-                        { sec: '22–32 с', screen: 'День 1 из 100', frame: 'Улыбаешься, лёгкая самоирония', say: '«Кому интересна кухня смен и мой автопарк — завела отдельный аккаунт таксиста, ссылка в описании. А здесь запускаю челлендж: 100 дней, чтобы изменить жизнь».' },
-                        { sec: '32–42 с', screen: '90% что сольюсь, но погнали 🔥', frame: 'Смотришь прямо, честно', say: '«Даю 90%, что со своей организованностью я не справлюсь. Но сколько можно кидать себе вызовы и проигрывать? Пора что-то менять. Погнали».' }
-                    ],
-                    cover: 'Стоп-кадр с живой эмоцией за рулём + текст по центру: «ДЕНЬ 1 ИЗ 100. Почему я в такси?»',
-                    caption: 'Ну что, ставки принимаются: дойду до 100-го дня или сойду на 10-м? 😅 Ставьте 🔥 в комментариях, если будете следить. А кому интересна именно работа в такси и мой автопарк — переходите в мой второй аккаунт @ник_такси'
-                },
-                taxi: {
-                    id: 't_d1',
-                    title: 'Reels «День 1: реальный итог смены» (снять в 14:00)',
-                    visual: 'Телефон на держателе в машине сразу после линии, перед обедом.',
-                    storyboard: [
-                        { sec: '0–3 с', screen: 'Оренбург. Смена [Х] ч. Реальные цифры', frame: 'Держишь руль / смотришь в камеру', say: '«Сколько реально можно заработать в такси в Оренбурге за [Х] часов? Показываю без сказок».' },
-                        { sec: '3–15 с', screen: 'Грязными: Х ₽ / Чистыми: Y ₽', frame: 'Экран итогов смены или крупные цифры поверх видео', say: '«Сегодня откатала [Х] часов. Грязными вышло [Сумма] ₽. Минус бензин и комиссия парка — чистыми на руках осталось [Чистая сумма] ₽».' },
-                        { sec: '15–25 с', screen: 'Пиши «ПАРК» в директ 🚕', frame: 'Снова твоё лицо', say: '«Если ты тоже катаешь в Оренбурге и устал от конской комиссии или задержек вывода — подключайся в мой парк. Пиши „ПАРК“ в директ, оформлю за 10 минут».' }
-                    ],
-                    calc: 'shift'
-                }
-            },
-            {
-                day: 2,
-                title: 'ИИ-помощник Пинги + 3 боли водителей',
-                personal: {
-                    id: 'p_d2',
-                    title: 'Reels «Как я собираюсь не слиться: мой ИИ-помощник»',
-                    visual: 'Утренний кадр в 07:40 + запись экрана iPhone с Пинги + лицо.',
-                    storyboard: [
-                        { sec: '0–4 с', screen: 'День 2 из 100. Как не слиться?', frame: 'Выход из дома в 07:40 / кофе в руке', say: '«День 2 из 100. Как не слиться, если ты вечно всё забываешь?»' },
-                        { sec: '4–15 с', screen: 'Мой личный ИИ-помощник Пинги 🐧', frame: 'Запись экрана: тапаешь Пинги, выбираешь смену такси, день перестраивается', say: '«Я сделала себе личного ИИ-помощника Пинги. Утром нажимаю, когда еду в такси — и он сам перестраивает весь мой день».' },
-                        { sec: '15–25 с', screen: 'Как у вас с дисциплиной?', frame: 'Твоё лицо с улыбкой', say: '«Посмотрим, выдержит ли Пинги мой характер. У кого тоже вечная проблема с дисциплиной — как справляетесь?»' }
-                    ]
-                },
-                taxi: {
-                    id: 't_d2',
-                    title: 'Пост-карусель «3 вещи, за которые водители ненавидят парки»',
-                    visual: '4 слайда в тёмном стиле: 1) Фото руки на руле + заголовок «3 причины, почему водители бегут из парков»; 2) «1. Скрытые списания»; 3) «2. Поддержка-призрак»; 4) «3. Задержки вывода + Пиши ПАРК в директ».',
-                    caption: 'Я сама за рулём каждый день и прекрасно знаю, что бесит водителей больше всего: скрытые комиссии, тишина от диспетчера и ожидание своих же денег. В моём парке всё прозрачно с первой минуты. Напиши «ПАРК» в директ — скину условия и подключу за 10 минут 🚕'
-                }
-            },
-            {
-                day: 3,
-                title: 'Точка А в цифрах + Расходы машины + СП Китай',
-                personal: {
-                    id: 'p_d3',
-                    title: 'Пост «Моя точка А в цифрах (страшно, но честно)»',
-                    visual: 'Атмосферный вечерний кадр дома: чашка чая, экран телефона с целями в Пинги, рядом вышивка.',
-                    caption: 'День 3 из 100. Чтобы куда-то прийти, надо честно назвать цифры. Моя цель до июня: закрыть 160 000 ₽ долга и отложить 200 000 ₽ на море. Итого 360 000 ₽. Страшно писать это публично, но когда цифры на виду — прятаться уже некуда. А какая у вас главная финансовая цель на ближайшие полгода?'
-                },
-                taxi: {
-                    id: 't_d3',
-                    title: 'Reels «Итог смены + сколько реально съедает машина» + Калькулятор СП Китай',
-                    visual: 'Короткий кадр на заправке (пистолет в баке / чек) + говорящая голова в салоне.',
-                    storyboard: [
-                        { sec: '0–4 с', screen: 'Сколько реально ест машина в такси?', frame: 'Кадр на заправке / чек', say: '«Многие думают, что таксист всё кладёт в карман. Сейчас покажу, сколько реально уходит на бензин».' },
-                        { sec: '4–16 с', screen: 'Выручка / Бензин / Чистыми', frame: 'В машине с чеком', say: '«За смену накатала [Х] км, заправилась на [Сумма] ₽. Выручка — [Сумма], чистыми в карман — [Сумма]. В среднем выходит [₽/час]».' },
-                        { sec: '16–25 с', screen: 'Экономь на комиссии → «ПАРК»', frame: 'Смотришь в камеру', say: '«На комиссии можно экономить до 5–7 тысяч в месяц. Хочешь проверить условия моего парка — пиши „ПАРК“ в директ».' }
-                    ],
-                    calc: 'china'
-                }
-            },
-            {
-                day: 4,
-                title: 'Первый кризис + История со смены (на охваты)',
-                personal: {
-                    id: 'p_d4',
-                    title: 'Reels «День 4: первый кризис (когда хочется всё бросить)»',
-                    visual: 'Уставшая после смены в машине → нарезка 2-сек кадров дома (обед, галочка в Пинги, вышивка) → улыбка.',
-                    storyboard: [
-                        { sec: '0–5 с', screen: 'День 4 из 100. Хочется всё бросить', frame: 'Опираешься на руль, выдыхаешь', say: '«День 4 из 100. Первый момент, когда хочется лечь и вообще ничего не делать».' },
-                        { sec: '5–18 с', screen: 'Минимум > Идеал', frame: 'Нарезка: обед → галочки в Пинги → вышивка', say: '«Раньше я бы забила и сказала „начну с понедельника“. Сегодня просто сделала минимум: поела, выдохнула и закрыла одну главную задачу».' },
-                        { sec: '18–25 с', screen: 'Дисциплина = не слиться в усталости', frame: 'Улыбаешься в камеру', say: '«Оказывается, дисциплина — это не героизм, а умение не слиться, когда устала».' }
-                    ]
-                },
-                taxi: {
-                    id: 't_d4',
-                    title: 'Reels «Живая история со смены» (без лиц пассажиров)',
-                    visual: 'Припаркованная машина, живая мимика и паузы.',
-                    storyboard: [
-                        { sec: '0–3 с', screen: 'Я зависла на светофоре… 😳', frame: 'Крупный план, интрига', say: '«Пассажир сегодня сел в машину и выдал фразу, от которой я зависла на светофоре…»' },
-                        { sec: '3–25 с', screen: 'Реальная история со смены', frame: 'Живой пересказ', say: '[Рассказываешь короткий смешной, странный или тёплый диалог за последние 2–3 дня].' },
-                        { sec: '25–35 с', screen: 'А что вам говорили пассажиры? 👇', frame: 'Улыбка', say: '«Водители, а что самое странное вам говорили пассажиры? Пишите в комментариях, почитаю на перерыве».' }
-                    ]
-                }
-            },
-            {
-                day: 5,
-                title: 'Золотой час за кадром + Подключение за 10 минут',
-                personal: {
-                    id: 'p_d5',
-                    title: 'Сторис-сериал «Мой „золотой час“ за кадром» (15:00–16:00)',
-                    visual: 'Сторис 1: фото таймера на 60 минут («День 5. Моё главное правило — 1 час после обеда только на рост»). Сторис 2: видео 10 сек за работой/монтажом («Без студии — просто делаю»). Сторис 3: скрин галочки «Выполнила день» в Пинги («5 из 100 закрыто 💪»).'
-                },
-                taxi: {
-                    id: 't_d5',
-                    title: 'Пост-разбор «Как подключиться к моему парку за 10 минут»',
-                    visual: 'Твоё фото в машине с телефоном в руке, улыбка, крупный текст: «Подключение за 10 минут. Без офиса».',
-                    caption: 'Как подключиться к моему таксопарку в Оренбурге без поездок в офис:\n\n1️⃣ Пишешь «ПАРК» мне в директ\n2️⃣ Отправляешь фото прав и СТС\n3️⃣ За 10 минут активируем аккаунт\n4️⃣ Выходишь на линию и выводишь деньги сразу после смены\n\nОтвечаю лично, без ботов. Пиши «ПАРК» 👇'
-                }
-            },
-            {
-                day: 6,
-                title: 'Топ-3 вопроса о девушке в такси + Самая выгодная смена',
-                personal: {
-                    id: 'p_d6',
-                    title: 'Reels «Девушка за рулём такси: 3 вопроса каждый день»',
-                    visual: 'Говорящая голова в салоне машины.',
-                    storyboard: [
-                        { sec: '0–3 с', screen: 'Топ-3 вопроса про такси', frame: 'Крупный план', say: '«Топ-3 вопроса, которые мне прилетают с тех пор, как я призналась про такси».' },
-                        { sec: '3–10 с', screen: '1. Не страшно ли?', frame: 'Уверенный тон', say: '«Первый: не страшно ли? Отвечаю честно: я катаю днём и не беру сомнительные ночные заказы».' },
-                        { sec: '10–18 с', screen: '2. Как реагируют пассажиры?', frame: 'Улыбка', say: '«Второй: как реагируют пассажиры? [Твоя реальная история/реакция]».' },
-                        { sec: '18–27 с', screen: '3. Как реагирует семья?', frame: 'Тёплая интонация', say: '«Третий: как реагирует семья и дочка? [Твой ответ]. А что ещё интересно узнать? Спрашивайте в комментариях».' }
-                    ]
-                },
-                taxi: {
-                    id: 't_d6',
-                    title: 'Reels «Какая смена в Оренбурге самая выгодная?»',
-                    visual: 'Данные берёшь прямо из вкладки «📊 Анализ недели» в Пинги.',
-                    storyboard: [
-                        { sec: '0–4 с', screen: 'Где больше ₽/час в Оренбурге?', frame: 'В машине / скрин графика Пинги', say: '«Сравнила утренние, дневные и вечерние смены в Оренбурге — вот где реально больше денег в час».' },
-                        { sec: '4–18 с', screen: 'Реальные цифры из аналитики', frame: 'Называешь 2–3 цифры из анализа', say: '«В [лучшая смена] вышло [Х] ₽/час, а в [слабее] — [Y] ₽/час из-за простоев».' },
-                        { sec: '18–25 с', screen: 'Сохраняй + пиши «ПАРК» 🚕', frame: 'Смотришь в камеру', say: '«Сохраняй, чтобы не катать впустую. А если хочешь катать с нормальной комиссией — пиши „ПАРК“ в директ».' }
-                    ]
-                }
-            },
-            {
-                day: 7,
-                title: 'Итоги Недели 1 из 100 + Итог недели в такси (30 ч)',
-                personal: {
-                    id: 'p_d7',
-                    title: 'Reels «Итоги Недели 1 из 100: не слилась!»',
-                    visual: 'Нарезка моментов недели + твоё лицо + крупные цифры на экране.',
-                    storyboard: [
-                        { sec: '0–4 с', screen: 'Неделя 1 из 100 — НЕ СЛИЛАСЬ 🔥', frame: 'Улыбаешься в камеру', say: '«Прошла первая неделя челленджа „100 дней“. Помните, я давала 90%, что сольюсь? Смотрите итоги».' },
-                        { sec: '4–22 с', screen: 'Часы / Доход / Долг / Море', frame: 'Нарезка моментов недели с цифрами', say: '«Откатала [Х] часов в такси. Заработала [Сумма] ₽. Отложила на долг [Сумма] ₽, на море [Сумма] ₽».' },
-                        { sec: '22–35 с', screen: 'Неделя 2 стартует завтра!', frame: 'Крупный план', say: '«Самое главное открытие недели — [одна честная мысль]. Неделя 2 стартует завтра. Кто со мной?»' }
-                    ]
-                },
-                taxi: {
-                    id: 't_d7',
-                    title: 'Reels «Сколько выходит за неделю в такси (30 ч без ночей)»',
-                    visual: 'Берёшь готовый итог из «📊 Анализ недели» в Пинги.',
-                    storyboard: [
-                        { sec: '0–4 с', screen: 'Неделя в такси: до 30 ч без ночей', frame: 'В машине / экран Пинги', say: '«Неделя в такси Оренбурга в спокойном графике до 30 часов — без ночей и без воскресений. Честный итог».' },
-                        { sec: '4–20 с', screen: 'Часы / Выручка / Чистыми / ₽ в час', frame: 'Цифры на экране', say: '«Откатала [Х] часов, грязными [Сумма] ₽, расходы [Сумма] ₽, чистыми на руки [Сумма] ₽ — в среднем [₽/час]».' },
-                        { sec: '20–30 с', screen: 'Пиши «ПАРК» в директ 🚕', frame: 'Смотришь в камеру', say: '«Хочешь работать в таком же адекватном ритме и не переплачивать парку — пиши „ПАРК“ в директ. Хороших заказов!»' }
-                    ]
-                }
-            }
-        ];
+            // 1. TAB «📅 День»: schedule + habits + evening prep + dated events
+            const sched = getActiveScheduleList();
+            const habitsDone = HABITS_DEF.filter(h => !!state.habits[h.id]).length;
+            const prepDayIdx = state.eveningPrep.selectedDay ?? getTodayMonSunIdx();
+            const prepDoneMap = state.eveningPrep.doneByDay?.[prepDayIdx] || {};
+            const { base, special, custom } = getEveningPrepItemsForDay(prepDayIdx);
+            const prepAll = [...base, ...special, ...custom];
+            const prepDone = prepAll.filter(x => !!prepDoneMap[x.id]).length;
 
-        const COPY_REGISTRY = {};
-        function registerCopyText(key, text) {
-            COPY_REGISTRY[key] = text;
-            return key;
+            const datedAll = state.datedEvents || [];
+            const datedDone = datedAll.filter(x => x.done).length;
+
+            const dayTotal = sched.length + HABITS_DEF.length + prepAll.length + datedAll.length;
+            const dayDone = sched.filter(x => x.done).length + habitsDone + prepDone + datedDone;
+            const dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
+
+            // On-time / late / overdue stats across timed tasks (schedule + datedEvents)
+            let onTimeCnt = 0;
+            let lateCnt = 0;
+            let overdueList = [];
+
+            sched.forEach(t => {
+                if (t.done) {
+                    if (t.onTime === false) lateCnt++;
+                    else onTimeCnt++;
+                } else if (nowMin > timeToMinutes(t.time || '23:59') + 30) {
+                    overdueList.push({ tab: 'day', time: t.time, title: t.title, tag: 'Сегодня' });
+                }
+            });
+
+            datedAll.forEach(ev => {
+                if (ev.done) {
+                    if (ev.onTime === false) lateCnt++;
+                    else onTimeCnt++;
+                } else if (ev.date < today || (ev.date === today && nowMin > timeToMinutes(ev.time || '23:59') + 30)) {
+                    overdueList.push({ tab: 'day', time: ev.time, title: ev.title, tag: getRelativeDateBadge(ev.date).label });
+                }
+            });
+
+            const timedChecked = onTimeCnt + lateCnt;
+            const punctualityPct = (timedChecked + overdueList.length) > 0
+                ? Math.round((onTimeCnt / (timedChecked + overdueList.length)) * 100)
+                : 100;
+
+            // 2. TAB «🚀 План»: Day 0 + 7 days (personal + taxi)
+            const d0Done = DAY0_STEPS.filter(s => !!state.day0Checks?.[s.id]).length;
+            const planSubTotal = CONTENT_PLAN.length * 2;
+            const planSubDone = CONTENT_PLAN.reduce((acc, d) =>
+                acc + (state.planItemDone?.[d.personal.id] ? 1 : 0) + (state.planItemDone?.[d.taxi.id] ? 1 : 0), 0);
+            const planTotal = DAY0_STEPS.length + planSubTotal;
+            const planDone = d0Done + planSubDone;
+            const planPct = planTotal > 0 ? Math.round((planDone / planTotal) * 100) : 0;
+
+            // 3. TAB «🎾 Падел»: 14 steps + current week rhythm + prize pool progress
+            const padelStepsDone = PADEL_STEPS_DEF.filter(s => !!state.padel.stepsDone?.[s.id]).length;
+            const curPadelMon = addDays(getMondayOfWeek(PADEL_START_DATE), (state.padel.weekOffset || 0) * 7);
+            const curRhythmDone = PADEL_RHYTHM_DEF.filter(r => !!state.padel.rhythmByWeek?.[curPadelMon]?.[r.id]).length;
+            const padelTotal = PADEL_STEPS_DEF.length + PADEL_RHYTHM_DEF.length;
+            const padelDone = padelStepsDone + curRhythmDone;
+            const padelPct = padelTotal > 0 ? Math.round((padelDone / padelTotal) * 100) : 0;
+
+            // 4. TAB «🏆 100 дн»: 100 days progress + goals financial progress
+            const daysDone = state.days100.filter(Boolean).length;
+            const allGoals = [state.goals.debt, state.goals.sea, ...(state.goals.custom || [])];
+            const goalsSaved = allGoals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+            const goalsTarget = allGoals.reduce((s, g) => s + (Number(g.target) || 0), 0);
+            const goalsPct = goalsTarget > 0 ? Math.min(100, Math.round((goalsSaved / goalsTarget) * 100)) : 0;
+            const hundredPct = Math.round((daysDone * 0.5) + (goalsPct * 0.5));
+
+            // Overall Weighted Score (0..100): Day 45%, Punctuality 20%, Plan 15%, Padel 10%, 100d 10%
+            const totalScore = Math.min(100, Math.round(
+                dayPct * 0.45 +
+                punctualityPct * 0.20 +
+                planPct * 0.15 +
+                padelPct * 0.10 +
+                hundredPct * 0.10
+            ));
+
+            let grade = 'D · Разгон';
+            let subtitle = 'Начни с 1–2 задач прямо сейчас — счёт сразу пойдёт вверх!';
+            if (totalScore >= 85) { grade = 'S · Легенда 🔥'; subtitle = 'Мощнейший ритм! Почти всё закрывается точно в срок.'; }
+            else if (totalScore >= 65) { grade = 'A · Отлично ✨'; subtitle = 'Уверенный темп по всем вкладкам, система работает на тебя.'; }
+            else if (totalScore >= 40) { grade = 'B · Хороший темп 👍'; subtitle = 'Хороший прогресс! Закрой просроченные пункты, чтобы поднять счёт.'; }
+            else if (totalScore >= 20) { grade = 'C · В процессе 🚀'; subtitle = 'Движение пошло — сфокусируйся на задачах сегодняшнего дня.'; }
+
+            return {
+                totalScore, grade, subtitle,
+                onTimeCnt, lateCnt, overdueList, punctualityPct,
+                tabs: [
+                    { key: 'day', icon: '📅', name: 'День (расписание, привычки, вечер)', done: dayDone, total: dayTotal, pct: dayPct, color: 'var(--mint-bright)' },
+                    { key: 'plan', icon: '🚀', name: 'План (День 0 + 7 дней контента)', done: planDone, total: planTotal, pct: planPct, color: 'var(--indigo)' },
+                    { key: 'padel', icon: '🎾', name: 'Падел (14 шагов + ритм недели)', done: padelDone, total: padelTotal, pct: padelPct, color: 'var(--amber)' },
+                    { key: 'hundred', icon: '🏆', name: '100 дней и Финансовые цели', done: daysDone, total: 100, pct: hundredPct, extra: `Цели: ${goalsPct}%`, color: 'var(--green)' }
+                ]
+            };
         }
-        function copyRegisteredText(key) {
-            if (COPY_REGISTRY[key]) {
-                copyToClipboard(COPY_REGISTRY[key], 'Текст скопирован! 📋');
+
+        function renderEfficiencyDashboard() {
+            const m = computeEfficiencyMetrics();
+
+            const hdrPill = document.getElementById('header-eff-pill');
+            if (hdrPill) hdrPill.textContent = `⚡ КПД ${m.totalScore}%`;
+
+            const scoreEl = document.getElementById('eff-total-score');
+            if (!scoreEl) return;
+            scoreEl.textContent = m.totalScore;
+            document.getElementById('eff-grade-pill').textContent = m.grade;
+            document.getElementById('eff-subtitle').textContent = m.subtitle;
+
+            document.getElementById('eff-ontime-cnt').textContent = m.onTimeCnt;
+            document.getElementById('eff-late-cnt').textContent = m.lateCnt;
+            document.getElementById('eff-overdue-cnt').textContent = m.overdueList.length;
+            document.getElementById('eff-punct-pct').textContent = m.punctualityPct + '%';
+
+            const ring = document.getElementById('eff-ring');
+            if (ring) {
+                ring.style.borderColor = m.totalScore >= 70 ? 'var(--mint-bright)' : (m.totalScore >= 40 ? 'var(--amber)' : 'var(--indigo)');
+            }
+
+            document.getElementById('eff-tabs-breakdown').innerHTML = m.tabs.map(t => `
+                <div class="eff-tab-row" onclick="switchTab('${t.key}')">
+                    <div class="eff-tab-head">
+                        <span>${t.icon} ${escapeHtml(t.name)}</span>
+                        <span style="color:${t.color};">${t.pct}%</span>
+                    </div>
+                    <div class="progress-track" style="height:8px;">
+                        <div class="progress-fill" style="width:${t.pct}%; background:${t.color};"></div>
+                    </div>
+                    <div class="eff-tab-meta">Выполнено: ${t.done} из ${t.total}${t.extra ? ' · ' + t.extra : ''}</div>
+                </div>
+            `).join('');
+
+            const overdueBox = document.getElementById('eff-overdue-container');
+            if (m.overdueList.length === 0) {
+                overdueBox.innerHTML = `<div style="margin-top:10px; font-size:12px; color:var(--green); font-weight:700;">✅ Просроченных задач нет — ты идёшь точно по графику!</div>`;
+            } else {
+                overdueBox.innerHTML = `
+                    <div class="overdue-box">
+                        <div style="font-size:12px; font-weight:800; color:var(--rose);">⚠️ Просроченные задачи (${m.overdueList.length}):</div>
+                        ${m.overdueList.slice(0, 5).map(o => `
+                            <div style="font-size:12px; display:flex; justify-content:space-between; gap:8px;">
+                                <span>• ${escapeHtml(o.title)}</span>
+                                <span style="color:var(--rose); font-weight:700; white-space:nowrap;">${escapeHtml(o.tag)} · ${escapeHtml(o.time)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function jumpToEfficiency() {
+            switchTab('hundred');
+            setTimeout(() => document.getElementById('efficiency-analytics-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }
+
+        function copyEfficiencyReport() {
+            const m = computeEfficiencyMetrics();
+            const lines = [
+                `📊 Отчёт эффективности «Пинги» (День ${getCurrentDayNum()} / 100)`,
+                `⚡ Общий счёт: ${m.totalScore} / 100 (${m.grade})`,
+                `🎯 Пунктуальность: ${m.punctualityPct}% (в срок: ${m.onTimeCnt}, позже: ${m.lateCnt}, просрочено: ${m.overdueList.length})`,
+                '',
+                ...m.tabs.map(t => `${t.icon} ${t.name}: ${t.pct}% (${t.done}/${t.total})`)
+            ];
+            copyToClipboard(lines.join('\n'), 'Отчёт эффективности скопирован! 📋');
+        }
+
+        /* ============================================================
+           TAB 1D3: SHARED TASKS EXCHANGE (KRISTINA <-> HUSBAND)
+           ============================================================ */
+        function encodeSharePayload(obj) {
+            return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(obj)))));
+        }
+        function decodeSharePayload(str) {
+            try { return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(str))))); }
+            catch (e) { return null; }
+        }
+        function shareTextOrCopy(title, text, toastMsg) {
+            if (navigator.share) {
+                navigator.share({ title, text }).catch(() => copyToClipboard(text, toastMsg));
+            } else {
+                copyToClipboard(text, toastMsg);
+            }
+        }
+
+        function openSendPartnerModal() {
+            document.getElementById('sp-title').value = '';
+            document.getElementById('sp-date').value = addDays(getTodayISO(), 1);
+            document.getElementById('sp-time').value = '18:00';
+            openModal('send-partner-modal');
+        }
+
+        function sendTaskToPartner() {
+            const title = document.getElementById('sp-title').value.trim();
+            const date = document.getElementById('sp-date').value || getTodayISO();
+            const time = document.getElementById('sp-time').value || '';
+            if (!title) { showToast('Напиши задачу для мужа'); return; }
+
+            const id = 'sh_' + Date.now();
+            const item = { id, dir: 'out', from: 'Кристина', title, date, time, status: 'pending', comment: '' };
+            state.sharedTasks.unshift(item);
+            saveState();
+            closeModal('send-partner-modal');
+            renderSharedTasks();
+
+            const payload = { id, from: 'Кристина', title, date, time };
+            const link = `${PARTNER_APP_URL}#shared=${encodeSharePayload(payload)}`;
+            const dt = parseISODate(date);
+            const dStr = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]}`;
+            const msg = `🤝 Задача от Кристины (${dStr}${time ? ' · ' + time : ''}):\n«${title}»\n\nОткрой в Компасе, чтобы принять или отклонить:\n${link}`;
+            shareTextOrCopy('Задача мужу', msg, 'Ссылка на задачу скопирована — отправь мужу! 📤');
+        }
+
+        function acceptSharedTask(id) {
+            const item = state.sharedTasks.find(x => x.id === id);
+            if (!item) return;
+            item.status = 'accepted';
+            item.comment = '';
+            // Add to dated events so it appears in her schedule on that day
+            const block = !item.time ? 'lunch' : (item.time < '10:15' ? 'morning' : (item.time < '16:00' ? 'lunch' : 'evening'));
+            state.datedEvents.push({
+                id: 'ev_sh_' + Date.now(),
+                date: item.date || getTodayISO(),
+                time: item.time || '12:00',
+                block,
+                title: `🤝 От мужа: ${item.title}`,
+                done: false
+            });
+            saveState();
+            renderSharedTasks();
+            renderDatedEvents();
+            renderSchedule();
+            playBellDing();
+
+            const replyPayload = { id: item.id, status: 'accepted', comment: '' };
+            const link = `${PARTNER_APP_URL}#reply=${encodeSharePayload(replyPayload)}`;
+            const msg = `✅ Приняла задачу: «${item.title}»!\nОбновить статус в Компасе:\n${link}`;
+            shareTextOrCopy('Ответ мужу', msg, 'Ответ «Приняла» скопирован! ✅');
+        }
+
+        function openDeclineSharedModal(id) {
+            decliningSharedId = id;
+            document.getElementById('ds-reason').value = '';
+            openModal('decline-shared-modal');
+        }
+
+        function confirmDeclineShared() {
+            const reason = document.getElementById('ds-reason').value.trim() || 'Не смогу в это время';
+            const item = state.sharedTasks.find(x => x.id === decliningSharedId);
+            if (!item) return;
+            item.status = 'declined';
+            item.comment = reason;
+            saveState();
+            closeModal('decline-shared-modal');
+            renderSharedTasks();
+
+            const replyPayload = { id: item.id, status: 'declined', comment: reason };
+            const link = `${PARTNER_APP_URL}#reply=${encodeSharePayload(replyPayload)}`;
+            const msg = `❌ Не смогу взять задачу «${item.title}».\nПричина: ${reason}\n\nОбновить статус в Компасе:\n${link}`;
+            shareTextOrCopy('Ответ мужу', msg, 'Ответ с причиной скопирован! 📤');
+        }
+
+        function deleteSharedTask(id) {
+            state.sharedTasks = state.sharedTasks.filter(x => x.id !== id);
+            saveState();
+            renderSharedTasks();
+        }
+
+        function renderSharedTasks() {
+            const box = document.getElementById('shared-tasks-list');
+            if (!box) return;
+            if (!state.sharedTasks || state.sharedTasks.length === 0) {
+                box.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Нажми «📤 Передать мужу», чтобы отправить ему задачу прямо в его «Компас» — он сможет принять её или отклонить с причиной.</div>`;
+                return;
+            }
+            const statusLabels = { pending: '⏳ Ждёт ответа', accepted: '✅ Принято', declined: '❌ Отклонено' };
+            box.innerHTML = state.sharedTasks.map(it => {
+                const dBadge = it.date ? getRelativeDateBadge(it.date).label : '';
+                return `
+                    <div class="shared-item ${it.dir === 'in' && it.status === 'pending' ? 'incoming' : ''}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <span style="font-size:11px; font-weight:800; color:var(--text-muted);">${it.dir === 'in' ? '📩 От мужа' : '📤 Мужу'} ${dBadge ? '· ' + dBadge : ''} ${it.time ? '· ' + escapeHtml(it.time) : ''}</span>
+                            <div style="display:flex; align-items:center; gap:4px;">
+                                <span class="shared-status ${it.status}">${statusLabels[it.status] || statusLabels.pending}</span>
+                                <button class="del-btn" onclick="deleteSharedTask('${it.id}')">✕</button>
+                            </div>
+                        </div>
+                        <div style="font-size:13px; font-weight:700;">${escapeHtml(it.title)}</div>
+                        ${it.comment ? `<div style="font-size:12px; color:var(--rose); background:var(--rose-soft); padding:6px 8px; border-radius:8px;">💬 Причина: ${escapeHtml(it.comment)}</div>` : ''}
+                        ${it.dir === 'in' && it.status === 'pending' ? `
+                            <div style="display:flex; gap:6px; margin-top:2px;">
+                                <button class="btn-mint" style="flex:1; min-height:36px;" onclick="acceptSharedTask('${it.id}')">✅ Принять</button>
+                                <button class="btn-danger" style="flex:1; min-height:36px;" onclick="openDeclineSharedModal('${it.id}')">❌ Отклонить</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkIncomingSharedHash() {
+            const h = window.location.hash || '';
+            if (h.startsWith('#shared=')) {
+                const data = decodeSharePayload(h.slice(8));
+                if (data && data.title) {
+                    if (!state.sharedTasks.some(x => x.id === data.id)) {
+                        state.sharedTasks.unshift({
+                            id: data.id || ('sh_' + Date.now()),
+                            dir: 'in',
+                            from: data.from || 'Муж',
+                            title: data.title,
+                            date: data.date || getTodayISO(),
+                            time: data.time || '',
+                            status: 'pending',
+                            comment: ''
+                        });
+                        saveState();
+                    }
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    switchTab('day');
+                    renderSharedTasks();
+                    playBellDing();
+                    tapPingi(`Пришла новая задача от мужа: «${data.title}»! Прими или напиши причину ниже 👇`);
+                    setTimeout(() => document.getElementById('shared-tasks-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+                }
+            } else if (h.startsWith('#reply=')) {
+                const data = decodeSharePayload(h.slice(7));
+                if (data && data.id) {
+                    const item = state.sharedTasks.find(x => x.id === data.id);
+                    if (item) {
+                        item.status = data.status || 'accepted';
+                        item.comment = data.comment || '';
+                        saveState();
+                    }
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    switchTab('day');
+                    renderSharedTasks();
+                    playBellDing();
+                    tapPingi(data.status === 'accepted' ? 'Муж принял твою задачу! ✅' : `Муж отклонил задачу: ${data.comment || 'смотри комментарий'} 💬`);
+                }
             }
         }
 
@@ -3960,14 +4652,14 @@
         function toggleDay0Check(id) {
             if (!state.day0Checks) state.day0Checks = {};
             state.day0Checks[id] = !state.day0Checks[id];
-            saveState(); renderPlan();
+            saveState(); renderPlan(); renderEfficiencyDashboard();
             if (state.day0Checks[id]) playBellDing();
         }
 
         function togglePlanSubItem(id) {
             if (!state.planItemDone) state.planItemDone = {};
             state.planItemDone[id] = !state.planItemDone[id];
-            saveState(); renderPlan();
+            saveState(); renderPlan(); renderEfficiencyDashboard();
             if (state.planItemDone[id]) { playBellDing(); tapPingi('Контент готов! Так держать 🎬🔥'); }
         }
 
@@ -4087,18 +4779,18 @@
         function togglePadelRhythm(weekKey, id) {
             if (!state.padel.rhythmByWeek[weekKey]) state.padel.rhythmByWeek[weekKey] = {};
             state.padel.rhythmByWeek[weekKey][id] = !state.padel.rhythmByWeek[weekKey][id];
-            saveState(); renderPadelTab();
+            saveState(); renderPadelTab(); renderEfficiencyDashboard();
             if (state.padel.rhythmByWeek[weekKey][id]) playBellDing();
         }
         function resetPadelRhythm() {
             const curMonday = addDays(getMondayOfWeek(PADEL_START_DATE), state.padel.weekOffset * 7);
             state.padel.rhythmByWeek[curMonday] = {};
-            saveState(); renderPadelTab(); showToast('Ритм недели сброшен');
+            saveState(); renderPadelTab(); renderEfficiencyDashboard(); showToast('Ритм недели сброшен');
         }
         function savePadelNote() { state.padel.note = document.getElementById('padel-note').value; saveState(); }
         function togglePadelStep(id) {
             state.padel.stepsDone[id] = !state.padel.stepsDone[id];
-            saveState(); renderPadelTab();
+            saveState(); renderPadelTab(); renderEfficiencyDashboard();
             if (state.padel.stepsDone[id]) { playBellDing(); tapPingi('Шаг по паделу закрыт! 🎾🔥'); }
         }
         function computePadelNumbers() {
@@ -4230,7 +4922,7 @@
             if (!g) return;
             const prev = g.saved;
             g.saved = Math.max(0, prev + delta);
-            saveState(); renderGoals();
+            saveState(); renderGoals(); renderEfficiencyDashboard();
             if (delta > 0) playBellDing();
             if (prev < g.target && g.saved >= g.target) {
                 launchConfetti(); tapPingi(`Урааа! Цель «${g.title}» закрыта на 100%! 🎉🔥`);
@@ -4270,14 +4962,14 @@
         }
         function toggleDay100(idx) {
             state.days100[idx] = !state.days100[idx];
-            saveState(); renderGrid100();
+            saveState(); renderGrid100(); renderEfficiencyDashboard();
             if (state.days100[idx]) playBellDing();
         }
         function completeDayIn100() {
             const nextIdx = state.days100.findIndex(d => !d);
             if (nextIdx === -1) { launchConfetti(); tapPingi('Все 100 дней пройдены! Ты легенда! 🏆🎉'); return; }
             state.days100[nextIdx] = true;
-            saveState(); renderGrid100();
+            saveState(); renderGrid100(); renderEfficiencyDashboard();
             playBellDing(); animatePingi('dance'); launchConfetti();
             document.getElementById('pingi-speech').textContent = `День ${nextIdx + 1} из 100 в копилке! Горжусь тобой 🎉💙`;
             showToast(`День ${nextIdx + 1} засчитан! ✅`);
@@ -4321,6 +5013,7 @@
             renderShiftControls();
             renderHabits();
             renderDatedEvents();
+            renderSharedTasks();
             renderSchedule();
             renderTaxiBank();
             switchTaxiSubtab(state.taxiSubtab || 'bank');
@@ -4330,8 +5023,11 @@
             renderGoals();
             renderGrid100();
             renderIdeas();
+            renderEfficiencyDashboard();
+            checkIncomingSharedHash();
         }
 
+        window.addEventListener('hashchange', checkIncomingSharedHash);
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
