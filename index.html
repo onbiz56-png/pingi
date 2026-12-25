@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Пинги — Живой фокус-помощник</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        bg: '#11131A',
+                        card: '#1A1D27',
+                        borderSubtle: '#272B3A',
+                        mint: '#5EF2C0',
+                        mintDark: '#34D399',
+                        navySoft: '#334166',
+                        cream: '#FFF8EE',
+                        beak: '#FF9F43',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            background-color: #090B10;
+            color: #F8FAFC;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        .app-shell {
+            background-color: #11131A;
+            min-height: 100dvh;
+            width: 100%;
+            position: relative;
+        }
+
+        @media (min-width: 480px) {
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 20px 16px;
+                background: radial-gradient(circle at 50% 0%, #1E2438 0%, #090B10 72%);
+            }
+            .app-shell {
+                max-width: 440px;
+                height: 860px;
+                max-height: 93vh;
+                min-height: 700px;
+                border-radius: 40px;
+                border: 1px solid #272B3A;
+                box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 0 8px #161924;
+                overflow: hidden;
+            }
+        }
+
+        /* Скрытие скроллбара */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ============================================================
+           АНИМАЦИИ ПИНГВИНЁНКА ПИНГИ
+           ============================================================ */
+        @keyframes pingiBreath {
+            0%, 100% { transform: translateY(0px) scaleY(1); }
+            50% { transform: translateY(-2.5px) scaleY(1.018); }
+        }
+        .pingi-idle {
+            animation: pingiBreath 3.2s ease-in-out infinite;
+            transform-origin: 100px 170px;
+        }
+
+        @keyframes pingiBounce {
+            0% { transform: scale(1, 1) translateY(0); }
+            25% { transform: scale(1.07, 0.92) translateY(4px); }
+            55% { transform: scale(0.95, 1.07) translateY(-10px); }
+            80% { transform: scale(1.02, 0.98) translateY(1px); }
+            100% { transform: scale(1, 1) translateY(0); }
+        }
+        .pingi-bounce {
+            animation: pingiBounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: 100px 175px;
+        }
+
+        @keyframes pingiDance {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            20% { transform: translateY(-9px) rotate(-6deg); }
+            45% { transform: translateY(1px) rotate(0deg); }
+            70% { transform: translateY(-9px) rotate(6deg); }
+            90% { transform: translateY(1px) rotate(0deg); }
+        }
+        .pingi-dance {
+            animation: pingiDance 0.65s ease-in-out infinite;
+            transform-origin: 100px 175px;
+        }
+
+        /* Крылышки */
+        @keyframes waveLeft {
+            0%, 100% { transform: rotate(0deg); }
+            30% { transform: rotate(-28deg); }
+            60% { transform: rotate(-10deg); }
+            85% { transform: rotate(-24deg); }
+        }
+        .wing-wave-left {
+            animation: waveLeft 0.9s ease-in-out;
+            transform-origin: 55px 124px;
+        }
+
+        @keyframes flapLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-32deg); }
+        }
+        @keyframes flapRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(32deg); }
+        }
+        .wing-flap-left {
+            animation: flapLeft 0.28s ease-in-out infinite;
+            transform-origin: 55px 124px;
+        }
+        .wing-flap-right {
+            animation: flapRight 0.28s ease-in-out infinite;
+            transform-origin: 145px 124px;
+        }
+
+        /* Колокольчик на антенне */
+        @keyframes bellSway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .bell-idle {
+            animation: bellSway 2.8s ease-in-out infinite;
+            transform-origin: 100px 58px;
+        }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(-22deg); }
+            35% { transform: rotate(22deg); }
+            55% { transform: rotate(-18deg); }
+            75% { transform: rotate(16deg); }
+            90% { transform: rotate(-8deg); }
+        }
+        .bell-ringing {
+            animation: bellRing 0.42s ease-in-out infinite;
+            transform-origin: 100px 58px;
+        }
+
+        /* Звуковые волны колокольчика */
+        @keyframes rippleExpand {
+            0% { r: 10; opacity: 0.95; stroke-width: 2.5; }
+            100% { r: 34; opacity: 0; stroke-width: 0.5; }
+        }
+        .bell-ripple-1 {
+            animation: rippleExpand 0.9s ease-out infinite;
+        }
+        .bell-ripple-2 {
+            animation: rippleExpand 0.9s ease-out 0.3s infinite;
+        }
+
+        /* Моргание глаз */
+        @keyframes eyeBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.08); }
+        }
+        .eyes-blink {
+            animation: eyeBlink 4.2s infinite;
+            transform-origin: 100px 104px;
+        }
+
+        /* Вспышка «Динь!» */
+        @keyframes dingPop {
+            0% { opacity: 0; transform: translateY(6px) scale(0.7); }
+            25% { opacity: 1; transform: translateY(-4px) scale(1.08); }
+            80% { opacity: 1; transform: translateY(-10px) scale(1); }
+            100% { opacity: 0; transform: translateY(-16px) scale(0.9); }
+        }
+        .ding-pop {
+            animation: dingPop 0.95s ease-out forwards;
+        }
+
+        /* Облачко речи */
+        @keyframes bubbleIn {
+            from { opacity: 0; transform: translateY(4px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .bubble-animate {
+            animation: bubbleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Индикатор статуса */
+        @keyframes radarPing {
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(94, 242, 192, 0.75); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(94, 242, 192, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(94, 242, 192, 0); }
+        }
+        .mint-dot-ping {
+            animation: radarPing 2.4s infinite;
+        }
+
+        /* iOS Push Banner */
+        .push-banner {
+            transform: translateY(-140%);
+            opacity: 0;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+        .push-banner.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Toast notification */
+        .toast-pill {
+            transform: translate(-50%, 20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .toast-pill.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
+        /* Bottom Sheet */
+        .sheet-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease;
+        }
+        .sheet-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sheet-content {
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .sheet-overlay.open .sheet-content {
+            transform: translateY(0);
+        }
+
+        /* Аккордеон */
+        .accordion-body {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.26s ease;
+        }
+        .accordion-body.open {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.75;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="app-shell flex flex-col justify-between select-none">
+
+        <!-- Canvas для конфетти -->
+        <canvas id="confetti-canvas" class="pointer-events-none absolute inset-0 z-40 w-full h-full"></canvas>
+
+        <!-- Реалистичное iOS Push-уведомление -->
+        <div id="push-banner" onclick="hidePushBanner()" class="push-banner absolute top-3 left-3 right-3 z-50 rounded-3xl bg-[#1E2230]/95 backdrop-blur-xl border border-mint/30 p-3.5 shadow-2xl cursor-pointer">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#11131A] border border-mint/40 flex items-center justify-center shrink-0 text-lg">
+                    🐧
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-white tracking-wide">Пинги</span>
+                        <span class="text-[11px] text-slate-400">сейчас</span>
+                    </div>
+                    <p id="push-meta" class="text-[11px] font-semibold text-mint mt-0.5">09:30 • МСК+2</p>
+                    <p id="push-body" class="text-xs text-slate-200 mt-0.5 leading-snug line-clamp-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Мини-тост при копировании -->
+        <div id="toast" class="toast-pill fixed sm:absolute bottom-24 left-1/2 z-50 px-4 py-2 rounded-full bg-mint text-[#081A14] text-xs font-bold shadow-xl whitespace-nowrap">
+            ✓ Скопировано в буфер
+        </div>
+
+        <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ (HEADER) -->
+        <header class="px-4 pt-4 pb-3 flex items-center justify-between shrink-0 border-b border-borderSubtle bg-[#11131A]/95 backdrop-blur-md z-20">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-mint mint-dot-ping"></span>
+                <span class="text-lg font-extrabold tracking-tight text-white">Пинги</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Серия дней -->
+                <div id="streak-badge" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-card border border-borderSubtle">
+                    <span class="text-xs leading-none">🔥</span>
+                    <span id="streak-count" class="text-xs font-bold text-beak">0 дн.</span>
+                </div>
+
+                <!-- Кнопка звука -->
+                <button id="sound-btn" onclick="toggleSound()" class="w-8 h-8 rounded-full bg-card border border-borderSubtle hover:border-mint/40 active:scale-95 transition flex items-center justify-center text-slate-200" aria-label="Переключить звук">
+                    <span id="sound-icon" class="text-sm leading-none">🔊</span>
+                </button>
+
+                <!-- Колокольчик с временем -->
+                <button onclick="openSettings()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-card border border-borderSubtle hover:border-mint/40 active:scale-95 transition text-slate-200" aria-label="Настройка уведомлений">
+                    <span class="text-xs leading-none">🔔</span>
+                    <span id="header-time" class="text-xs font-semibold text-mint">09:30</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. ОСНОВНАЯ ПРОКРУЧИВАЕМАЯ ОБЛАСТЬ -->
+        <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3.5">
+
+            <!-- HERO-БЛОК: ЖИВОЙ ПИНГВИНЁНОК ПИНГИ + ОБЛАЧКО РЕЧИ -->
+            <section class="rounded-3xl bg-gradient-to-b from-[#1E2333] to-card border border-borderSubtle p-3.5 shadow-xl relative overflow-hidden">
+                <!-- Мягкое мятное свечение на фоне -->
+                <div class="pointer-events-none absolute -top-12 left-6 w-36 h-36 rounded-full bg-mint/10 blur-3xl"></div>
+
+                <div class="flex items-center gap-3 relative z-10">
+                    <!-- Интерактивный SVG-пингвинёнок -->
+                    <div id="pingi-stage" onclick="onTapPingi()" class="relative w-[112px] h-[126px] shrink-0 cursor-pointer active:scale-95 transition-transform" title="Нажми на Пинги!">
+                        <!-- Всплывающая надпись «Динь!» -->
+                        <div id="ding-sparkle" class="hidden pointer-events-none absolute -top-1 right-0 z-20 px-2 py-0.5 rounded-full bg-mint/20 border border-mint/50 text-[10px] font-extrabold text-mint shadow-lg">
+                            Динь! ✨
+                        </div>
+
+                        <svg id="pingi-svg" viewBox="0 0 200 215" class="w-full h-full overflow-visible">
+                            <defs>
+                                <!-- 3D градиент тела (матовый темно-синий) -->
+                                <radialGradient id="navyBody" cx="38%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#4A5B87"/>
+                                    <stop offset="55%" stop-color="#2D3959"/>
+                                    <stop offset="100%" stop-color="#1C243B"/>
+                                </radialGradient>
+
+                                <!-- 3D градиент животика и мордочки (теплый кремовый) -->
+                                <radialGradient id="creamSoft" cx="45%" cy="35%" r="68%">
+                                    <stop offset="0%" stop-color="#FFFDF8"/>
+                                    <stop offset="70%" stop-color="#FFF3E0"/>
+                                    <stop offset="100%" stop-color="#EAD8C0"/>
+                                </radialGradient>
+
+                                <!-- 3D градиент клюва и лапок -->
+                                <radialGradient id="orangeBeak" cx="40%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#FFBE6B"/>
+                                    <stop offset="65%" stop-color="#FF9F43"/>
+                                    <stop offset="100%" stop-color="#D97724"/>
+                                </radialGradient>
+
+                                <!-- Неоново-мятный градиент колокольчика -->
+                                <radialGradient id="mintBell" cx="38%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#B8FFE6"/>
+                                    <stop offset="50%" stop-color="#5EF2C0"/>
+                                    <stop offset="100%" stop-color="#10B981"/>
+                                </radialGradient>
+
+                                <!-- Свечение колокольчика -->
+                                <filter id="bellGlow" x="-60%" y="-60%" width="220%" height="220%">
+                                    <feGaussianBlur stdDeviation="5.5" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+
+                                <!-- Мягкая тень под лапками -->
+                                <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#000000" stop-opacity="0.5"/>
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+
+                            <!-- Тень на полу -->
+                            <ellipse cx="100" cy="196" rx="52" ry="10" fill="url(#floorShadow)"/>
+
+                            <!-- Основная анимируемая группа Пинги -->
+                            <g id="pingi-body-group" class="pingi-idle">
+
+                                <!-- КОЛОКОЛЬЧИК НА ПРУЖИНКЕ -->
+                                <g id="pingi-bell-group" class="bell-idle">
+                                    <!-- Звуковые волны (показываются при звонке) -->
+                                    <g id="bell-ripples" class="hidden">
+                                        <circle cx="107" cy="24" r="12" fill="none" stroke="#5EF2C0" class="bell-ripple-1"/>
+                                        <circle cx="107" cy="24" r="12" fill="none" stroke="#5EF2C0" class="bell-ripple-2"/>
+                                    </g>
+                                    <!-- Пружинка-антенна -->
+                                    <path d="M100 60 Q98 44 106 34" fill="none" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+                                    <!-- Сам светящийся колокольчик -->
+                                    <g filter="url(#bellGlow)" transform="translate(107, 25) rotate(12)">
+                                        <circle cx="0" cy="-12" r="3" fill="#A7F3D0"/>
+                                        <path d="M-11 6 C-11 -6 -6 -11 0 -11 C6 -11 11 -6 11 6 L14 10 C15 11.5 14 13 12 13 L-12 13 C-14 13 -15 11.5 -14 10 Z" fill="url(#mintBell)"/>
+                                        <circle cx="0" cy="14" r="3.5" fill="#ECFDF5"/>
+                                    </g>
+                                </g>
+
+                                <!-- ЛАПКИ -->
+                                <g>
+                                    <ellipse cx="76" cy="186" rx="16" ry="8" fill="url(#orangeBeak)" transform="rotate(-8 76 186)"/>
+                                    <ellipse cx="124" cy="186" rx="16" ry="8" fill="url(#orangeBeak)" transform="rotate(8 124 186)"/>
+                                </g>
+
+                                <!-- ЛЕВОЕ КРЫЛЫШКО -->
+                                <g id="pingi-wing-left">
+                                    <path d="M52 115 C30 120 22 146 34 158 C44 166 58 152 60 135 Z" fill="url(#navyBody)"/>
+                                </g>
+
+                                <!-- ПРАВОЕ КРЫЛЫШКО -->
+                                <g id="pingi-wing-right">
+                                    <path d="M148 115 C170 120 178 146 166 158 C156 166 142 152 140 135 Z" fill="url(#navyBody)"/>
+                                </g>
+
+                                <!-- ПУХЛОЕ ТЕЛО И ГОЛОВА -->
+                                <path d="M100 56 C138 56 158 84 156 130 C155 168 136 188 100 188 C64 188 45 168 44 130 C42 84 62 56 100 56 Z" fill="url(#navyBody)"/>
+
+                                <!-- КРЕМОВЫЙ ЖИВОТИК И СЕРДЕЧКО НА МОРДОЧКЕ -->
+                                <path d="M100 84 C112 72 136 78 138 102 C139 114 132 122 134 134 C138 162 124 180 100 180 C76 180 62 162 66 134 C68 122 61 114 62 102 C64 78 88 72 100 84 Z" fill="url(#creamSoft)"/>
+
+                                <!-- РУМЯНЫЕ ЩЁЧКИ -->
+                                <ellipse cx="70" cy="116" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.48"/>
+                                <ellipse cx="130" cy="116" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.48"/>
+
+                                <!-- ГЛАЗА (ПЕРЕКЛЮЧАЮТСЯ ПО ЭМОЦИЯМ) -->
+                                <!-- 1. Обычные блестящие с морганием -->
+                                <g id="eyes-normal" class="eyes-blink">
+                                    <circle cx="80" cy="103" r="9.5" fill="#181C28"/>
+                                    <circle cx="83" cy="99.5" r="3.4" fill="#FFFFFF"/>
+                                    <circle cx="77" cy="106" r="1.5" fill="#FFFFFF" opacity="0.7"/>
+
+                                    <circle cx="120" cy="103" r="9.5" fill="#181C28"/>
+                                    <circle cx="123" cy="99.5" r="3.4" fill="#FFFFFF"/>
+                                    <circle cx="117" cy="106" r="1.5" fill="#FFFFFF" opacity="0.7"/>
+                                </g>
+
+                                <!-- 2. Счастливые дуги (^_^) -->
+                                <g id="eyes-happy" class="hidden">
+                                    <path d="M71 105 Q80 94 89 105" fill="none" stroke="#181C28" stroke-width="4.2" stroke-linecap="round"/>
+                                    <path d="M111 105 Q120 94 129 105" fill="none" stroke="#181C28" stroke-width="4.2" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- 3. Подмигивание -->
+                                <g id="eyes-wink" class="hidden">
+                                    <circle cx="80" cy="103" r="9.5" fill="#181C28"/>
+                                    <circle cx="83" cy="99.5" r="3.4" fill="#FFFFFF"/>
+                                    <path d="M111 104 Q120 95 129 104" fill="none" stroke="#181C28" stroke-width="4.2" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- 4. Искрящиеся звёздные (восторг / победа / звонок) -->
+                                <g id="eyes-star" class="hidden">
+                                    <circle cx="80" cy="103" r="10" fill="#181C28"/>
+                                    <path d="M80 95 L82 101 L88 103 L82 105 L80 111 L78 105 L72 103 L78 101 Z" fill="#5EF2C0"/>
+                                    <circle cx="120" cy="103" r="10" fill="#181C28"/>
+                                    <path d="M120 95 L122 101 L128 103 L122 105 L120 111 L118 105 L112 103 L118 101 Z" fill="#5EF2C0"/>
+                                </g>
+
+                                <!-- 5. Сонные / чилл (день выполнен) -->
+                                <g id="eyes-sleepy" class="hidden">
+                                    <path d="M71 103 Q80 110 89 103" fill="none" stroke="#181C28" stroke-width="3.8" stroke-linecap="round"/>
+                                    <path d="M111 103 Q120 110 129 103" fill="none" stroke="#181C28" stroke-width="3.8" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- КЛЮВ (закрытый / открытый при речи) -->
+                                <g id="beak-closed">
+                                    <path d="M90 113 Q100 107 110 113 Q100 123 90 113 Z" fill="url(#orangeBeak)"/>
+                                </g>
+                                <g id="beak-open" class="hidden">
+                                    <path d="M90 112 Q100 106 110 112 Q100 118 90 112 Z" fill="url(#orangeBeak)"/>
+                                    <path d="M92 114 Q100 126 108 114 Z" fill="#C94A38"/>
+                                    <path d="M95 117 Q100 122 105 117 Z" fill="#FF8FA3"/>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Облачко речи Пинги -->
+                    <div class="flex-1 min-w-0">
+                        <div id="speech-bubble" class="bubble-animate relative rounded-2xl bg-[#11131A] border border-mint/25 p-3 shadow-md">
+                            <!-- Хвостик облачка влево -->
+                            <div class="absolute -left-1.5 top-6 w-3 h-3 bg-[#11131A] border-l border-b border-mint/25 rotate-45"></div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-mint">Пинги говорит</span>
+                                <span class="text-[10px] text-slate-500">нажми на меня</span>
+                            </div>
+                            <p id="pingi-speech" class="text-xs font-medium text-cream leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 компактные кнопки эмоций (удобно тестировать и снимать Reels!) -->
+                <div class="grid grid-cols-4 gap-1.5 mt-3 pt-2.5 border-t border-borderSubtle/80">
+                    <button onclick="triggerEmotion('greet')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-navySoft/40 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1">
+                        <span>👋</span><span>Привет</span>
+                    </button>
+                    <button onclick="triggerEmotion('ring')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-mint/15 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-mint flex items-center justify-center gap-1">
+                        <span>🔔</span><span>Пинг</span>
+                    </button>
+                    <button onclick="triggerEmotion('cheer')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-beak/15 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-beak flex items-center justify-center gap-1">
+                        <span>✨</span><span>Похвали</span>
+                    </button>
+                    <button onclick="triggerEmotion('dance')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-mint/15 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1">
+                        <span>🎉</span><span>Танец</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- КАРТОЧКА ЗАДАЧИ ДНЯ -->
+            <section class="rounded-3xl bg-card border border-borderSubtle p-4 shadow-lg space-y-3.5">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="day-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-white">День 1 из 7</span>
+                            <span id="day-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-mint/15 text-mint border border-mint/25">Instagram + Вайбкодинг</span>
+                        </div>
+                        <span id="day-duration" class="text-[11px] text-slate-400 font-medium shrink-0">~1.5 ч</span>
+                    </div>
+
+                    <h1 id="day-title" class="text-base font-extrabold text-white leading-snug"></h1>
+                </div>
+
+                <!-- Прогресс-бар по шагам -->
+                <div>
+                    <div class="flex items-center justify-between text-[11px] mb-1.5">
+                        <span id="steps-progress-text" class="text-slate-400 font-medium">Выполнено 0 из 4</span>
+                        <span id="steps-percent" class="font-bold text-mint">0%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-[#11131A] overflow-hidden border border-borderSubtle/50">
+                        <div id="steps-progress-bar" class="h-full bg-gradient-to-r from-mintDark to-mint rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Интерактивный чек-лист -->
+                <div id="checklist-container" class="space-y-2"></div>
+
+                <!-- Сворачиваемые аккордеоны внутри карточки -->
+                <div class="space-y-2 pt-1">
+                    <!-- 1. Раскадровка / Карусель -->
+                    <div id="acc-storyboard-wrap" class="rounded-2xl bg-[#11131A] border border-borderSubtle overflow-hidden">
+                        <button onclick="toggleAccordion('storyboard')" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm">🎬</span>
+                                <span id="acc-storyboard-title" class="text-xs font-bold text-white">Что снять и раскадровка</span>
+                            </div>
+                            <svg id="chev-storyboard" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div id="body-storyboard" class="accordion-body">
+                            <div class="accordion-inner">
+                                <div id="content-storyboard" class="px-3.5 pb-3.5 pt-1 space-y-2.5 border-t border-borderSubtle"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Промпты или Калькулятор СП -->
+                    <div id="acc-tools-wrap" class="rounded-2xl bg-[#11131A] border border-borderSubtle overflow-hidden">
+                        <button onclick="toggleAccordion('tools')" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
+                            <div class="flex items-center gap-2">
+                                <span id="acc-tools-icon" class="text-sm">✨</span>
+                                <span id="acc-tools-title" class="text-xs font-bold text-white">Что сгенерировать (Промпты)</span>
+                            </div>
+                            <svg id="chev-tools" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div id="body-tools" class="accordion-body">
+                            <div class="accordion-inner">
+                                <div id="content-tools" class="px-3.5 pb-3.5 pt-2 space-y-2.5 border-t border-borderSubtle"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Готовые тексты -->
+                    <div id="acc-texts-wrap" class="rounded-2xl bg-[#11131A] border border-borderSubtle overflow-hidden">
+                        <button onclick="toggleAccordion('texts')" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm">📝</span>
+                                <span class="text-xs font-bold text-white">Готовые тексты (скопировать)</span>
+                            </div>
+                            <svg id="chev-texts" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div id="body-texts" class="accordion-body">
+                            <div class="accordion-inner">
+                                <div id="content-texts" class="px-3.5 pb-3.5 pt-2 space-y-2.5 border-t border-borderSubtle"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок рефлексии (День 7) -->
+                <div id="reflection-wrap" class="hidden rounded-2xl bg-navySoft/35 border border-mint/25 p-3.5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-mint mb-1.5">💭 2 главных вопроса для 2-й недели</p>
+                    <ol id="reflection-list" class="space-y-1.5 text-xs text-slate-200 leading-relaxed list-decimal list-inside"></ol>
+                </div>
+
+                <!-- Стоп-кран дня -->
+                <div class="rounded-2xl bg-beak/10 border border-beak/25 p-3 flex items-start gap-2.5">
+                    <span class="text-base leading-none mt-0.5">🛑</span>
+                    <div>
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-beak">Стоп-кран дня</p>
+                        <p id="day-stop" class="text-xs text-amber-100/90 leading-relaxed mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Главная кнопка «Выполнила день!» -->
+                <button id="complete-day-btn" onclick="toggleCompleteDay()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-mintDark to-mint hover:brightness-105 active:scale-[0.98] transition text-[#071A14] font-extrabold text-sm shadow-[0_8px_24px_rgba(94,242,192,0.28)] flex items-center justify-center gap-2">
+                    <span>Выполнила день!</span>
+                    <span>🎉</span>
+                </button>
+            </section>
+        </main>
+
+        <!-- 3. НИЖНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ ПО ДНЯМ (1–7) -->
+        <nav class="px-3.5 py-2.5 border-t border-borderSubtle bg-[#11131A]/95 backdrop-blur-md shrink-0 z-20">
+            <div id="days-nav" class="grid grid-cols-7 gap-1.5"></div>
+        </nav>
+
+        <!-- ШТОРКА НАСТРОЕК (BOTTOM SHEET) -->
+        <div id="settings-sheet" onclick="closeSettingsBackdrop(event)" class="sheet-overlay absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end">
+            <div class="sheet-content w-full rounded-t-3xl bg-card border-t border-borderSubtle p-5 pb-7 shadow-2xl">
+                <div class="w-10 h-1 bg-slate-600/60 rounded-full mx-auto mb-4"></div>
+
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Настройки Пинги</h3>
+                        <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-mint/15 text-mint text-[11px] font-bold">Часовой пояс: МСК+2</span>
+                    </div>
+                    <button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-[#11131A] border border-borderSubtle flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+                </div>
+
+                <!-- Время пинга -->
+                <div class="rounded-2xl bg-[#11131A] border border-borderSubtle p-3.5 flex items-center justify-between mb-3.5">
+                    <div>
+                        <p class="text-xs font-semibold text-white">Время ежедневного пинга</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Чтобы успеть сделать и выложить</p>
+                    </div>
+                    <input id="ping-time-input" type="time" value="09:30" onchange="updatePingTime(this.value)" class="bg-card border border-borderSubtle rounded-xl px-3 py-1.5 text-sm font-bold text-mint focus:outline-none focus:border-mint">
+                </div>
+
+                <!-- Большая кнопка Тест уведомления -->
+                <button onclick="triggerTestPush()" class="w-full py-3.5 rounded-2xl bg-mint/15 border border-mint/40 hover:bg-mint/25 active:scale-[0.98] transition text-mint font-bold text-sm flex items-center justify-center gap-2 mb-3">
+                    <span>🔔</span>
+                    <span>Тест уведомления</span>
+                </button>
+
+                <!-- Сбросить прогресс -->
+                <button id="reset-btn" onclick="handleResetProgress()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+                    Сбросить весь прогресс
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. ФРАЗЫ ПИНГИ ДЛЯ РАЗНЫХ РЕАКЦИЙ
+        // ============================================================
+        const TAP_PHRASES = [
+            'Не распыляемся! Только 1 шаг сегодня 💪',
+            'Щекотно! Лучше жми на чек-лист 😄',
+            'Ты уже круче 90% тех, кто просто мечтает ✨',
+            'Я слежу, чтобы ты не ушла в хаос 👀',
+            'Сначала деньги — потом идеальные шрифты ⚡️',
+            'Динь-динь! 1 маленький шаг — и ты свободна ✨'
+        ];
+
+        const CHEER_PHRASES = [
+            'Еее! Маленький шаг сделан! 🔥',
+            'Огонь, ты умничка! Продолжаем 💪',
+            'Вот так, без суеты — шаг за шагом ✨',
+            'Горжусь тобой! Еще чуть-чуть и день закрыт 🐧'
+        ];
+
+        const GREET_PHRASES = [
+            'Псст! У меня для тебя задачка на сегодня 👇',
+            'Привет! Я Пинги — держу твой фокус, чтобы не было хаоса ✨'
+        ];
+
+        // ============================================================
+        // 2. ПОЛНЫЕ ДАННЫЕ ВСЕХ 7 ДНЕЙ
+        // ============================================================
+        const DAYS_DATA = [
+            {
+                day: 1,
+                tag: 'Instagram + Вайбкодинг',
+                duration: '~1.5 ч',
+                title: 'Упаковка Instagram и Reels №1 про Пинги',
+                steps: [
+                    'Обновить шапку профиля в Instagram по шаблону ниже',
+                    'Снять 3 коротких видеофрагмента (включая запись экрана с Пинги!)',
+                    'Собрать ролик на 18 сек и озвучить 4 фразы в CapCut',
+                    'Выложить Reels с кодовым словом ПИНГИ и продублировать пост в Threads'
+                ],
+                storyboard: {
+                    title: 'Что снять и раскадровка (~18 сек)',
+                    prepNote: 'Сначала потыкай кнопки эмоций под Пинги, чтобы записать живой экран!',
+                    timeline: [
+                        { sec: '0–3 сек', frame: 'Усталое лицо перед телефоном или руки с кучей заметок', screenText: '«Вечно хочу всё и сразу — и в итоге не делаю ничего»', voice: '«У меня вечная проблема: хочу всё и сразу, и из-за этого вообще теряю фокус».' },
+                        { sec: '3–7 сек', frame: 'Запись экрана: открывается Пинги, нажимаешь на него — он подмигивает', screenText: '«Собрала себе помощника за вечер БЕЗ кода»', voice: '«Поэтому я села и без знания программирования навайбкодила себе помощника — Пинги».' },
+                        { sec: '7–13 сек', frame: 'Запись экрана: кнопка «🔔 Пинг» → колокольчик звенит → жмешь «Выполнила!» → конфетти', screenText: '«1 задача в 9:30 + шпаргалка + кнопка "Готово"»', voice: '«Каждое утро в 9:30 он дает одну задачу и готовую шпаргалку. Сделала — нажала кнопку и свободна».' },
+                        { sec: '13–18 сек', frame: 'Улыбка с телефоном или танец Пинги на экране', screenText: '«Пиши "ПИНГИ" — покажу, как сделать себе 👇»', voice: '«Я вообще не айтишник, но так может каждый. Пиши "Пинги" в комментариях — покажу по шагам».' }
+                    ],
+                    capcut: 'Загрузи 3 файла по порядку, запись экрана ускорь на 1.2x. В разделе Звук → Озвучивание начитай 4 фразы живым голосом. Музыка на фоне: 8%, голос: 100%.'
+                },
+                texts: [
+                    { label: 'Шапка профиля Instagram', content: `Приручаю ИИ без кода и сложных слов ⚡️\n• Делаю свои проекты с нуля (вайбкодинг) и показываю, как повторить\n• Нейрофотосессии за 24 часа — как из студии, но из дома\n👇 Заказать фото / забрать гайд в директ` },
+                    { label: 'Описание под Reels', content: `Когда идей в голове на десять бизнесов, а к вечеру не сделано ничего — нужен не еще один ежедневник, а кнопка «стоп-хаос» 😅\n\nЯ вообще не программист, но взяла и собрала себе мини-приложение Пинги с помощью нейросетей. Никаких бесконечных списков — только один маленький шаг в день.\n\nНапиши в комментариях ПИНГИ, если хочешь подробный разбор, с чего начать и как собрать такого же помощника себе 👇` },
+                    { label: 'Пост в Threads', content: `Решила завести блог и показывать, как обычный человек без знания кода собирает себе полезные приложения через ИИ. Сегодня сделала себе пингвинёнка Пинги, чтобы не распыляться. Кто тоже пробует вайбкодинг — давайте знакомиться 👇` }
+                ],
+                stopCrane: 'Не переделывай дизайн «Пинги» и не изучай новые нейросети. Выложила ролик — закрыла приложение.'
+            },
+            {
+                day: 2,
+                tag: 'Нейрофото',
+                duration: '~1.5 ч',
+                title: 'Портфолио для быстрых денег: Нейрофотосессия',
+                steps: [
+                    'Сгенерировать 2 серии фото на себе (деловой и журнальный лайфстайл)',
+                    'Собрать динамичный Reels «До / После» на 7–10 сек',
+                    'Выложить 3 Сторис с тестовой ценой 990 ₽',
+                    'Отправить личное сообщение 5 подругам/знакомым'
+                ],
+                storyboard: {
+                    title: 'Раскадровка Reels «До / После» (7–10 сек)',
+                    prepNote: 'Ролик без озвучки — работает за счет резкой смены кадров под бит.',
+                    timeline: [
+                        { sec: '0–2.5 сек', frame: 'Твое обычное домашнее селфи (исходник)', screenText: '«Закинула нейросети обычное селфи с кухни…»', voice: 'Без голоса (трендовый трек с дропом на 2.5 сек).' },
+                        { sec: '2.5–7.5 сек', frame: 'Быстрая смена 5 лучших нейрофото (по 1 сек в такт)', screenText: '«…и получила съемку на миллион за 0 ₽»', voice: 'Музыка.' },
+                        { sec: '7.5–9.5 сек', frame: 'Самый эффектный портрет', screenText: '«Хочешь так же? Пиши «ФОТО» в директ 👇»', voice: 'Музыка.' }
+                    ],
+                    capcut: 'Поставь обычное фото до бита, а 5 лучших нейрофото нарежь ровно по битам (0.8–1 сек каждое).'
+                },
+                prompts: [
+                    { label: 'Промпт 1 — Деловой / экспертный портрет', content: `Editorial studio portrait of the woman from the reference photos, keeping exact facial features and natural skin texture. Wearing an oversized structured black blazer over a minimalist white top, confident relaxed posture, soft cinematic studio lighting, warm dark charcoal backdrop, shot on 85mm lens, shallow depth of field, Vogue magazine aesthetic, ultra-realistic photography, no plastic skin` },
+                    { label: 'Промпт 2 — Журнальный лайфстайл', content: `Candid street-style fashion photograph of the woman from the reference photos, preserving her exact face and natural expression. Sitting at an outdoor aesthetic coffee shop in an oversized trench coat, holding an iced latte, soft golden hour sunlight, blurred European city street in background, shot on 35mm film camera, authentic grain, high-fashion casual aesthetic` }
+                ],
+                texts: [
+                    { label: 'Описание под Reels', content: `Никакой аренды студии и 3 часов сборов 😅\nПросто 5 обычных селфи + правильные промпты = съемка как из глянца, где лицо остается твоим.\n\nСобираю первые кейсы: 15 фото в 3 образах за 990 ₽ (готовность за 24 часа). Пиши в директ ФОТО, пока есть 3 тестовых места ✨` },
+                    { label: 'Сценарий 3 Сторис', content: `Слайд 1 (селфи): Решила проверить, реально ли сделать журнальную съемку, не выходя из дома.\n\nСлайд 2 (3 нейрофото): Результат меня саму шокировал. Главное — сохранились реальная мимика и черты лица.\n\nСлайд 3 (оффер): Беру первых 3 человек по тестовой цене — 990 ₽ за 15 кадров в 3 образах. Пиши в директ "ФОТО"!` },
+                    { label: 'Скрипт рассылки 5 подругам в личку', content: `Привет! Смотри, какую штуку я научилась делать с нейросетями [прикрепи 2 фото]. Сейчас собираю первые кейсы, могу сделать тебе 15 кадров в любых образах всего за 990 ₽ — или бесплатно за честный отзыв и отметку в сторис. Хочешь попробовать?` }
+                ],
+                stopCrane: 'Не придумывай 10 тарифов. Сегодня одна понятная цена — 990 ₽.'
+            },
+            {
+                day: 3,
+                tag: 'Вайбкодинг + Заказы',
+                duration: '~1.5 ч',
+                title: 'Польза по вайбкодингу + первые заказы на фото',
+                steps: [
+                    'Выполнить 1–2 заказа на фото (или сделать серию подруге за отметку)',
+                    'Собрать карусель из 5 слайдов «Как я собрала приложение без кода за 3 шага»',
+                    'Выложить карусель в Instagram и пост-обсуждение в Threads'
+                ],
+                storyboard: {
+                    title: 'Структура Карусели (5 слайдов)',
+                    slides: [
+                        { num: 'Слайд 1', text: 'Скриншот Пинги + заголовок: «Как я собрала приложение без кода за 3 шага».' },
+                        { num: 'Слайд 2', text: '«Шаг 1. Описала боль как подруге» — хочу помощника, который дает 1 задачу в 9:30.' },
+                        { num: 'Слайд 3', text: '«Шаг 2. Отдала задачу нейросети» — через 2 минуты получила живой экран.' },
+                        { num: 'Слайд 4', text: '«Шаг 3. Правила словами, а не кодом» — "добавь пингвинёнка", "сделай темную тему".' },
+                        { num: 'Слайд 5', text: '«Так может каждый. Пиши в комментах, какую идею ты бы собрала для себя 👇».' }
+                    ]
+                },
+                texts: [
+                    { label: 'Скрипт клиенту (предоплата 50%)', content: `Супер, беру тебя в работу! Пришли 5–8 обычных фото при дневном свете (анфас, чуть в профиль, с улыбкой и спокойно, без очков).\nОплата 50% до старта (495 ₽ по СБП [номер]), остальные 50% — после готовности. Какие 3 образа хочешь?` },
+                    { label: 'Пост-обсуждение в Threads', content: `90% людей до сих пор думают, что для создания своего мини-приложения нужно учить код 2 года. Я собрала своего пингвинёнка-помощника за вечер обычными сообщениями. Как думаете, программистам пора напрячься или это пока удобные игрушки?` }
+                ],
+                stopCrane: 'Сегодня не трогай китайских поставщиков — держим фокус на блоге и первых деньгах с фото.'
+            },
+            {
+                day: 4,
+                tag: 'Нейрофото',
+                duration: '~1 ч',
+                title: 'Отзывы и дожим продаж на нейрофото',
+                steps: [
+                    'Взять короткий отзыв и разрешение показать 2–3 фото клиента/подруги',
+                    'Выложить 3 Сторис со скрином отзыва и остатком мест по 990 ₽',
+                    'Снять и выложить Reels-кейс (10 сек) на примере подруги/клиента',
+                    'Отложить часть первых денег на подписку ИИ'
+                ],
+                storyboard: {
+                    title: 'Раскадровка Reels-кейса (~10 сек)',
+                    timeline: [
+                        { sec: '0–2.5 сек', frame: 'Обычное селфи подруги/клиента', screenText: '«Подруга сказала, что не любит фотографироваться…»', voice: '«Подруга скинула обычное селфи и сказала, что никогда себе не нравится на фото».' },
+                        { sec: '2.5–8 сек', frame: '4–5 шикарных нейрофото подряд', screenText: '«…через 2 часа мы сделали ей это 🔥»', voice: '«Через пару часов я отправила ей 15 кадров в трех образах — она не поверила, что это не студия».' },
+                        { sec: '8–10 сек', frame: 'Скрин восторженного отзыва поверх фото', screenText: '«Осталось 2 места по 990 ₽ — пиши "ФОТО"»', voice: '«Беру еще двоих по тестовой цене, дальше поднимаю до 1 500».' }
+                    ],
+                    capcut: 'Нарежь 4–5 кадров по 1.1 сек, в конце добавь скрин отзыва и начитай 3 короткие фразы.'
+                },
+                texts: [
+                    { label: 'Просьба об отзыве', content: `Рада, что тебе понравилось! 🤍 Напиши, пожалуйста, пару честных слов, как тебе результат, и можно ли показать 2–3 кадра в блоге как пример? Очень поможет мне на старте!` },
+                    { label: 'Сценарий 3 Сторис', content: `Слайд 1 (скрин отзыва): Вот ради таких сообщений хочется делать еще 🥹\n\nСлайд 2 (3 фото клиента): Выглядит как съемка за 15 000 ₽, а по факту — 15 минут дома.\n\nСлайд 3: Последние 2 места по 990 ₽, потом цена 1 500 ₽. Пишите в директ "ФОТО"!` }
+                ],
+                stopCrane: 'Не расстраивайся из-за 200–300 просмотров — алгоритмы раскачиваются с 5–10 ролика.'
+            },
+            {
+                day: 5,
+                tag: 'СП Китай',
+                duration: '~1.5 ч',
+                title: 'Запуск Telegram-канала под Китай (СП)',
+                steps: [
+                    'Выбрать ОДНОГО надежного поставщика с живыми видео',
+                    'Отобрать 5–7 хитовых товаров одной категории',
+                    'Посчитать цену, доставку и прибыль в калькуляторе ниже',
+                    'Создать Telegram-канал и закрепить пост с правилами'
+                ],
+                hasCalculator: true,
+                texts: [
+                    { label: 'Пост-закреп с правилами СП', content: `Привет! Это закрытый канал совместных закупок напрямую с проверенных фабрик Китая — без наценок маркетплейсов 🛍\n\n4 простых правила:\n1. Собираем заказы до воскресенья, 20:00 (СТОП).\n2. Выкуп строго по 100% предоплате — сразу после стопа отправляю заказ в Китай.\n3. Цена под постом уже включает мою комиссию. Доставка из Китая оплачивается отдельно при получении по фактическому весу (~550–650 ₽/кг).\n4. Срок доставки: 18–25 дней. Делаю фотоотчет у байера, но возврата «не подошел размер» нет (помогаю пристроить в канале).\n\nДля брони пиши в личку: @твой_ник ✨` }
+                ],
+                stopCrane: 'Не выкладывай 50 товаров! 5–7 сильных позиций одной категории продаются лучше бесконечной ленты.'
+            },
+            {
+                day: 6,
+                tag: 'СП Китай + Блог',
+                duration: '~1.5 ч',
+                title: 'Открытие Закупки №1 + живой Reels про факап',
+                steps: [
+                    'Утро: выложить 3–4 товара в Telegram с ценой и дедлайном СТОП',
+                    'Утро: отправить мягкое сообщение 10–15 знакомым «собираю для себя, делим доставку»',
+                    'Вечер: снять короткий Reels (15 сек) про смешной косяк в вайбкодинге'
+                ],
+                storyboard: {
+                    title: 'Раскадровка Reels про факап (~15 сек)',
+                    timeline: [
+                        { sec: '0–3 сек', frame: 'Живая эмоция (смех/удивление) или скрин смешного бага', screenText: '«Ожидание vs Реальность, когда делаешь приложение через ИИ 😅»', voice: '«Все показывают идеальный вайбкодинг, а я покажу, как это выглядит на самом деле».' },
+                        { sec: '3–10 сек', frame: 'Запись экрана, где ты правишь кнопку и экран меняется', screenText: '«10 минут спорила с нейросетью из-за одной кнопки…»', voice: '«Я 10 минут объясняла нейросети, куда поставить кнопку, она делала наоборот — но в итоге всё заработало».' },
+                        { sec: '10–15 сек', frame: 'Красивый экран с Пинги', screenText: '«Не идеально, но РАБОТАЕТ. Подписывайся!»', voice: '«Главное — не ждать идеала, а запускать. Подписывайся, здесь честно про ИИ».' }
+                    ],
+                    capcut: 'Ускорь запись экрана на 1.5x, добавь легкую ироничную музыку (8%) и живую озвучку.'
+                },
+                texts: [
+                    { label: 'Шаблон поста товара в ТГ', content: `[Название] 🔥\n[Живое видео от поставщика]\n\n• Почему беру: [1–2 плюса, на ВБ дороже в 2 раза]\n• Размеры / цвета: [перечисли]\n• Цена: ХХХХ ₽ (+ доставка по весу при получении)\n\nСобираем до завтра, 20:00 (СТОП). Бронь в личку: @твой_ник` },
+                    { label: 'Мягкое приглашение 10–15 знакомым', content: `Привет! Собираю заказ напрямую у своего проверенного поставщика в Китае для себя, хочу разделить доставку. Сделала маленький канал, куда закинула 6 классных позиций по закупочным ценам (дешевле ВБ в 1,5–2 раза). Если актуально — заглядывай, завтра в 20:00 закрываю выкуп: [ссылка]` }
+                ],
+                stopCrane: 'Не смешивай Китай и Instagram! Ссылку на СП не тащи в блог про вайбкодинг.'
+            },
+            {
+                day: 7,
+                tag: 'СТОП + Итоги',
+                duration: '~1 ч',
+                title: 'СТОП закупки и честные итоги недели',
+                steps: [
+                    'Утро: довыложить оставшиеся 2–3 товара в Telegram',
+                    '15:00: выложить напоминание за 5 часов до СТОПа',
+                    '20:00: закрыть СТОП, собрать 100% предоплат и оформить выкуп',
+                    'Вечер: выложить пост-рефлексию недели в Instagram и Threads + ответить себе на 2 вопроса'
+                ],
+                texts: [
+                    { label: 'Напоминание в ТГ за 5 часов до СТОПа', content: `Девочки, напоминаю! Через 5 часов (в 20:00) закрываю первую закупку и отправляю заказ в Китай ✈️\nКто присматривался к [1–2 хита] — пишите в личку @твой_ник, чтобы успеть в эту партию!` },
+                    { label: 'Пост-рефлексия недели (Instagram + Threads)', content: `Неделя 1 без хаоса: перестала просто планировать в голове и сделала 7 маленьких шагов вместе со своим приложением Пинги 🐧⚡️\n\nЧто получилось:\n• Собрала живого ИИ-помощника без кода\n• Выложила первые ролики без перфекционизма\n• Протестировала нейрофото и запустила первую закупку\n\nКогда на день всего одна понятная задача — мозг перестает паниковать. Идем во вторую неделю!` }
+                ],
+                reflection: [
+                    'От чего за эти 7 дней пришло больше энергии и первых денег — от нейрофото/блога или от Китая?',
+                    'На чем одном я сфокусируюсь на 2-й неделе, чтобы удвоить результат?'
+                ],
+                stopCrane: 'Ты сделала это! Не пиши план на месяц вперед сегодня вечером — просто отдохни.'
+            }
+        ];
+
+        // ============================================================
+        // 3. СОСТОЯНИЕ И LOCALSTORAGE
+        // ============================================================
+        const STORAGE_KEY = 'pingi_pwa_v3_mascot';
+
+        let state = {
+            currentDay: 1,
+            completedDays: [],
+            checkedSteps: {},
+            pingTime: '09:30',
+            soundEnabled: true,
+            calc: { yuan: 120, rate: 14.5, comm: 20, weight: 0.6, cargo: 600 }
+        };
+
+        let tapIndex = 0;
+        let resetConfirmMode = false;
+        let emotionTimer = null;
+        let toastTimer = null;
+        let pushTimer = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        ...state,
+                        ...parsed,
+                        checkedSteps: parsed.checkedSteps || {},
+                        calc: { ...state.calc, ...(parsed.calc || {}) }
+                    };
+                }
+            } catch (e) {}
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        // ============================================================
+        // 4. УПРАВЛЕНИЕ ЭМОЦИЯМИ ПИНГИ
+        // ============================================================
+        function setEyes(mode) {
+            ['normal', 'happy', 'wink', 'star', 'sleepy'].forEach(m => {
+                const el = document.getElementById(`eyes-${m}`);
+                if (el) el.classList.toggle('hidden', m !== mode);
+            });
+        }
+
+        function setBeak(open) {
+            document.getElementById('beak-closed').classList.toggle('hidden', open);
+            document.getElementById('beak-open').classList.toggle('hidden', !open);
+        }
+
+        function setSpeech(text) {
+            const bubble = document.getElementById('speech-bubble');
+            const el = document.getElementById('pingi-speech');
+            el.textContent = text;
+            bubble.classList.remove('bubble-animate');
+            void bubble.offsetWidth;
+            bubble.classList.add('bubble-animate');
+        }
+
+        function showDingSparkle() {
+            const sp = document.getElementById('ding-sparkle');
+            sp.classList.remove('hidden', 'ding-pop');
+            void sp.offsetWidth;
+            sp.classList.add('ding-pop');
+            setTimeout(() => sp.classList.add('hidden'), 950);
+        }
+
+        function resetMascotToDefault() {
+            const body = document.getElementById('pingi-body-group');
+            const bell = document.getElementById('pingi-bell-group');
+            const ripples = document.getElementById('bell-ripples');
+            const wingL = document.getElementById('pingi-wing-left');
+            const wingR = document.getElementById('pingi-wing-right');
+
+            body.classList.remove('pingi-bounce', 'pingi-dance');
+            body.classList.add('pingi-idle');
+            bell.classList.remove('bell-ringing');
+            bell.classList.add('bell-idle');
+            ripples.classList.add('hidden');
+            wingL.classList.remove('wing-wave-left', 'wing-flap-left');
+            wingR.classList.remove('wing-flap-right');
+
+            const isDone = state.completedDays.includes(state.currentDay);
+            setEyes(isDone ? 'sleepy' : 'normal');
+            setBeak(false);
+        }
+
+        function triggerEmotion(type, customPhrase = null) {
+            clearTimeout(emotionTimer);
+            resetMascotToDefault();
+
+            const body = document.getElementById('pingi-body-group');
+            const bell = document.getElementById('pingi-bell-group');
+            const ripples = document.getElementById('bell-ripples');
+            const wingL = document.getElementById('pingi-wing-left');
+            const wingR = document.getElementById('pingi-wing-right');
+
+            if (type === 'greet') {
+                setEyes('happy');
+                setBeak(true);
+                body.classList.remove('pingi-idle');
+                body.classList.add('pingi-bounce');
+                wingL.classList.add('wing-wave-left');
+                setSpeech(customPhrase || GREET_PHRASES[Math.floor(Math.random() * GREET_PHRASES.length)]);
+                playSound('pop');
+                emotionTimer = setTimeout(resetMascotToDefault, 2200);
+            } else if (type === 'ring') {
+                setEyes('star');
+                setBeak(true);
+                bell.classList.remove('bell-idle');
+                bell.classList.add('bell-ringing');
+                ripples.classList.remove('hidden');
+                showDingSparkle();
+                setSpeech(customPhrase || `Динь-динь! ${state.pingTime} (МСК+2) — принес новую задачу! 🔔`);
+                playSound('ding');
+                emotionTimer = setTimeout(resetMascotToDefault, 2600);
+            } else if (type === 'cheer') {
+                setEyes('happy');
+                setBeak(true);
+                body.classList.remove('pingi-idle');
+                body.classList.add('pingi-bounce');
+                wingL.classList.add('wing-flap-left');
+                wingR.classList.add('wing-flap-right');
+                showDingSparkle();
+                setSpeech(customPhrase || CHEER_PHRASES[Math.floor(Math.random() * CHEER_PHRASES.length)]);
+                playSound('chime');
+                emotionTimer = setTimeout(resetMascotToDefault, 2000);
+            } else if (type === 'dance') {
+                setEyes('star');
+                setBeak(true);
+                body.classList.remove('pingi-idle');
+                body.classList.add('pingi-dance');
+                wingL.classList.add('wing-flap-left');
+                wingR.classList.add('wing-flap-right');
+                bell.classList.remove('bell-idle');
+                bell.classList.add('bell-ringing');
+                ripples.classList.remove('hidden');
+                setSpeech(customPhrase || `УРААА! День закрыт! Ты легенда 🎉 Отдыхай до завтра ${state.pingTime}!`);
+                playSound('victory');
+                launchConfetti();
+                emotionTimer = setTimeout(resetMascotToDefault, 3200);
+            } else if (type === 'tap') {
+                const useWink = tapIndex % 2 === 0;
+                setEyes(useWink ? 'wink' : 'happy');
+                setBeak(true);
+                body.classList.remove('pingi-idle');
+                body.classList.add('pingi-bounce');
+                bell.classList.remove('bell-idle');
+                bell.classList.add('bell-ringing');
+                showDingSparkle();
+                setSpeech(TAP_PHRASES[tapIndex % TAP_PHRASES.length]);
+                tapIndex++;
+                playSound('ding');
+                emotionTimer = setTimeout(resetMascotToDefault, 1800);
+            }
+        }
+
+        function onTapPingi() {
+            if (navigator.vibrate) navigator.vibrate(20);
+            triggerEmotion('tap');
+        }
+
+        // ============================================================
+        // 5. РЕНДЕРИНГ ИНТЕРФЕЙСА
+        // ============================================================
+        function render(keepSpeech = false) {
+            const data = DAYS_DATA[state.currentDay - 1];
+            const isCompleted = state.completedDays.includes(state.currentDay);
+
+            // Шапка
+            document.getElementById('header-time').textContent = state.pingTime;
+            document.getElementById('ping-time-input').value = state.pingTime;
+            document.getElementById('streak-count').textContent = `${state.completedDays.length} дн.`;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+            // Заголовок и теги карточки
+            document.getElementById('day-badge').textContent = `День ${data.day} из 7`;
+            document.getElementById('day-tag').textContent = data.tag;
+            document.getElementById('day-duration').textContent = data.duration;
+            document.getElementById('day-title').textContent = data.title;
+            document.getElementById('day-stop').textContent = data.stopCrane;
+
+            // Кнопка выполнения дня
+            const btn = document.getElementById('complete-day-btn');
+            if (isCompleted) {
+                btn.className = 'w-full py-3.5 rounded-2xl bg-mint/15 border border-mint/40 active:scale-[0.98] transition text-mint font-bold text-sm flex items-center justify-center gap-2';
+                btn.innerHTML = '<span>✓ День выполнен — можно отдыхать</span>';
+            } else {
+                btn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-mintDark to-mint hover:brightness-105 active:scale-[0.98] transition text-[#071A14] font-extrabold text-sm shadow-[0_8px_24px_rgba(94,242,192,0.28)] flex items-center justify-center gap-2';
+                btn.innerHTML = '<span>Выполнила день!</span><span>🎉</span>';
+            }
+
+            if (!keepSpeech) {
+                resetMascotToDefault();
+                if (isCompleted) {
+                    setSpeech(`День ${data.day} уже закрыт! Отдыхай спокойно до завтра ${state.pingTime} 🌙`);
+                } else {
+                    setSpeech(`Псст! У меня для тебя задачка на День ${data.day} 👇`);
+                }
+            }
+
+            renderChecklist(data);
+            closeAllAccordions();
+
+            // 1. Раскадровка
+            const sbWrap = document.getElementById('acc-storyboard-wrap');
+            if (data.storyboard) {
+                sbWrap.classList.remove('hidden');
+                document.getElementById('acc-storyboard-title').textContent = data.storyboard.title;
+                renderStoryboard(data.storyboard);
+            } else {
+                sbWrap.classList.add('hidden');
+            }
+
+            // 2. Промпты или Калькулятор
+            const toolsWrap = document.getElementById('acc-tools-wrap');
+            if (data.prompts) {
+                toolsWrap.classList.remove('hidden');
+                document.getElementById('acc-tools-icon').textContent = '✨';
+                document.getElementById('acc-tools-title').textContent = 'Что сгенерировать (Промпты)';
+                renderPrompts(data.prompts);
+            } else if (data.hasCalculator) {
+                toolsWrap.classList.remove('hidden');
+                document.getElementById('acc-tools-icon').textContent = '🧮';
+                document.getElementById('acc-tools-title').textContent = 'Калькулятор СП Китай';
+                renderCalculator();
+            } else {
+                toolsWrap.classList.add('hidden');
+            }
+
+            // 3. Готовые тексты
+            renderTexts(data.texts);
+
+            // 4. Рефлексия (День 7)
+            const refWrap = document.getElementById('reflection-wrap');
+            if (data.reflection) {
+                refWrap.classList.remove('hidden');
+                document.getElementById('reflection-list').innerHTML = data.reflection
+                    .map(q => `<li>${escapeHtml(q)}</li>`).join('');
+            } else {
+                refWrap.classList.add('hidden');
+            }
+
+            renderDaysNav();
+        }
+
+        function renderChecklist(data) {
+            const checked = state.checkedSteps[data.day] || [];
+            const total = data.steps.length;
+            const doneCount = checked.length;
+            const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+            document.getElementById('steps-progress-text').textContent = `Выполнено ${doneCount} из ${total}`;
+            document.getElementById('steps-percent').textContent = `${pct}%`;
+            document.getElementById('steps-progress-bar').style.width = `${pct}%`;
+
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = data.steps.map((step, idx) => {
+                const isChecked = checked.includes(idx);
+                return `
+                    <button onclick="toggleStep(${data.day}, ${idx})" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl border transition active:scale-[0.99] ${
+                        isChecked
+                            ? 'bg-mint/10 border-mint/30'
+                            : 'bg-[#11131A]/80 border-borderSubtle hover:border-white/15'
+                    }">
+                        <span class="mt-0.5 w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border transition ${
+                            isChecked
+                                ? 'bg-mint border-mint text-[#071A14]'
+                                : 'border-slate-500 bg-transparent'
+                        }">
+                            ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+                        </span>
+                        <span class="text-xs leading-relaxed ${isChecked ? 'text-slate-400 line-through' : 'text-slate-200'}">
+                            ${escapeHtml(step)}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderStoryboard(sb) {
+            const el = document.getElementById('content-storyboard');
+            let html = '';
+            if (sb.prepNote) {
+                html += `<p class="text-[11px] text-mint bg-mint/10 border border-mint/20 rounded-xl p-2.5 leading-relaxed">${escapeHtml(sb.prepNote)}</p>`;
+            }
+            if (sb.timeline) {
+                sb.timeline.forEach(item => {
+                    html += `
+                        <div class="rounded-xl bg-card border border-borderSubtle p-2.5 space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-mint/15 text-mint text-[10px] font-bold">${escapeHtml(item.sec)}</span>
+                            <p class="text-xs text-slate-300"><span class="text-slate-500 font-semibold">Кадр:</span> ${escapeHtml(item.frame)}</p>
+                            <p class="text-xs text-white font-medium"><span class="text-slate-500 font-semibold">Текст:</span> ${escapeHtml(item.screenText)}</p>
+                            <p class="text-xs text-mint/90"><span class="text-slate-500 font-semibold">Голос:</span> ${escapeHtml(item.voice)}</p>
+                        </div>
+                    `;
+                });
+            }
+            if (sb.slides) {
+                sb.slides.forEach(s => {
+                    html += `
+                        <div class="rounded-xl bg-card border border-borderSubtle p-2.5">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-mint/15 text-mint text-[10px] font-bold mb-1">${escapeHtml(s.num)}</span>
+                            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(s.text)}</p>
+                        </div>
+                    `;
+                });
+            }
+            if (sb.capcut) {
+                html += `
+                    <div class="rounded-xl bg-beak/10 border border-beak/25 p-2.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-beak mb-0.5">✂️ Сборка в CapCut</p>
+                        <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(sb.capcut)}</p>
+                    </div>
+                `;
+            }
+            el.innerHTML = html;
+        }
+
+        function renderPrompts(prompts) {
+            const el = document.getElementById('content-tools');
+            el.innerHTML = prompts.map((p, idx) => `
+                <div class="rounded-xl bg-card border border-borderSubtle p-3">
+                    <span class="block text-xs font-bold text-mint mb-1.5">${escapeHtml(p.label)}</span>
+                    <p class="text-[11px] text-slate-300 leading-relaxed font-mono bg-[#11131A] rounded-xl p-2.5 border border-borderSubtle select-text mb-2.5">${escapeHtml(p.content)}</p>
+                    <button onclick="copyTextByRef('prompt', ${idx}, this)" class="w-full py-2 rounded-xl bg-mint/15 hover:bg-mint/25 border border-mint/30 active:scale-[0.98] transition text-xs font-bold text-mint">
+                        Копировать промпт
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderCalculator() {
+            const el = document.getElementById('content-tools');
+            el.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Цена (¥)</label>
+                            <input id="calc-yuan" type="number" min="0" step="1" value="${state.calc.yuan}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Курс ₽/¥</label>
+                            <input id="calc-rate" type="number" min="0" step="0.1" value="${state.calc.rate}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Комиссия %</label>
+                            <input id="calc-comm" type="number" min="0" step="1" value="${state.calc.comm}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-mint focus:outline-none focus:border-mint">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Вес товара (кг)</label>
+                            <input id="calc-weight" type="number" min="0" step="0.1" value="${state.calc.weight}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Карго (₽/кг)</label>
+                            <input id="calc-cargo" type="number" min="0" step="10" value="${state.calc.cargo}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl bg-card border border-mint/25 p-3 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Цена в посте для клиента:</span>
+                            <span id="calc-client-price" class="text-sm font-extrabold text-white">0 ₽</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Ориентир доставки карго:</span>
+                            <span id="calc-delivery" class="text-xs font-bold text-beak">~0 ₽</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-borderSubtle">
+                            <span class="text-xs text-slate-300 font-medium">Твоя чистая прибыль с 1 шт:</span>
+                            <span id="calc-profit" class="text-sm font-extrabold text-mint">+0 ₽</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            recalcSP();
+        }
+
+        function recalcSP() {
+            const yuan = parseFloat(document.getElementById('calc-yuan')?.value) || 0;
+            const rate = parseFloat(document.getElementById('calc-rate')?.value) || 0;
+            const comm = parseFloat(document.getElementById('calc-comm')?.value) || 0;
+            const weight = parseFloat(document.getElementById('calc-weight')?.value) || 0;
+            const cargo = parseFloat(document.getElementById('calc-cargo')?.value) || 0;
+
+            state.calc = { yuan, rate, comm, weight, cargo };
+            saveState();
+
+            const baseRub = yuan * rate;
+            const profit = Math.round(baseRub * (comm / 100));
+            const clientPrice = Math.round(baseRub + profit);
+            const delivery = Math.round(weight * cargo);
+
+            const pEl = document.getElementById('calc-client-price');
+            const dEl = document.getElementById('calc-delivery');
+            const prEl = document.getElementById('calc-profit');
+            if (pEl) pEl.textContent = `${clientPrice.toLocaleString('ru-RU')} ₽`;
+            if (dEl) dEl.textContent = `~${delivery.toLocaleString('ru-RU')} ₽`;
+            if (prEl) prEl.textContent = `+${profit.toLocaleString('ru-RU')} ₽`;
+        }
+
+        function renderTexts(texts) {
+            const el = document.getElementById('content-texts');
+            el.innerHTML = texts.map((t, idx) => `
+                <div class="rounded-xl bg-card border border-borderSubtle p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-bold text-white">${escapeHtml(t.label)}</span>
+                        <button onclick="copyTextByRef('text', ${idx}, this)" class="px-2.5 py-1 rounded-lg bg-[#11131A] border border-borderSubtle hover:border-mint/50 active:scale-95 transition text-[11px] font-semibold text-mint shrink-0">
+                            Копировать
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line select-text">${escapeHtml(t.content)}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderDaysNav() {
+            const nav = document.getElementById('days-nav');
+            nav.innerHTML = DAYS_DATA.map(d => {
+                const isActive = d.day === state.currentDay;
+                const isDone = state.completedDays.includes(d.day);
+
+                let cls = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl border transition active:scale-95 ';
+                if (isActive) {
+                    cls += 'bg-mint/15 border-mint text-mint font-extrabold';
+                } else if (isDone) {
+                    cls += 'bg-card border-mint/30 text-mintDark font-bold';
+                } else {
+                    cls += 'bg-card border-borderSubtle text-slate-400 hover:text-slate-200';
+                }
+
+                return `
+                    <button onclick="selectDay(${d.day})" class="${cls}">
+                        <span class="text-[11px] leading-none">${d.day}</span>
+                        <span class="text-[9px] mt-0.5 leading-none">${isDone ? '✓' : '•'}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 6. ИНТЕРАКТИВНЫЕ ДЕЙСТВИЯ
+        // ============================================================
+        function selectDay(dayNum) {
+            state.currentDay = dayNum;
+            saveState();
+            render(false);
+            document.getElementById('main-scroll').scrollTop = 0;
+        }
+
+        function toggleStep(dayNum, stepIdx) {
+            if (!state.checkedSteps[dayNum]) state.checkedSteps[dayNum] = [];
+            const arr = state.checkedSteps[dayNum];
+            const pos = arr.indexOf(stepIdx);
+            if (pos === -1) {
+                arr.push(stepIdx);
+                triggerEmotion('cheer');
+            } else {
+                arr.splice(pos, 1);
+            }
+            saveState();
+            renderChecklist(DAYS_DATA[dayNum - 1]);
+        }
+
+        function toggleCompleteDay() {
+            const isDone = state.completedDays.includes(state.currentDay);
+            if (isDone) {
+                state.completedDays = state.completedDays.filter(d => d !== state.currentDay);
+                saveState();
+                render(false);
+            } else {
+                state.completedDays.push(state.currentDay);
+                const total = DAYS_DATA[state.currentDay - 1].steps.length;
+                state.checkedSteps[state.currentDay] = Array.from({ length: total }, (_, i) => i);
+                saveState();
+                render(true);
+                triggerEmotion('dance');
+                document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleAccordion(name) {
+            const body = document.getElementById(`body-${name}`);
+            const chev = document.getElementById(`chev-${name}`);
+            const isOpen = body.classList.contains('open');
+            body.classList.toggle('open', !isOpen);
+            chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function closeAllAccordions() {
+            ['storyboard', 'tools', 'texts'].forEach(name => {
+                const body = document.getElementById(`body-${name}`);
+                const chev = document.getElementById(`chev-${name}`);
+                if (body) body.classList.remove('open');
+                if (chev) chev.style.transform = 'rotate(0deg)';
+            });
+        }
+
+        function copyTextByRef(type, idx, btnEl) {
+            const data = DAYS_DATA[state.currentDay - 1];
+            const text = type === 'prompt' ? data.prompts[idx].content : data.texts[idx].content;
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+
+            const orig = btnEl.textContent;
+            btnEl.textContent = '✓ Скопировано';
+            showToast();
+            setTimeout(() => { btnEl.textContent = orig; }, 1600);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+        }
+
+        // ============================================================
+        // 7. НАСТРОЙКИ, ЗВУК И PUSH-УВЕДОМЛЕНИЕ
+        // ============================================================
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (state.soundEnabled) playSound('pop');
+        }
+
+        function openSettings() {
+            resetConfirmMode = false;
+            document.getElementById('reset-btn').textContent = 'Сбросить весь прогресс';
+            document.getElementById('settings-sheet').classList.add('open');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-sheet').classList.remove('open');
+        }
+
+        function closeSettingsBackdrop(e) {
+            if (e.target.id === 'settings-sheet') closeSettings();
+        }
+
+        function updatePingTime(val) {
+            if (!val) return;
+            state.pingTime = val;
+            saveState();
+            document.getElementById('header-time').textContent = val;
+        }
+
+        function triggerTestPush() {
+            closeSettings();
+            const data = DAYS_DATA[state.currentDay - 1];
+            document.getElementById('push-meta').textContent = `${state.pingTime} • МСК+2 • День ${data.day}`;
+            document.getElementById('push-body').textContent = data.title;
+
+            const banner = document.getElementById('push-banner');
+            banner.classList.add('show');
+            triggerEmotion('ring');
+            if (navigator.vibrate) navigator.vibrate([25, 40, 25]);
+
+            clearTimeout(pushTimer);
+            pushTimer = setTimeout(hidePushBanner, 4500);
+        }
+
+        function hidePushBanner() {
+            document.getElementById('push-banner').classList.remove('show');
+        }
+
+        function handleResetProgress() {
+            const btn = document.getElementById('reset-btn');
+            if (!resetConfirmMode) {
+                resetConfirmMode = true;
+                btn.textContent = 'Нажми еще раз для подтверждения';
+                return;
+            }
+            state.currentDay = 1;
+            state.completedDays = [];
+            state.checkedSteps = {};
+            saveState();
+            closeSettings();
+            render(false);
+        }
+
+        // ============================================================
+        // 8. WEB AUDIO API (СИНТЕТИЧЕСКИЙ КОЛОКОЛЬЧИК) + КОНФЕТТИ
+        // ============================================================
+        function playSound(kind) {
+            if (!state.soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const notes = {
+                    ding: [1046.5, 1318.5],
+                    pop: [523.25, 659.25],
+                    chime: [659.25, 880],
+                    victory: [523.25, 659.25, 783.99, 1046.5]
+                }[kind] || [880];
+
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = kind === 'ding' ? 'triangle' : 'sine';
+                    const t = now + i * 0.08;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.065, t + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.35);
+                });
+            } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId = null;
+
+        function resizeCanvas() {
+            const rect = document.getElementById('app').getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        function launchConfetti() {
+            resizeCanvas();
+            const colors = ['#5EF2C0', '#34D399', '#FF9F43', '#FFF8EE', '#818CF8'];
+            particles = [];
+            for (let i = 0; i < 75; i++) {
+                particles.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 100,
+                    y: canvas.height * 0.35,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: -(Math.random() * 9 + 4),
+                    size: Math.random() * 5 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    alpha: 1
+                });
+            }
+            if (animId) cancelAnimationFrame(animId);
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let alive = false;
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.28;
+                p.rot += p.vRot;
+                p.alpha -= 0.012;
+                if (p.alpha > 0) {
+                    alive = true;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    ctx.restore();
+                }
+            });
+            if (alive) {
+                animId = requestAnimationFrame(animateConfetti);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            loadState();
+            resizeCanvas();
+            render(false);
+        };
+    </script>
+</body>
+</html>
