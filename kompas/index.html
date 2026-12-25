@@ -1,15 +1,18 @@
 <!DOCTYPE html>
+<!-- GitHub path: kompas/index.html -->
 <html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0b0f17">
+    <meta name="theme-color" content="#0b1120">
     <link rel="apple-touch-icon" href="icon.jpg">
-    <link rel="icon" type="image/jpeg" href="icon.jpg">
-    <title>Компас — личный план</title>
+    <title>Компас — личный планировщик</title>
     <style>
+        /* ============================================================
+           DESIGN TOKENS & THEME VARIABLES
+           ============================================================ */
         :root {
             --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
             --bg: #f1f5f9;
@@ -22,61 +25,88 @@
             --accent: #0284c7;
             --accent-bright: #0ea5e9;
             --accent-soft: rgba(14, 165, 233, 0.12);
-            --accent-border: rgba(14, 165, 233, 0.36);
+            --accent-border: rgba(14, 165, 233, 0.35);
+            --emerald: #059669;
+            --emerald-bright: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.13);
             --amber: #d97706;
             --amber-soft: rgba(245, 158, 11, 0.14);
-            --emerald: #059669;
-            --emerald-soft: rgba(16, 185, 129, 0.13);
             --rose: #e11d48;
             --rose-soft: rgba(225, 29, 72, 0.12);
-            --radius-xl: 20px;
-            --radius-lg: 16px;
+            --purple: #7c3aed;
+            --purple-soft: rgba(124, 58, 237, 0.12);
+            --radius-xl: 22px;
+            --radius-lg: 18px;
             --radius-md: 12px;
             --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
         }
 
         [data-theme="dark"] {
-            --bg: #0b0f17;
-            --card: #121824;
-            --card-soft: #1a2233;
+            --bg: #0b1120;
+            --card: #111827;
+            --card-soft: #1a2234;
             --text: #f1f5f9;
             --text-muted: #94a3b8;
-            --border: rgba(148, 163, 184, 0.14);
+            --border: rgba(148, 163, 184, 0.15);
             --border-strong: rgba(148, 163, 184, 0.28);
             --accent: #38bdf8;
-            --accent-bright: #38bdf8;
-            --accent-soft: rgba(56, 189, 248, 0.13);
-            --accent-border: rgba(56, 189, 248, 0.36);
+            --accent-bright: #0ea5e9;
+            --accent-soft: rgba(56, 189, 248, 0.14);
+            --accent-border: rgba(56, 189, 248, 0.35);
+            --emerald: #34d399;
+            --emerald-bright: #10b981;
+            --emerald-soft: rgba(52, 211, 153, 0.14);
             --amber: #fbbf24;
             --amber-soft: rgba(251, 191, 36, 0.15);
-            --emerald: #34d399;
-            --emerald-soft: rgba(52, 211, 153, 0.14);
             --rose: #fb7185;
             --rose-soft: rgba(251, 113, 133, 0.15);
-            --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+            --purple: #a78bfa;
+            --purple-soft: rgba(167, 139, 250, 0.16);
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        html, body { max-width: 100%; overflow-x: hidden; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: var(--font);
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            line-height: 1.44;
+            line-height: 1.42;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
         }
 
         .app-shell {
             width: 100%;
             max-width: 480px;
             margin: 0 auto;
-            padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(40px + env(safe-area-inset-bottom, 0px));
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(38px + env(safe-area-inset-bottom, 0px));
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
 
-        /* HEADER */
+        /* ============================================================
+           1. HERO HEADER & ANIMATED NINJA TURTLE
+           ============================================================ */
         .hero-card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -85,90 +115,154 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            overflow: visible;
             box-shadow: var(--shadow);
+            overflow: visible;
         }
+
         [data-theme="dark"] .hero-card {
-            background: linear-gradient(155deg, #162235 0%, #0f1624 100%);
+            background: linear-gradient(155deg, #162333 0%, #111827 100%);
         }
+
         .hero-main-row {
             display: flex;
             align-items: center;
             gap: 10px;
             overflow: visible;
         }
+
         .turtle-wrap {
-            width: 104px;
+            width: 106px;
             height: 118px;
             flex-shrink: 0;
-            overflow: visible;
             cursor: pointer;
             user-select: none;
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: visible;
         }
+
         .turtle-svg {
-            width: 104px;
+            width: 106px;
             height: 118px;
             overflow: visible;
             display: block;
         }
+
         @keyframes turtleBreathe {
             0%, 100% { transform: scale(1, 1) translateY(0px); }
-            50% { transform: scale(1.028, 0.975) translateY(2px); }
+            50% { transform: scale(1.025, 0.975) translateY(2px); }
         }
-        .turtle-breathe { transform-origin: 110px 215px; animation: turtleBreathe 3.2s ease-in-out infinite; }
+        .turtle-breathe {
+            transform-origin: 110px 210px;
+            animation: turtleBreathe 3.2s ease-in-out infinite;
+        }
+
         @keyframes turtleHop {
             0% { transform: translateY(0px) scale(1, 1); }
-            32% { transform: translateY(-15px) scale(0.95, 1.05); }
+            30% { transform: translateY(-14px) scale(0.95, 1.05); }
             62% { transform: translateY(2px) scale(1.05, 0.94); }
-            85% { transform: translateY(-4px) scale(0.99, 1.02); }
             100% { transform: translateY(0px) scale(1, 1); }
         }
-        .turtle-hop { transform-origin: 110px 215px; animation: turtleHop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        @keyframes turtleSpin {
-            0% { transform: translateY(0px) rotate(0deg); }
-            35% { transform: translateY(-14px) rotate(-12deg); }
-            65% { transform: translateY(-12px) rotate(12deg); }
-            100% { transform: translateY(0px) rotate(0deg); }
+        .turtle-hop {
+            transform-origin: 110px 210px;
+            animation: turtleHop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .turtle-spin { transform-origin: 110px 175px; animation: turtleSpin 0.72s ease-in-out 2; }
-        @keyframes bandanaWave {
-            0%, 100% { transform: rotate(-4deg); }
+
+        @keyframes turtleSpin {
+            0% { transform: rotate(0deg) translateY(0px); }
+            25% { transform: rotate(-14deg) translateY(-10px); }
+            55% { transform: rotate(370deg) translateY(-14px); }
+            85% { transform: rotate(355deg) translateY(2px); }
+            100% { transform: rotate(360deg) translateY(0px); }
+        }
+        .turtle-spin {
+            transform-origin: 110px 140px;
+            animation: turtleSpin 0.9s ease-in-out;
+        }
+
+        @keyframes ribbonWave {
+            0%, 100% { transform: rotate(0deg); }
             50% { transform: rotate(9deg); }
         }
-        #tmnt-tails { transform-origin: 158px 94px; animation: bandanaWave 2.4s ease-in-out infinite; }
-        @keyframes armIdleL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(5deg); } }
-        @keyframes armIdleR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-5deg); } }
-        #tmnt-arm-l { transform-origin: 68px 150px; animation: armIdleL 3.2s ease-in-out infinite; }
-        #tmnt-arm-r { transform-origin: 152px 150px; animation: armIdleR 3.2s ease-in-out infinite; }
-        @keyframes armNinjaWave {
-            0%, 100% { transform: rotate(0deg); }
-            30% { transform: rotate(-32deg); }
-            60% { transform: rotate(10deg); }
-            82% { transform: rotate(-20deg); }
+        #bandana-tails {
+            transform-origin: 158px 104px;
+            animation: ribbonWave 2.4s ease-in-out infinite;
         }
-        .arm-wave { animation: armNinjaWave 0.6s ease-in-out !important; }
-        @keyframes eyeBlink {
+
+        @keyframes armWave {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-7deg); }
+        }
+        #arm-right {
+            transform-origin: 154px 160px;
+            animation: armWave 3.2s ease-in-out infinite;
+        }
+
+        @keyframes turtleBlink {
             0%, 91%, 100% { transform: scaleY(1); }
             95% { transform: scaleY(0.08); }
         }
-        .tmnt-eyes { transform-origin: 110px 96px; animation: eyeBlink 4.1s infinite; }
+        .turtle-eyes {
+            transform-origin: 110px 102px;
+            animation: turtleBlink 4.4s infinite;
+        }
 
         .hero-right {
             flex: 1;
             min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
         }
+
         .hero-meta-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 6px;
         }
+
+        .day-pill {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--emerald);
+            background: var(--emerald-soft);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .eff-pill {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--amber);
+            background: var(--amber-soft);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: var(--font);
+        }
+
+        .icon-btn {
+            min-width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text);
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .icon-btn:active { transform: scale(0.92); }
+
         .speech-bubble {
             position: relative;
             background: var(--card-soft);
@@ -177,20 +271,20 @@
             padding: 9px 11px;
             cursor: pointer;
         }
-        [data-theme="dark"] .speech-bubble { background: #0c1322; }
+
         .speech-bubble::before {
             content: "";
             position: absolute;
             left: -6px;
             top: 20px;
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             background: var(--card-soft);
             border-left: 1px solid var(--accent-border);
             border-bottom: 1px solid var(--accent-border);
             transform: rotate(45deg);
         }
-        [data-theme="dark"] .speech-bubble::before { background: #0c1322; }
+
         .speech-head {
             display: flex;
             align-items: center;
@@ -198,448 +292,733 @@
             gap: 6px;
             margin-bottom: 3px;
         }
+
         .speech-label {
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 800;
             letter-spacing: 0.05em;
-            color: var(--emerald);
+            color: var(--accent);
             text-transform: uppercase;
         }
-        .speech-text { font-size: 12.5px; font-weight: 700; line-height: 1.36; }
 
-        .turtle-controls {
+        .speech-text {
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.36;
+        }
+
+        .hero-actions {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 6px;
             flex-wrap: wrap;
         }
-        .bandana-dots { display: flex; align-items: center; gap: 5px; }
-        .b-dot {
-            width: 24px; height: 24px; border-radius: 50%;
-            border: 2px solid transparent; cursor: pointer;
-            transition: transform 0.15s ease;
+
+        .bandana-picker {
+            display: flex;
+            gap: 5px;
+            align-items: center;
         }
-        .b-dot.active { border-color: #ffffff; transform: scale(1.12); box-shadow: 0 0 8px rgba(255,255,255,0.45); }
-        .emo-row { display: flex; gap: 5px; flex: 1; justify-content: flex-end; }
+
+        .bandana-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+        .bandana-dot.active {
+            border-color: var(--text);
+            transform: scale(1.1);
+        }
+
         .emo-btn {
             border: 1px solid var(--border);
             background: var(--card-soft);
             color: var(--text);
             font-family: var(--font);
-            font-size: 11px;
-            font-weight: 700;
-            min-height: 34px;
-            padding: 5px 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            min-height: 36px;
+            padding: 6px 10px;
             border-radius: 10px;
             cursor: pointer;
             white-space: nowrap;
         }
-        .emo-btn:active { transform: scale(0.95); }
 
-        .pill {
-            font-size: 11px; font-weight: 800;
-            color: var(--accent); background: var(--accent-soft);
-            border: 1px solid var(--accent-border);
-            padding: 4px 9px; border-radius: 999px; white-space: nowrap;
-        }
-
-        .icon-btn {
-            min-width: 36px; height: 36px; border-radius: 10px;
-            border: 1px solid var(--border); background: var(--card-soft);
-            color: var(--text); font-size: 15px;
-            display: inline-flex; align-items: center; justify-content: center;
-            cursor: pointer; flex-shrink: 0;
-        }
-        .icon-btn:active { transform: scale(0.93); }
-
-        /* TABS */
+        /* ============================================================
+           2. 4-TAB NAVIGATION
+           ============================================================ */
         .tabs-bar {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 15px; padding: 4px; box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 4px;
+            box-shadow: var(--shadow);
         }
+
         .tab-btn {
-            border: none; background: transparent; color: var(--text-muted);
-            font-family: var(--font); font-size: 11.5px; font-weight: 800;
-            min-height: 44px; padding: 8px 2px; border-radius: 11px; cursor: pointer;
-            transition: all 0.18s ease; white-space: nowrap;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 800;
+            min-height: 44px;
+            padding: 8px 2px;
+            border-radius: 12px;
+            cursor: pointer;
+            white-space: nowrap;
         }
+
         .tab-btn.active {
-            background: var(--accent-bright); color: #082f49;
-            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
+            background: var(--accent-bright);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
         }
+
         .tab-panel { display: none; flex-direction: column; gap: 12px; }
         .tab-panel.active { display: flex; }
 
-        /* TANKS PROJECT ROADMAP */
-        .tanks-stage-title {
-            font-size: 11.5px; font-weight: 800; text-transform: uppercase;
-            letter-spacing: 0.03em; color: var(--emerald); margin: 8px 0 4px;
-        }
-        .tanks-step {
-            display: flex; align-items: flex-start; gap: 9px;
-            padding: 9px 10px; background: var(--card-soft);
-            border: 1px solid var(--border); border-radius: 12px;
-        }
-        .tanks-step.done { opacity: 0.56; }
-        .tanks-step.done .ts-title { text-decoration: line-through; }
-        .ts-badge {
-            display: inline-block; font-size: 10px; font-weight: 800;
-            padding: 1px 6px; border-radius: 6px; margin-right: 5px;
-            background: var(--amber-soft); color: var(--amber);
-        }
-        .idea-box {
-            background: var(--card-soft); border: 1px dashed var(--accent-border);
-            border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45;
-        }
-
-        /* COMMON CARDS & CONTROLS */
+        /* ============================================================
+           COMMON CARDS & BUTTONS
+           ============================================================ */
         .card {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow);
-            display: flex; flex-direction: column; gap: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
-        .section-head {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        }
-        .section-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
 
-        .btn-primary {
-            width: 100%; min-height: 46px; padding: 12px 16px; border-radius: 13px; border: none;
-            background: linear-gradient(135deg, #38bdf8, #0284c7); color: #082f49;
-            font-family: var(--font); font-size: 14px; font-weight: 800; cursor: pointer;
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
-        .btn-accent {
-            min-height: 40px; padding: 8px 13px; border-radius: 11px;
-            border: 1px solid var(--accent-border); background: var(--accent-soft);
-            color: var(--accent); font-family: var(--font); font-size: 12.5px; font-weight: 800;
-            cursor: pointer; white-space: nowrap;
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
         }
-        .btn-outline {
-            width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 13px;
-            border: 1px dashed var(--border-strong); background: transparent;
-            color: var(--text); font-family: var(--font); font-size: 13.5px; font-weight: 700; cursor: pointer;
-        }
-        .btn-sm {
-            min-height: 36px; padding: 7px 11px; border-radius: 10px;
-            border: 1px solid var(--border-strong); background: var(--card-soft);
-            color: var(--text); font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer;
-        }
-        .btn-danger {
-            min-height: 40px; padding: 8px 12px; border-radius: 10px;
-            border: 1px solid rgba(225, 29, 72, 0.35); background: var(--rose-soft);
-            color: var(--rose); font-family: var(--font); font-size: 12.5px; font-weight: 700; cursor: pointer;
-        }
+
         .field { display: flex; flex-direction: column; gap: 4px; }
         .field label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
-        .input {
-            width: 100%; min-height: 42px; padding: 9px 11px; border-radius: 11px;
-            border: 1px solid var(--border-strong); background: var(--card-soft);
-            color: var(--text); font-family: var(--font); font-size: 14px; outline: none;
-        }
-        .input:focus { border-color: var(--accent-bright); }
 
-        /* ASTRO CARD */
-        .astro-card {
-            background: linear-gradient(155deg, rgba(14, 165, 233, 0.12) 0%, rgba(251, 191, 36, 0.06) 100%);
+        .input {
+            width: 100%;
+            min-width: 0;
+            min-height: 42px;
+            padding: 9px 11px;
+            border-radius: 11px;
+            border: 1px solid var(--border-strong);
+            background: var(--card-soft);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 14px;
+            outline: none;
+        }
+        .input:focus { border-color: var(--accent); }
+
+        .btn-primary {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: #ffffff;
+            font-family: var(--font);
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+        }
+
+        .btn-accent {
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 11px;
             border: 1px solid var(--accent-border);
-            border-radius: var(--radius-lg); padding: 14px;
-            display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-family: var(--font);
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
         }
-        [data-theme="dark"] .astro-card {
-            background: linear-gradient(155deg, #132238 0%, #111827 75%);
+
+        .btn-outline {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1px dashed var(--border-strong);
+            background: transparent;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
         }
+
+        .btn-danger {
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(225, 29, 72, 0.35);
+            background: var(--rose-soft);
+            color: var(--rose);
+            font-family: var(--font);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .del-btn {
+            min-width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .chip-btn {
+            min-height: 34px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            background: var(--card-soft);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .chip-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ============================================================
+           ASTROLOGY CARD
+           ============================================================ */
+        .astro-card {
+            background: linear-gradient(155deg, rgba(14, 165, 233, 0.14) 0%, rgba(16, 185, 129, 0.08) 100%);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
         .astro-toggle {
-            display: inline-flex; background: rgba(15, 23, 42, 0.25);
-            border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px;
+            display: inline-flex;
+            background: rgba(15, 23, 42, 0.25);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 3px;
         }
         .astro-tbtn {
-            border: none; background: transparent; color: var(--text-muted);
-            font-family: var(--font); font-size: 11.5px; font-weight: 800;
-            padding: 5px 10px; border-radius: 7px; cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 7px;
+            cursor: pointer;
         }
-        .astro-tbtn.active { background: var(--accent-bright); color: #082f49; }
+        .astro-tbtn.active { background: var(--accent-bright); color: #ffffff; }
+
         .astro-pills { display: flex; flex-wrap: wrap; gap: 6px; }
         .astro-pill {
-            font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-            background: var(--card-soft); border: 1px solid var(--border);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--text);
         }
+
         .astro-summary {
-            background: rgba(15, 23, 42, 0.2); border: 1px solid var(--accent-border);
-            border-radius: 12px; padding: 10px 12px; font-size: 13px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 13px;
+            line-height: 1.44;
         }
+
         .astro-deep { display: none; flex-direction: column; gap: 8px; }
         .astro-deep.open { display: flex; }
-        .astro-block {
-            background: var(--card-soft); border: 1px solid var(--border);
-            border-radius: 11px; padding: 9px 11px; font-size: 12.5px;
-        }
-        .astro-block-title { font-size: 12px; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
 
-        /* FOCUS TIMER */
+        .astro-block {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 11px;
+            font-size: 12.5px;
+            line-height: 1.44;
+        }
+        .astro-block-title { font-size: 12px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+
+        /* ============================================================
+           FOCUS TIMER & HABITS
+           ============================================================ */
         .focus-display {
-            font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums;
-            letter-spacing: 0.03em; color: var(--accent); text-align: center;
+            font-size: 38px;
+            font-weight: 900;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+            color: var(--emerald);
             padding: 6px 0;
         }
-        .focus-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-        .chip-btn {
-            min-height: 34px; padding: 6px 10px; border-radius: 999px;
-            border: 1px solid var(--border-strong); background: var(--card-soft);
-            color: var(--text); font-family: var(--font); font-size: 11.5px; font-weight: 700; cursor: pointer;
-        }
-        .chip-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-        /* HABITS */
-        .habits-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .habits-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
         .habit-btn {
-            display: flex; flex-direction: column; align-items: center; gap: 5px;
-            min-height: 68px; background: var(--card); border: 1px solid var(--border);
-            border-radius: 15px; padding: 9px 4px; cursor: pointer;
-            color: var(--text-muted); font-family: var(--font); box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            min-height: 68px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 9px 4px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-family: var(--font);
+            box-shadow: var(--shadow);
         }
-        .habit-icon {
-            width: 34px; height: 34px; border-radius: 50%; background: var(--card-soft);
-            display: flex; align-items: center; justify-content: center; font-size: 17px;
+        .habit-btn .habit-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--card-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
         }
-        .habit-label { font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+        .habit-btn .habit-label { font-size: 10.5px; font-weight: 700; white-space: nowrap; }
         .habit-btn.active { border-color: var(--emerald); color: var(--emerald); }
         .habit-btn.active .habit-icon { background: var(--emerald-soft); }
 
-        /* SCHEDULE BLOCKS */
-        .block-card {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--radius-lg); padding: 12px 14px;
-            display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow);
+        /* ============================================================
+           SHARED TASKS & SCHEDULE
+           ============================================================ */
+        .shared-item {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 10px 11px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
         }
-        .block-header {
-            display: flex; align-items: center; justify-content: space-between;
-            padding-bottom: 6px; border-bottom: 1px solid var(--border);
+        .shared-item.incoming { border-color: var(--accent-border); background: var(--accent-soft); }
+        .shared-status {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
         }
-        .block-title { font-size: 14px; font-weight: 800; }
-        .block-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        .shared-status.pending { background: var(--amber-soft); color: var(--amber); }
+        .shared-status.accepted { background: var(--emerald-soft); color: var(--emerald); }
+        .shared-status.declined { background: var(--rose-soft); color: var(--rose); }
 
-        .task-list { display: flex; flex-direction: column; gap: 6px; }
         .task-item {
-            display: flex; align-items: center; gap: 9px;
-            padding: 9px 10px; background: var(--card-soft);
-            border: 1px solid var(--border); border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
         }
-        .task-item.done { opacity: 0.55; }
+        .task-item.done { opacity: 0.56; }
         .task-item.done .task-text { text-decoration: line-through; }
+
         .task-check {
-            width: 24px; height: 24px; border-radius: 7px;
-            border: 2px solid var(--border-strong); background: transparent;
-            color: #082f49; display: flex; align-items: center; justify-content: center;
-            font-size: 13px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: 2px solid var(--border-strong);
+            background: transparent;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
         }
-        .task-check.checked { background: var(--emerald); border-color: var(--emerald); }
+        .task-check.checked {
+            background: var(--emerald-bright);
+            border-color: var(--emerald-bright);
+            color: #042f2e;
+        }
+
         .time-pill {
-            font-size: 11.5px; font-weight: 700; color: var(--accent);
-            background: var(--accent-soft); padding: 3px 7px; border-radius: 7px; flex-shrink: 0;
-        }
-        .task-text { flex: 1; font-size: 13px; font-weight: 500; min-width: 0; }
-        .edit-btn, .del-btn {
-            width: 30px; height: 30px; border-radius: 8px; border: none;
-            background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 3px 7px;
+            border-radius: 7px;
+            flex-shrink: 0;
         }
 
-        /* HYPOTHESIS / EXPLORE CARDS */
+        .task-text { flex: 1; font-size: 13px; font-weight: 600; min-width: 0; }
+
+        .status-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 6px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        .status-tag.ontime { background: var(--emerald-soft); color: var(--emerald); }
+        .status-tag.late { background: var(--amber-soft); color: var(--amber); }
+        .status-tag.overdue { background: var(--rose-soft); color: var(--rose); }
+
+        /* ============================================================
+           TANKS, HYPOTHESES, EFFICIENCY & 100 DAYS
+           ============================================================ */
+        .topic-box {
+            background: var(--card-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: 13px;
+            padding: 11px 12px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
         .hyp-card {
-            background: var(--card-soft); border: 1px solid var(--border);
-            border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
         }
-        .hyp-card.active-test { border-color: var(--accent-border); background: var(--accent-soft); }
-        .hyp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
         .hyp-badge {
-            font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-            background: var(--card); border: 1px solid var(--border); white-space: nowrap;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            color: var(--text-muted);
         }
-        .hyp-badge.testing { background: var(--amber-soft); color: var(--amber); border-color: rgba(251,191,36,0.35); }
-        .hyp-badge.liked { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(52,211,153,0.35); }
+        .hyp-badge.testing { background: var(--amber-soft); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+        .hyp-badge.liked { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
 
-        /* 100 DAYS & GOALS */
-        .grid-100 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+        .eff-hero {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(145deg, var(--accent-soft), var(--emerald-soft));
+            border: 1px solid var(--accent-border);
+            border-radius: 16px;
+            padding: 12px 13px;
+        }
+        .eff-ring {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--card);
+            border: 4px solid var(--emerald);
+        }
+        .eff-ring-num { font-size: 20px; font-weight: 900; line-height: 1; color: var(--emerald); }
+        .eff-ring-sub { font-size: 9.5px; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .res-tile {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 9px 10px;
+        }
+        .res-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+        .res-val { font-size: 15.5px; font-weight: 800; margin-top: 2px; }
+
+        .eff-tab-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 9px 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .grid-100 {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+        }
         .day-cell {
-            aspect-ratio: 1; border-radius: 7px; border: 1px solid var(--border);
-            background: var(--card-soft); color: var(--text-muted);
-            font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer;
+            aspect-ratio: 1;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
         }
-        .day-cell.done { background: var(--accent-bright); border-color: var(--accent-bright); color: #082f49; }
+        .day-cell.done {
+            background: var(--emerald-bright);
+            border-color: var(--emerald-bright);
+            color: #042f2e;
+        }
 
-        .goal-card {
-            background: var(--card-soft); border: 1px solid var(--border);
-            border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 7px;
-        }
-        .progress-track {
-            width: 100%; height: 9px; background: var(--card);
-            border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
-        }
-        .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-bright), var(--emerald)); transition: width 0.25s ease; }
-
-        /* MODALS & TOAST */
+        /* ============================================================
+           MODALS & TOAST
+           ============================================================ */
         .modal-backdrop {
-            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
-            backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
-            padding: 16px; z-index: 1000;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
         }
         .modal-backdrop.open { display: flex; }
         .modal-box {
-            width: 100%; max-width: 400px; background: var(--card);
-            border: 1px solid var(--border-strong); border-radius: 18px;
-            padding: 18px; display: flex; flex-direction: column; gap: 12px;
+            width: 100%;
+            max-width: 400px;
+            background: var(--card);
+            border: 1px solid var(--border-strong);
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
         }
         .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
 
         .toast {
-            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
-            background: #0f172a; color: #fff; border: 1px solid var(--accent-border);
-            padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
-            opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 2000; white-space: nowrap;
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid var(--accent-border);
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 2000;
+            white-space: nowrap;
         }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
+    <canvas id="confetti-canvas"></canvas>
+
     <div class="app-shell">
+        <!-- ============================================================
+             1. HERO HEADER WITH ANIMATED NINJA TURTLE
+             ============================================================ -->
         <header class="hero-card">
             <div class="hero-main-row">
                 <div class="turtle-wrap" onclick="tapTurtle()" title="Нажми на Черепашку!">
-                    <svg class="turtle-svg" viewBox="0 0 220 245" xmlns="http://www.w3.org/2000/svg">
+                    <svg class="turtle-svg" viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <radialGradient id="skinGrad" cx="38%" cy="30%" r="70%">
-                                <stop offset="0%" stop-color="#86efac"/>
-                                <stop offset="55%" stop-color="#22c55e"/>
+                                <stop offset="0%" stop-color="#6ee7b7"/>
+                                <stop offset="50%" stop-color="#22c55e"/>
                                 <stop offset="100%" stop-color="#15803d"/>
                             </radialGradient>
-                            <radialGradient id="shellGrad" cx="40%" cy="30%" r="70%">
-                                <stop offset="0%" stop-color="#4d7c0f"/>
-                                <stop offset="65%" stop-color="#365314"/>
-                                <stop offset="100%" stop-color="#1a2e05"/>
-                            </radialGradient>
-                            <radialGradient id="plastronGrad" cx="50%" cy="30%" r="70%">
+                            <radialGradient id="plastronGrad" cx="50%" cy="35%" r="65%">
                                 <stop offset="0%" stop-color="#fef08a"/>
                                 <stop offset="70%" stop-color="#eab308"/>
                                 <stop offset="100%" stop-color="#a16207"/>
                             </radialGradient>
-                            <linearGradient id="bandanaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop id="band-stop-1" offset="0%" stop-color="#c084fc"/>
-                                <stop id="band-stop-2" offset="100%" stop-color="#7e22ce"/>
-                            </linearGradient>
+                            <radialGradient id="shellGrad" cx="50%" cy="40%" r="65%">
+                                <stop offset="0%" stop-color="#14532d"/>
+                                <stop offset="100%" stop-color="#052e16"/>
+                            </radialGradient>
                         </defs>
 
-                        <ellipse cx="110" cy="228" rx="50" ry="8.5" fill="rgba(0,0,0,0.38)"/>
+                        <ellipse cx="110" cy="224" rx="56" ry="9" fill="rgba(0,0,0,0.34)"/>
 
                         <g id="turtle-body-group" class="turtle-breathe">
-                            <!-- Back Shell -->
-                            <ellipse cx="110" cy="164" rx="64" ry="56" fill="url(#shellGrad)"/>
-
-                            <!-- Bandana Flowing Tails -->
-                            <g id="tmnt-tails">
-                                <path d="M156 91 Q186 78 205 90 Q190 100 158 102 Z" fill="url(#bandanaGrad)"/>
-                                <path d="M156 98 Q182 104 196 122 Q178 122 154 108 Z" fill="url(#bandanaGrad)" opacity="0.9"/>
-                            </g>
+                            <!-- Back shell -->
+                            <ellipse cx="110" cy="162" rx="64" ry="52" fill="url(#shellGrad)"/>
 
                             <!-- Legs -->
-                            <ellipse cx="84" cy="216" rx="18" ry="11" fill="url(#skinGrad)"/>
-                            <ellipse cx="136" cy="216" rx="18" ry="11" fill="url(#skinGrad)"/>
+                            <ellipse cx="82" cy="212" rx="18" ry="11" fill="url(#skinGrad)"/>
+                            <ellipse cx="138" cy="212" rx="18" ry="11" fill="url(#skinGrad)"/>
 
-                            <!-- Arms -->
-                            <g id="tmnt-arm-l">
-                                <path d="M58 144 C36 154 34 184 52 192 C64 196 72 178 70 158 Z" fill="url(#skinGrad)"/>
-                                <rect x="40" y="168" width="22" height="9" rx="4" fill="url(#bandanaGrad)" transform="rotate(18 51 172)"/>
-                            </g>
-                            <g id="tmnt-arm-r">
-                                <path d="M162 144 C184 154 186 184 168 192 C156 196 148 178 150 158 Z" fill="url(#skinGrad)"/>
-                                <rect x="158" y="168" width="22" height="9" rx="4" fill="url(#bandanaGrad)" transform="rotate(-18 169 172)"/>
-                            </g>
+                            <!-- Left & Right Arms -->
+                            <path d="M56 150 C34 162 34 190 54 192 C66 193 70 176 68 158 Z" fill="url(#skinGrad)"/>
+                            <path id="arm-right" d="M164 150 C186 162 186 190 166 192 C154 193 150 176 152 158 Z" fill="url(#skinGrad)"/>
 
-                            <!-- Front Belly Shield (Plastron) -->
-                            <ellipse cx="110" cy="168" rx="48" ry="49" fill="url(#plastronGrad)"/>
-                            <path d="M110 124 L110 212 M70 154 L150 154 M72 182 L148 182" stroke="#854d0e" stroke-width="2.4" opacity="0.45"/>
+                            <!-- Torso & Plastron -->
+                            <ellipse cx="110" cy="164" rx="48" ry="44" fill="url(#plastronGrad)"/>
+                            <path d="M110 124 L110 202 M72 152 L148 152 M76 178 L144 178" stroke="#854d0e" stroke-width="3" opacity="0.55"/>
 
-                            <!-- Ninja Belt -->
-                            <rect x="61" y="164" width="98" height="14" rx="6" fill="#451a03"/>
-                            <circle cx="110" cy="171" r="10.5" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
-                            <text id="tmnt-buckle-letter" x="110" y="175" text-anchor="middle" font-size="11.5" font-weight="900" fill="#451a03">D</text>
+                            <!-- Belt & Initial -->
+                            <rect x="64" y="168" width="92" height="14" rx="5" fill="#78350f"/>
+                            <circle cx="110" cy="175" r="11" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/>
+                            <text id="belt-letter" x="110" y="179" text-anchor="middle" font-size="12" font-weight="900" fill="#451a03">D</text>
 
                             <!-- Head -->
-                            <ellipse cx="110" cy="94" rx="52" ry="44" fill="url(#skinGrad)"/>
-                            <ellipse cx="110" cy="112" rx="44" ry="20" fill="#4ade80" opacity="0.35"/>
+                            <ellipse cx="110" cy="100" rx="52" ry="42" fill="url(#skinGrad)"/>
+                            <ellipse cx="110" cy="116" rx="46" ry="24" fill="#4ade80" opacity="0.45"/>
 
-                            <!-- Ninja Bandana Mask -->
-                            <path d="M58 86 Q110 74 162 86 L160 107 Q110 99 60 107 Z" fill="url(#bandanaGrad)"/>
+                            <!-- Bandana Tails -->
+                            <g id="bandana-tails">
+                                <path id="tail-1" d="M156 96 Q186 86 202 102 Q184 106 158 106 Z" fill="#8b5cf6"/>
+                                <path id="tail-2" d="M156 104 Q182 110 194 128 Q174 122 154 112 Z" fill="#7c3aed"/>
+                            </g>
+
+                            <!-- Bandana Mask -->
+                            <path id="bandana-main" d="M58 92 Q110 80 162 92 L162 112 Q110 104 58 112 Z" fill="#8b5cf6"/>
 
                             <!-- Eyes -->
-                            <g id="tmnt-eyes-group" class="tmnt-eyes">
-                                <g id="tmnt-eye-l">
-                                    <ellipse cx="89" cy="95" rx="12" ry="9" fill="#ffffff"/>
-                                    <circle cx="91" cy="95" r="5" fill="#0f172a"/>
-                                    <circle cx="89" cy="93" r="1.8" fill="#ffffff"/>
-                                </g>
-                                <g id="tmnt-eye-r">
-                                    <ellipse cx="131" cy="95" rx="12" ry="9" fill="#ffffff"/>
-                                    <circle cx="129" cy="95" r="5" fill="#0f172a"/>
-                                    <circle cx="127" cy="93" r="1.8" fill="#ffffff"/>
-                                </g>
+                            <g class="turtle-eyes">
+                                <ellipse cx="90" cy="101" rx="12" ry="8" fill="#ffffff"/>
+                                <ellipse cx="130" cy="101" rx="12" ry="8" fill="#ffffff"/>
+                                <circle cx="92" cy="101" r="4.5" fill="#0f172a"/>
+                                <circle cx="128" cy="101" r="4.5" fill="#0f172a"/>
+                                <circle cx="90" cy="99" r="1.6" fill="#ffffff"/>
+                                <circle cx="126" cy="99" r="1.6" fill="#ffffff"/>
                             </g>
-                            <path id="tmnt-wink-r" d="M120 96 Q131 87 142 96" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" fill="none" style="display:none;"/>
 
-                            <!-- Confident Ninja Smirk -->
-                            <path d="M92 117 Q110 127 129 115" stroke="#14532d" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+                            <!-- Confident Smile -->
+                            <path d="M88 122 Q110 134 132 122" stroke="#14532d" stroke-width="4" stroke-linecap="round" fill="none"/>
                         </g>
                     </svg>
                 </div>
 
                 <div class="hero-right">
                     <div class="hero-meta-bar">
-                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-                            <span class="pill" id="day-counter-pill">День 1 / 100</span>
-                            <span style="font-size:11px; color:var(--text-muted); font-weight:700; white-space:nowrap;" id="today-label">...</span>
+                        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                            <span class="day-pill" id="header-day-pill">День 1 / 100</span>
+                            <button class="eff-pill" id="header-eff-pill" onclick="jumpToEfficiency()">⚡ КПД 0%</button>
                         </div>
-                        <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Тема">☀️</button>
+                        <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Сменить тему">☀️</button>
                     </div>
                     <div class="speech-bubble" onclick="tapTurtle()">
                         <div class="speech-head">
-                            <span class="speech-label" id="turtle-name-label">ДОННИ · СТРАТЕГ</span>
-                            <span style="font-size:10px; color:var(--text-muted); font-weight:600;">нажми</span>
+                            <span class="speech-label" id="turtle-name-label">ДОННИ · КОМПАС</span>
+                            <span style="font-size:10.5px; color:var(--text-muted);">тапни</span>
                         </div>
-                        <div class="speech-text" id="turtle-speech">Кавабанга! Сначала 45 мин на дело и стратегию — потом спокойные бои в Танках 🐢</div>
+                        <div class="speech-text" id="turtle-speech">Спокойный старт: 45 минут фокуса на дело — потом любые бои без упрёков 🐢</div>
                     </div>
                 </div>
             </div>
 
-            <div class="turtle-controls">
-                <div class="bandana-dots" title="Выбери Черепашку">
-                    <button class="b-dot active" id="bdot-donnie" style="background:#a855f7;" onclick="setBandana('donnie')" aria-label="Донни"></button>
-                    <button class="b-dot" id="bdot-leo" style="background:#38bdf8;" onclick="setBandana('leo')" aria-label="Лео"></button>
-                    <button class="b-dot" id="bdot-raph" style="background:#ef4444;" onclick="setBandana('raph')" aria-label="Раф"></button>
-                    <button class="b-dot" id="bdot-mikey" style="background:#f97316;" onclick="setBandana('mikey')" aria-label="Мики"></button>
+            <div class="hero-actions">
+                <div class="bandana-picker" title="Выбери цвет повязки">
+                    <button class="bandana-dot" data-color="donnie" style="background:#8b5cf6;" onclick="setBandana('donnie')">D</button>
+                    <button class="bandana-dot" data-color="leo" style="background:#0ea5e9;" onclick="setBandana('leo')">L</button>
+                    <button class="bandana-dot" data-color="raph" style="background:#ef4444;" onclick="setBandana('raph')">R</button>
+                    <button class="bandana-dot" data-color="mikey" style="background:#f97316;" onclick="setBandana('mikey')">M</button>
                 </div>
-                <div class="emo-row">
-                    <button class="emo-btn" onclick="turtleAction('focus')">⚔️ В бой</button>
-                    <button class="emo-btn" onclick="turtleAction('tanks')">🎮 Танки</button>
-                    <button class="emo-btn" onclick="turtleAction('spin')">🍕 Кавабанга</button>
+                <div style="display:flex; gap:6px;">
+                    <button class="emo-btn" onclick="tapTurtle()">💬 Совет</button>
+                    <button class="emo-btn" onclick="triggerCowabunga()">🍕 Кавабанга</button>
                 </div>
             </div>
         </header>
 
+        <!-- ============================================================
+             2. 4-TAB NAVIGATION
+             ============================================================ -->
         <nav class="tabs-bar">
             <button class="tab-btn active" data-tab="day" onclick="switchTab('day')">📅 День</button>
             <button class="tab-btn" data-tab="tanks" onclick="switchTab('tanks')">🎮 Танки</button>
-            <button class="tab-btn" data-tab="explore" onclick="switchTab('explore')">🧭 Идеи</button>
-            <button class="tab-btn" data-tab="goals" onclick="switchTab('goals')">🎯 100 дн</button>
+            <button class="tab-btn" data-tab="ideas" onclick="switchTab('ideas')">🧭 Идеи</button>
+            <button class="tab-btn" data-tab="hundred" onclick="switchTab('hundred')">🏆 100 дн</button>
         </nav>
 
-        <!-- TAB 1: MY DAY -->
+        <!-- ============================================================
+             3. TAB 1: «📅 День»
+             ============================================================ -->
         <main id="tab-day" class="tab-panel active">
+            <!-- PERSONAL ASTROLOGY (07.09.1989) -->
             <section class="astro-card">
                 <div class="section-head">
                     <div>
-                        <div class="section-title">✨ Астросовет дня</div>
-                        <div style="font-size:11px; color:var(--text-muted); font-weight:600;">07.09.1989 (ночь/утро) · ☉♂ Дева · ☽ Скорпион · ♄♅♆ Козерог</div>
+                        <div class="section-title">🧭 Астросовет дня</div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:600;">07.09.1989 · ☉ Дева · ♂ Дева · ☽ Скорпион</div>
                     </div>
                     <div class="astro-toggle">
                         <button class="astro-tbtn active" id="astro-btn-0" onclick="setAstroOffset(0)">Сегодня</button>
@@ -649,119 +1028,184 @@
                 <div class="astro-pills" id="astro-pills"></div>
                 <div class="astro-summary" id="astro-summary"></div>
                 <div class="astro-deep" id="astro-deep"></div>
-                <button class="btn-sm" style="width:100%;" id="astro-expand-btn" onclick="toggleAstroExpand()">Развернуть углубленный разбор ▼</button>
+                <button class="btn-accent" style="width:100%;" id="astro-expand-btn" onclick="toggleAstroExpand()">Подробный разбор ▼</button>
             </section>
 
-            <!-- FOCUS TIMER (WORK FIRST, THEN REST/GAMES) -->
+            <!-- FOCUS TIMER -->
             <section class="card">
                 <div class="section-head">
-                    <span class="section-title">⏱ Таймер фокуса (сначала дело, потом отдых)</span>
-                    <span class="pill" id="focus-today-pill">0 мин сегодня</span>
+                    <span class="section-title">⏱ Таймер фокуса</span>
+                    <span class="day-pill" id="focus-today-pill">Сегодня: 0 мин</span>
                 </div>
-                <div class="chip-row">
-                    <button class="chip-btn active" id="fmode-25" onclick="setFocusPreset(25)">25 мин · старт</button>
-                    <button class="chip-btn" id="fmode-45" onclick="setFocusPreset(45)">45 мин · глубина</button>
-                    <button class="chip-btn" id="fmode-60" onclick="setFocusPreset(60)">60 мин · спринт</button>
+                <div style="font-size:12px; color:var(--text-muted);">Правило дня: сначала 1 блок фокуса на дело или Падел-Лигу — потом спокойно играешь.</div>
+                <div class="focus-display" id="focus-display">45:00</div>
+                <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">
+                    <button class="chip-btn" id="fp-25" onclick="setFocusPreset(25)">25 мин</button>
+                    <button class="chip-btn active" id="fp-45" onclick="setFocusPreset(45)">45 мин</button>
+                    <button class="chip-btn" id="fp-60" onclick="setFocusPreset(60)">60 мин</button>
                 </div>
-                <div class="focus-display" id="focus-display">25:00</div>
-                <div class="focus-controls">
-                    <button class="btn-accent" id="focus-start-btn" onclick="toggleFocusTimer()">▶ Старт</button>
-                    <button class="btn-sm" onclick="resetFocusTimer()">↺ Сброс</button>
-                    <button class="btn-sm" onclick="logManualFocus(25)">+25 мин</button>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-primary" style="flex:2;" id="focus-toggle-btn" onclick="toggleFocusTimer()">▶ Старт</button>
+                    <button class="btn-accent" style="flex:1;" onclick="resetFocusTimer()">🔄 Сброс</button>
                 </div>
             </section>
 
             <!-- 4 BASIC HABITS -->
             <div class="habits-row" id="habits-row"></div>
 
-            <!-- 4 EMPTY/CUSTOMIZABLE SCHEDULE BLOCKS -->
-            <div id="schedule-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+            <!-- SHARED TASKS WITH KRISTINA -->
+            <section class="card" id="shared-tasks-section">
+                <div class="section-head">
+                    <span class="section-title">🤝 Задачи с Кристиной</span>
+                    <button class="btn-accent" onclick="openSendWifeModal()">📤 Передать задачу</button>
+                </div>
+                <div id="shared-tasks-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+            </section>
 
-            <button class="btn-outline" onclick="openTaskModal()">+ Добавить свою задачу на день</button>
-            <button class="btn-primary" onclick="completeDay100()">✅ Зафиксировать день в 100-дневке</button>
+            <!-- 4 FREE SCHEDULE BLOCKS -->
+            <div id="schedule-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+            <button class="btn-outline" onclick="openTaskModal()">+ Добавить свою задачу</button>
+            <button class="btn-primary" onclick="completeDayIn100()">✅ Закрыть день!</button>
         </main>
 
-        <!-- TAB 2: TANKS -> PROJECT DEVELOPMENT -->
+        <!-- ============================================================
+             4. TAB 2: «🎮 Танки» (FACELESS REPLAY FORMAT)
+             ============================================================ -->
         <main id="tab-tanks" class="tab-panel">
             <section class="card">
                 <div class="section-head">
-                    <span class="section-title">🎮 Танки → Свой проект</span>
-                    <span class="pill" id="tanks-progress-pill">0 / 10 шагов</span>
+                    <span class="section-title">🎮 Безликий проект «Танки»</span>
+                    <span class="day-pill" id="tanks-progress-pill">0 / 10</span>
                 </div>
                 <div style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">
-                    <b>Без камеры и без съёмки себя.</b> Твоя связка <b>Дева + Скорпион + Козерог</b> идеальна для <b>безликого экспертного канала</b>: только запись экрана/реплея + чёткие титры с цифрами (сборки оборудования, позиции на картах, FPS и апгрейд ПК). Играешь как обычно — 1 реплей превращаешь в актив.
+                    Формат под твою карту (Дева + Скорпион): <b>без камеры, без съёмки себя и без кривляний</b>. Только запись экрана/реплея + чёткие титры и цифры.
                 </div>
                 <div class="progress-track">
-                    <div class="progress-fill" id="tanks-progress-bar" style="width:0%;"></div>
+                    <div class="progress-fill" id="tanks-progress-bar" style="width:0%; background:linear-gradient(90deg, var(--accent-bright), var(--emerald-bright));"></div>
                 </div>
             </section>
 
             <section class="card">
                 <div class="section-head">
-                    <span class="section-title">🎬 Темы для ролика (только экран, 45–60 сек)</span>
-                    <button class="btn-accent" onclick="nextTanksIdea()">🎲 Другая тема</button>
+                    <span class="section-title">💡 Генератор тем на 60 секунд</span>
+                    <button class="btn-accent" onclick="nextTankTopic()">Другая тема 🎲</button>
                 </div>
-                <div class="idea-box" id="tanks-idea-box"></div>
+                <div class="topic-box" id="tank-topic-box"></div>
             </section>
 
             <section class="card">
                 <div class="section-head">
-                    <span class="section-title">🪜 Пошаговый план запуска (10 шагов)</span>
+                    <span class="section-title">🪜 10 шагов запуска (без камеры)</span>
                 </div>
                 <div id="tanks-steps-list" style="display:flex; flex-direction:column; gap:7px;"></div>
             </section>
         </main>
 
-        <!-- TAB 3: EXPLORE / FINDING DIRECTION -->
-        <main id="tab-explore" class="tab-panel">
+        <!-- ============================================================
+             5. TAB 3: «🧭 Идеи» (14-DAY TEST DRIVE)
+             ============================================================ -->
+        <main id="tab-ideas" class="tab-panel">
             <section class="card">
                 <div class="section-head">
                     <span class="section-title">🧭 Тест-драйв направлений (14 дней)</span>
-                    <button class="btn-accent" onclick="openHypModal()">+ Своя идея</button>
                 </div>
-                <div style="font-size:12.5px; color:var(--text-muted);">
-                    Не нужно выбирать «дело на всю жизнь». Выбери 1 направление на 2 недели, уделяй ему 45 минут в день и фиксируй ощущения: цепляет или нет.
+                <div style="font-size:12.5px; color:var(--text-muted); line-height:1.42;">
+                    Не нужно выбирать дело «на всю жизнь». Бери 1 направление на 14 дней по 45 минут в день и проверяй в деле.
                 </div>
-                <div id="hypotheses-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+                <div id="hypotheses-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <input class="input" id="new-hyp-input" type="text" placeholder="Добавить свою идею на тест...">
+                    <button class="btn-accent" onclick="addHypothesis()">+ Добавить</button>
+                </div>
             </section>
         </main>
 
-        <!-- TAB 4: GOALS & 100 DAYS -->
-        <main id="tab-goals" class="tab-panel">
-            <section class="card">
+        <!-- ============================================================
+             6. TAB 4: «🏆 100 дн» (EFFICIENCY + 100 DAYS + GOALS)
+             ============================================================ -->
+        <main id="tab-hundred" class="tab-panel">
+            <!-- EFFICIENCY ANALYTICS -->
+            <section class="card" id="efficiency-card">
                 <div class="section-head">
-                    <span class="section-title">🏆 Сетка 100 дней</span>
-                    <span class="pill" id="grid-progress-pill">0 / 100</span>
+                    <span class="section-title">📊 Итоговая аналитика и КПД</span>
+                    <span class="day-pill" id="eff-grade-pill">Старт</span>
                 </div>
-                <div class="grid-100" id="grid-100"></div>
-                <button class="btn-primary" onclick="completeDay100()">✅ Отметить сегодняшний день</button>
+
+                <div class="eff-hero">
+                    <div class="eff-ring" id="eff-ring">
+                        <span class="eff-ring-num" id="eff-total-score">0</span>
+                        <span class="eff-ring-sub">из 100</span>
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size:14px; font-weight:800;">Счёт эффективности</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="eff-subtitle">Считаю задачи в срок, фокус и прогресс по всем вкладкам.</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="res-tile">
+                        <div class="res-label">✅ В срок</div>
+                        <div class="res-val" id="eff-ontime-cnt" style="color:var(--emerald);">0</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">⏳ Позже срока</div>
+                        <div class="res-val" id="eff-late-cnt" style="color:var(--amber);">0</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">⚠️ Просрочено</div>
+                        <div class="res-val" id="eff-overdue-cnt" style="color:var(--rose);">0</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">🎯 Пунктуальность</div>
+                        <div class="res-val" id="eff-punct-pct" style="color:var(--accent);">100%</div>
+                    </div>
+                </div>
+
+                <div id="eff-tabs-breakdown" style="display:flex; flex-direction:column; gap:7px;"></div>
+                <button class="btn-accent" style="width:100%;" onclick="copyEfficiencyReport()">📋 Скопировать отчёт КПД</button>
             </section>
 
+            <!-- 100 DAYS GRID -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">🏆 100 дней системы</span>
+                    <span class="day-pill" id="grid-progress-label">0 / 100</span>
+                </div>
+                <div class="grid-100" id="grid-100"></div>
+                <button class="btn-primary" onclick="completeDayIn100()">✅ Закрыть день!</button>
+            </section>
+
+            <!-- PERSONAL GOALS -->
             <section class="card">
                 <div class="section-head">
                     <span class="section-title">🎯 Личные цели</span>
-                    <button class="btn-accent" onclick="openGoalModal()">+ Добавить цель</button>
+                    <button class="btn-accent" onclick="openGoalModal()">+ Цель</button>
                 </div>
                 <div id="goals-list" style="display:flex; flex-direction:column; gap:8px;"></div>
             </section>
         </main>
     </div>
 
-    <!-- MODAL: TASK -->
+    <!-- ============================================================
+         MODALS
+         ============================================================ -->
     <div class="modal-backdrop" id="task-modal" onclick="closeBackdrop(event, 'task-modal')">
         <div class="modal-box">
-            <h3 id="tm-heading" style="font-size:16px; font-weight:800;">Новая задача</h3>
-            <div class="field"><label>Время (необязательно)</label><input class="input" id="tm-time" type="time" value="10:00"></div>
-            <div class="field">
-                <label>Блок дня</label>
-                <select class="input" id="tm-block">
-                    <option value="morning">🌅 Утро</option>
-                    <option value="day">☀️ День</option>
-                    <option value="evening">🌆 Вечер</option>
-                    <option value="night">🌙 Отдых / Сон</option>
-                </select>
+            <h3 id="task-modal-title" style="font-size:16px; font-weight:800;">Новая задача</h3>
+            <div class="field"><label>Название задачи</label><input class="input" id="tm-title" type="text" placeholder="Например: Сетка турнира по паделу"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="field">
+                    <label>Блок дня</label>
+                    <select class="input" id="tm-block">
+                        <option value="morning">🌅 Утро</option>
+                        <option value="day">☀️ День</option>
+                        <option value="evening">🌆 Вечер</option>
+                        <option value="night">🌙 Ночь</option>
+                    </select>
+                </div>
+                <div class="field"><label>Срок (время)</label><input class="input" id="tm-time" type="time"></div>
             </div>
-            <div class="field"><label>Что сделать</label><input class="input" id="tm-title" type="text" placeholder="Например: 45 мин на тест направления"></div>
             <div class="modal-actions">
                 <button class="btn-danger" id="tm-delete" onclick="deleteTask()">Удалить</button>
                 <button class="btn-outline" style="flex:1;" onclick="closeModal('task-modal')">Отмена</button>
@@ -770,26 +1214,11 @@
         </div>
     </div>
 
-    <!-- MODAL: HYPOTHESIS -->
-    <div class="modal-backdrop" id="hyp-modal" onclick="closeBackdrop(event, 'hyp-modal')">
-        <div class="modal-box">
-            <h3 style="font-size:16px; font-weight:800;">Новое направление на тест</h3>
-            <div class="field"><label>Название</label><input class="input" id="hm-title" type="text" placeholder="Например: Сборка и настройка ПК"></div>
-            <div class="field"><label>Первый шаг на 30–45 минут</label><input class="input" id="hm-step" type="text" placeholder="Посмотреть 1 разбор и набросать план"></div>
-            <div class="modal-actions">
-                <button class="btn-outline" style="flex:1;" onclick="closeModal('hyp-modal')">Отмена</button>
-                <button class="btn-accent" style="flex:1;" onclick="saveHypothesis()">Добавить</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL: GOAL -->
     <div class="modal-backdrop" id="goal-modal" onclick="closeBackdrop(event, 'goal-modal')">
         <div class="modal-box">
-            <h3 style="font-size:16px; font-weight:800;">Новая цель</h3>
-            <div class="field"><label>Название цели</label><input class="input" id="gm-title" type="text" placeholder="Например: Первые 10 000 ₽ с нового дела"></div>
-            <div class="field"><label>Целевое число (₽, часы или шаги)</label><input class="input" id="gm-target" type="number" inputmode="numeric" value="10"></div>
-            <div class="field"><label>Единица измерения</label><input class="input" id="gm-unit" type="text" value="шагов" placeholder="₽ / часов / шагов"></div>
+            <h3 style="font-size:16px; font-weight:800;">🎯 Новая цель</h3>
+            <div class="field"><label>Название цели</label><input class="input" id="gm-title" type="text" placeholder="Например: Собрать 10 роликов / провести 1-й сезон Лиги"></div>
+            <div class="field"><label>Целевое значение (число)</label><input class="input" id="gm-target" type="number" inputmode="numeric" value="10"></div>
             <div class="modal-actions">
                 <button class="btn-outline" style="flex:1;" onclick="closeModal('goal-modal')">Отмена</button>
                 <button class="btn-accent" style="flex:1;" onclick="saveGoal()">Сохранить</button>
@@ -797,207 +1226,415 @@
         </div>
     </div>
 
+    <div class="modal-backdrop" id="send-wife-modal" onclick="closeBackdrop(event, 'send-wife-modal')">
+        <div class="modal-box">
+            <h3 style="font-size:16px; font-weight:800;">🤝 Передать задачу Кристине</h3>
+            <div class="field"><label>Что нужно сделать</label><input class="input" id="sw-title" type="text" placeholder="Например: Отвези завтра к 08:00 / купи мячи"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="field"><label>Дата</label><input class="input" id="sw-date" type="date"></div>
+                <div class="field"><label>Время (необяз.)</label><input class="input" id="sw-time" type="time" value="18:00"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-outline" style="flex:1;" onclick="closeModal('send-wife-modal')">Отмена</button>
+                <button class="btn-accent" style="flex:1;" onclick="sendTaskToWife()">📤 Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="decline-shared-modal" onclick="closeBackdrop(event, 'decline-shared-modal')">
+        <div class="modal-box">
+            <h3 style="font-size:16px; font-weight:800;">❌ Почему не получится?</h3>
+            <div class="field"><label>Комментарий для Кристины</label><input class="input" id="ds-reason" type="text" placeholder="Например: Занят до 19:00, смогу завтра"></div>
+            <div class="modal-actions">
+                <button class="btn-outline" style="flex:1;" onclick="closeModal('decline-shared-modal')">Отмена</button>
+                <button class="btn-danger" style="flex:1;" onclick="confirmDeclineShared()">Отклонить и ответить</button>
+            </div>
+        </div>
+    </div>
+
     <div class="toast" id="toast">Готово</div>
 
     <script>
-        const STORAGE_KEY = 'husband_compass_1989_v2';
+        /* ============================================================
+           CONSTANTS & DATA
+           ============================================================ */
+        const STORAGE_KEY = 'kompas_husband_v3_state';
+        const WIFE_APP_URL = 'https://pingi-mocha.vercel.app/';
         const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-        const BANDANA_THEMES = {
-            donnie: { name: 'ДОННИ · ИНЖЕНЕР', letter: 'D', c1: '#c084fc', c2: '#7e22ce', line: 'Донни на связи! Твоя Дева любит цифры и точность — давай разберём 1 задачу по полочкам 🟣' },
-            leo:    { name: 'ЛЕО · СТРАТЕГ',   letter: 'L', c1: '#38bdf8', c2: '#0369a1', line: 'Лео здесь! Холодная голова и чёткий план — сначала фокус, потом победа 🔵' },
-            raph:   { name: 'РАФ · ХАРАКТЕР',  letter: 'R', c1: '#f87171', c2: '#b91c1c', line: 'Раф в деле! Луна в Скорпионе просит драйва — пора пробить застой и взять своё 🔴' },
-            mikey:  { name: 'МИКИ · ДРАЙВ',    letter: 'M', c1: '#fb923c', c2: '#c2410c', line: 'Кавабанга! Не усложняй: 25 минут дела — и заслуженный отдых без чувства вины 🟠' }
+
+        const BANDANAS = {
+            donnie: { name: 'ДОННИ · КОМПАС', letter: 'D', main: '#8b5cf6', dark: '#7c3aed' },
+            leo:    { name: 'ЛЕО · КОМПАС',   letter: 'L', main: '#0ea5e9', dark: '#0284c7' },
+            raph:   { name: 'РАФ · КОМПАС',   letter: 'R', main: '#ef4444', dark: '#dc2626' },
+            mikey:  { name: 'МИКИ · КОМПАС',  letter: 'M', main: '#f97316', dark: '#ea580c' }
         };
+
         const TURTLE_PHRASES = [
-            'Сначала 45 минут по таймеру на проект — потом спокойные бои в Танках 🐢',
-            'Не нужен идеальный план на год. Нужен 1 шаг на 30 минут сегодня ⚔️',
-            'Твоя Луна в Скорпионе любит стратегию, а Марс в Деве — точный расчёт 🎯',
-            'Падел-Лига + твоя системность = главное комьюнити города. Сетки и рейтинг — твоя стихия 🎾',
-            'Один записанный реплей с умным разбором — уже актив, а не просто игра 🎮',
-            'Устал думать? Включи таймер на 25 минут и просто начни черновик 🍕'
-        ];
-        const TANKS_IDEAS = [
-            '<b>Тема 1 · Сборка оборудования (экран + титры, 45 сек):</b> Запись ангара и 20 сек боя под музыку. Текст поверх: «Почему 80% игроков ставят на [Танк] не то? Сборка, которая реально даёт +500 к урону».',
-            '<b>Тема 2 · Позиция на карте (реплей + стрелка, 40 сек):</b> Только запись экрана из реплея: «Одна точка на [Карта], откуда ты контролируешь весь фланг без засвета».',
-            '<b>Тема 3 · Сравнение в цифрах (таблица + бой, 50 сек):</b> Разделённый экран двух танков и короткие титры: «[Танк А] vs [Танк Б]: кто реально лучше фармит? Сухие факты без воды».',
-            '<b>Тема 4 · Разбор момента (реплей + стоп-кадр, 45 сек):</b> Стоп-кадр с красной стрелкой на экране: «Вот почему фланг слился за 2 минуты — 1 ошибка, которая решает бой».',
-            '<b>Тема 5 · Настройка FPS (экран меню, 50 сек):</b> Только запись экрана настроек: «3 ползунка в Танках, которые жрут FPS, но не меняют картинку — до и после в цифрах».'
-        ];
-        const TANKS_STEPS = [
-            { stage: 'Этап 1 · Разведка (Дни 1–3)', id: 1, tag: 'Шаг 1', title: 'Выбрать безликий формат (без камеры и лица)', hint: 'Только запись экрана игры + понятные титры/стрелки и фоновый трек (голос вообще необязателен на старте).' },
-            { stage: 'Этап 1 · Разведка (Дни 1–3)', id: 2, tag: 'Шаг 2', title: 'Сохранить 3 удачных реплея из обычных боёв', hint: 'Не играй специально ради видео — просто отложи 3 показательных момента из тех боёв, что и так катаешь.' },
-            { stage: 'Этап 1 · Разведка (Дни 1–3)', id: 3, tag: 'Шаг 3', title: 'Установить OBS Studio и CapCut (бесплатно)', hint: 'OBS для чистой записи экрана игры в 60 FPS, CapCut — для быстрой нарезки и крупных титров за 15 минут.' },
-            { stage: 'Этап 2 · Первый запуск (Дни 4–7)', id: 4, tag: 'Шаг 4', title: 'Собрать первый ролик из реплея (45–60 сек, только экран)', hint: 'Нарезка боя + 3–4 коротких титра на экране («Позиция / Сборка / Итог в цифрах») + нейтральный бит.' },
-            { stage: 'Этап 2 · Первый запуск (Дни 4–7)', id: 5, tag: 'Шаг 5', title: 'Оформить 2 площадки: YouTube Shorts + VK Видео (или Дзен)', hint: 'Один и тот же ролик заливается сразу на 2–3 площадки — вдвое больше шансов на быстрый залёт.' },
-            { stage: 'Этап 2 · Первый запуск (Дни 4–7)', id: 6, tag: 'Шаг 6', title: 'Выложить первые 3 ролика без оценки «идеальности»', hint: 'Главная ловушка Девы — переделывать бесконечно. Выложи черновик, анализируй уже реальные просмотры.' },
-            { stage: 'Этап 3 · Система и первые деньги (Дни 8–14)', id: 7, tag: 'Шаг 7', title: 'Открыть Telegram-канал под сборки и скрины', hint: 'В конце ролика титр: «Скрины всех сборок и конфиги выложил в Telegram по ссылке».' },
-            { stage: 'Этап 3 · Система и первые деньги (Дни 8–14)', id: 8, tag: 'Шаг 8', title: 'Собрать первые 10 комментариев и сделать ответ-реплей', hint: 'Лучшие темы для следующих видео зрители сами напишут в комментариях.' },
-            { stage: 'Этап 3 · Система и первые деньги (Дни 8–14)', id: 9, tag: 'Шаг 9', title: 'Протестировать первую услугу за кадром или партнёрку', hint: 'Варианты: монтаж реплеев другим игрокам, подбор/оптимизация ПК под игры или партнёрские ссылки на железо.' },
-            { stage: 'Этап 3 · Система и первые деньги (Дни 8–14)', id: 10, tag: 'Шаг 10', title: 'Подвести итог 14 дней: цепляет или переключаемся?', hint: 'Если есть азарт и первые просмотры — масштабируем. Если нет — спокойно берём следующую гипотезу из «Идей».' }
-        ];
-        const BLOCKS_DEF = [
-            { id: 'morning', title: '🌅 Утро', sub: 'старт дня и настрой' },
-            { id: 'day', title: '☀️ День', sub: 'главные задачи и фокус' },
-            { id: 'evening', title: '🌆 Вечер', sub: 'дела, спорт, семья' },
-            { id: 'night', title: '🌙 Отдых / Сон', sub: 'перезагрузка без вины' }
-        ];
-        const HABITS_DEF = [
-            { id: 'move', icon: '🏃', label: 'Движение' },
-            { id: 'focus', icon: '🎯', label: '45м дело' },
-            { id: 'order', icon: '⚡', label: 'Порядок' },
-            { id: 'sleep', icon: '🌙', label: 'Режим' }
-        ];
-        const ZODIAC_SIGNS = [
-            { name: 'Овен', icon: '♈', elem: 'fire' }, { name: 'Телец', icon: '♉', elem: 'earth' },
-            { name: 'Близнецы', icon: '♊', elem: 'air' }, { name: 'Рак', icon: '♋', elem: 'water' },
-            { name: 'Лев', icon: '♌', elem: 'fire' }, { name: 'Дева', icon: '♍', elem: 'earth' },
-            { name: 'Весы', icon: '♎', elem: 'air' }, { name: 'Скорпион', icon: '♏', elem: 'water' },
-            { name: 'Стрелец', icon: '♐', elem: 'fire' }, { name: 'Козерог', icon: '♑', elem: 'earth' },
-            { name: 'Водолей', icon: '♒', elem: 'air' }, { name: 'Рыбы', icon: '♓', elem: 'water' }
+            'Сначала 45 минут по таймеру на дело — потом спокойная игра без упрёков 🐢',
+            'Твой козырь — точность и система. Один завершённый шаг сильнее 10 планов в голове.',
+            'Падел-Лига + твой расчёт сеток и рейтинга = мощнейший проект города 🎾',
+            'Не нужно снимать себя на камеру: чистый реплей + цифры и титры работают лучше.',
+            'Кавабанга! Выбери одну главную задачу на сегодня и доведи её до галочки 🍕'
         ];
 
+        const HABITS_DEF = [
+            { id: 'move',  icon: '🎾', label: 'Спорт' },
+            { id: 'focus', icon: '🎯', label: 'Фокус' },
+            { id: 'order', icon: '🧹', label: 'Порядок' },
+            { id: 'sleep', icon: '🌙', label: 'Сон' }
+        ];
+
+        const BLOCKS_DEF = [
+            { id: 'morning', title: '🌅 Утро', sub: 'старт и фокус' },
+            { id: 'day',     title: '☀️ День', sub: 'главные дела' },
+            { id: 'evening', title: '🌆 Вечер', sub: 'падел, семья, отдых' },
+            { id: 'night',   title: '🌙 Ночь', sub: 'перезагрузка' }
+        ];
+
+        const TANK_TOPICS = [
+            '🎯 «Лучшая сборка оборудования на [танк] за 45 сек» — только экран ангара + титры с цифрами до/после.',
+            '🗺 «1 скрытая позиция на карте [карта], о которой забывают 80% игроков» — короткий реплей + стрелка на миникарте.',
+            '🛡 «Как правильно танковать на [танк]: угол брони на пальцах» — 30 секунд реплея в замедлении + подписи.',
+            '📊 «Сравнение двух танков в цифрах без воды» — сухие факты: ДПМ, пробитие, мобильность, вердикт.',
+            '💥 «Разбор 1 красивого клатча (1 в 3) по шагам» — запись твоего боя + короткие титры, почему поехал именно туда.'
+        ];
+
+        const TANKS_STEPS_DEF = [
+            { id: 1, title: '1. Выбрать 1 площадку на старт (YouTube Shorts или VK Видео)', hint: 'Не распыляйся сразу на всё — начни с одной.' },
+            { id: 2, title: '2. Настроить OBS / запись экрана в 1080p 60fps', hint: 'Твоя техническая сторона (Дева) сделает картинку чистой за 15 минут.' },
+            { id: 3, title: '3. Поставить CapCut на ПК (бесплатный монтаж)', hint: 'Удобно добавлять стрелки, приближение и крупные титры.' },
+            { id: 4, title: '4. Сохранить 3 своих удачных реплея за неделю', hint: 'Без камеры и голоса — только чистый экран игры.' },
+            { id: 5, title: '5. Сделать шаблон стиля: шрифт + цвета титров', hint: 'Единый аккуратный стиль сразу выделяет канал.' },
+            { id: 6, title: '6. Смонтировать и выложить 1-й короткий ролик (до 50 сек)', hint: 'Цель — просто пройти порог старта, без перфекционизма.' },
+            { id: 7, title: '7. Выложить ещё 2 ролика по темам из генератора', hint: 'Смотри, какая тема даёт больше досмотров и комментариев.' },
+            { id: 8, title: '8. Собрать статистику: удержание и просмотры', hint: 'Аналитика цифр покажет, что заходит аудитории.' },
+            { id: 9, title: '9. Довести серию до 10 безликих роликов', hint: 'После 10 роликов алгоритмы начинают стабильно крутить канал.' },
+            { id: 10, title: '10. Решить: масштабировать канал или брать заказы на монтаж', hint: 'Через 14 дней у тебя уже будет готовое портфолио.' }
+        ];
+
+        const DEFAULT_HYPOTHESES = [
+            { id: 'h_padel', title: '🎾 Падел-Лига Оренбурга (сетки, регламент, таблица рейтинга, судейство)', status: 'testing' },
+            { id: 'h_tanks', title: '🎮 Безликий канал по Танкам (только реплеи + цифры и титры)', status: 'idea' },
+            { id: 'h_qa',    title: '🐞 QA-тестирование ПО (поиск багов, системный анализ)', status: 'idea' },
+            { id: 'h_pc',    title: '🖥 Сборка, апгрейд и оптимизация ПК / FPS под заказ', status: 'idea' },
+            { id: 'h_edit',  title: '✂️ Закулисный видеомонтаж и нарезки для блогеров', status: 'idea' }
+        ];
+
+        const ZODIAC_SIGNS = [
+            { name: 'Овен', icon: '♈', elem: 'fire' },
+            { name: 'Телец', icon: '♉', elem: 'earth' },
+            { name: 'Близнецы', icon: '♊', elem: 'air' },
+            { name: 'Рак', icon: '♋', elem: 'water' },
+            { name: 'Лев', icon: '♌', elem: 'fire' },
+            { name: 'Дева', icon: '♍', elem: 'earth' },
+            { name: 'Весы', icon: '♎', elem: 'air' },
+            { name: 'Скорпион', icon: '♏', elem: 'water' },
+            { name: 'Стрелец', icon: '♐', elem: 'fire' },
+            { name: 'Козерог', icon: '♑', elem: 'earth' },
+            { name: 'Водолей', icon: '♒', elem: 'air' },
+            { name: 'Рыбы', icon: '♓', elem: 'water' }
+        ];
+
+        /* ============================================================
+           STATE & STORAGE
+           ============================================================ */
         let state = {
             theme: 'dark',
             activeTab: 'day',
             bandana: 'donnie',
-            turtlePhraseIdx: 0,
-            tanksIdeaIdx: 0,
-            tanksStepsDone: {},
+            phraseIdx: 0,
             astroOffset: 0,
             astroExpanded: false,
             focusMinutesToday: 0,
             habits: { move: false, focus: false, order: false, sleep: false },
             tasks: [],
-            hypotheses: [
-                {
-                    id: 'h_padel_league',
-                    title: '🎾 Падел-Лига Оренбурга (сетки, рейтинг, регламент)',
-                    step: 'Собрать таблицу рейтинга Лиги (+5 участие, +20/+15/+10 призы) и схему сеток «Американо» к старту 12 января.',
-                    status: 'testing',
-                    daysDone: 0
-                },
-                {
-                    id: 'h_tanks',
-                    title: '🎮 Танки без лица (запись экрана / реплеи / монтаж)',
-                    step: 'Записать 1 короткий реплей экрана на 45 сек + наложить титры с цифрами сборки — без камеры и микрофона.',
-                    status: 'idea',
-                    daysDone: 0
-                },
-                {
-                    id: 'h_qa',
-                    title: '💻 Тестирование ПО (QA) / IT-аналитика',
-                    step: 'Посмотреть 1 вводный урок по QA на YouTube (30 мин) и понять, откликается ли поиск багов.',
-                    status: 'idea',
-                    daysDone: 0
-                },
-                {
-                    id: 'h_pc',
-                    title: '🛠 Сборка, апгрейд и оптимизация ПК / техники',
-                    step: 'Составить 3 оптимальные сборки ПК под разный бюджет и посмотреть спрос на Авито в городе.',
-                    status: 'idea',
-                    daysDone: 0
-                },
-                {
-                    id: 'h_video',
-                    title: '🎬 Видеомонтаж / графика / маркетплейсы',
-                    step: 'Скачать CapCut / DaVinci и смонтировать 1 тестовый ролик на 30–60 секунд.',
-                    status: 'idea',
-                    daysDone: 0
-                }
-            ],
+            sharedTasks: [],
+            tanksSteps: {},
+            tankTopicIdx: 0,
+            hypotheses: JSON.parse(JSON.stringify(DEFAULT_HYPOTHESES)),
+            days100: Array(100).fill(false),
             goals: [
-                { id: 'g1', title: 'Пройти 14-дневный тест одного направления', current: 0, target: 14, unit: 'дн' }
-            ],
-            days100: Array(100).fill(false)
+                { id: 'g1', title: '🎾 Запустить регламент и рейтинг Падел-Лиги', current: 0, target: 5 },
+                { id: 'g2', title: '🎬 Собрать первые 10 безликих роликов (реплеи)', current: 0, target: 10 }
+            ]
         };
 
         let editingTaskId = null;
-        let focusPreset = 25;
-        let focusLeftSec = 25 * 60;
+        let decliningSharedId = null;
+        let focusPreset = 45;
+        let focusLeftSec = 45 * 60;
         let focusInterval = null;
         let toastTimer = null;
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const saved = JSON.parse(raw);
-                    state = { ...state, ...saved };
-                    if (!Array.isArray(state.days100) || state.days100.length !== 100) state.days100 = Array(100).fill(false);
-                    if (!Array.isArray(state.tasks)) state.tasks = [];
-                    if (!Array.isArray(state.hypotheses)) state.hypotheses = [];
-                    if (!Array.isArray(state.goals)) state.goals = [];
-                }
-            } catch (e) {}
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                Object.keys(saved).forEach(k => {
+                    if (saved[k] !== undefined) state[k] = saved[k];
+                });
+                if (!Array.isArray(state.tasks)) state.tasks = [];
+                if (!Array.isArray(state.sharedTasks)) state.sharedTasks = [];
+                if (!Array.isArray(state.hypotheses)) state.hypotheses = JSON.parse(JSON.stringify(DEFAULT_HYPOTHESES));
+                if (!Array.isArray(state.days100) || state.days100.length !== 100) state.days100 = Array(100).fill(false);
+                if (!Array.isArray(state.goals)) state.goals = [];
+                if (!state.tanksSteps) state.tanksSteps = {};
+            } catch (e) {
+                console.warn('Load state error:', e);
+            }
         }
+
         function saveState() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Save state error:', e);
+            }
         }
-        function escapeHtml(s) {
-            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        }
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+
+        /* ============================================================
+           HELPERS
+           ============================================================ */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function toISODate(dt) {
-            return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         }
+
         function addDays(iso, delta) {
-            const [y,m,d] = iso.split('-').map(Number);
+            const [y, m, d] = iso.split('-').map(Number);
             const dt = new Date(y, m - 1, d);
             dt.setDate(dt.getDate() + delta);
             return toISODate(dt);
         }
 
-        /* ASTRO ENGINE FOR 07.09.1989 NIGHT/EARLY MORNING */
+        function getNowHHMM() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function timeToMinutes(hhmm) {
+            if (!hhmm || !hhmm.includes(':')) return 0;
+            const [h, m] = hhmm.split(':').map(Number);
+            return (h || 0) * 60 + (m || 0);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        function fallbackCopy(text, toastMsg) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(toastMsg);
+            } catch (e) {
+                showToast('Не удалось скопировать');
+            }
+        }
+
+        function shareTextOrCopy(title, text, toastMsg) {
+            if (navigator.share) {
+                navigator.share({ title, text }).catch(() => fallbackCopy(text, toastMsg));
+            } else {
+                fallbackCopy(text, toastMsg);
+            }
+        }
+
+        let audioCtx = null;
+        function playNinjaChime() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.09);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            } catch (e) {}
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#f97316'];
+            const pieces = Array.from({ length: 60 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                w: 6 + Math.random() * 6,
+                h: 4 + Math.random() * 5,
+                vx: (Math.random() - 0.5) * 4,
+                vy: 2.5 + Math.random() * 4.5,
+                rot: Math.random() * Math.PI * 2,
+                vr: (Math.random() - 0.5) * 0.25,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+            let frame = 0;
+            function step() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (++frame < 100) requestAnimationFrame(step);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(step);
+        }
+
+        /* ============================================================
+           TURTLE HEADER, BANDANA, THEME & TABS
+           ============================================================ */
+        function applyBandana() {
+            const b = BANDANAS[state.bandana] || BANDANAS.donnie;
+            document.getElementById('bandana-main').setAttribute('fill', b.main);
+            document.getElementById('tail-1').setAttribute('fill', b.main);
+            document.getElementById('tail-2').setAttribute('fill', b.dark);
+            document.getElementById('belt-letter').textContent = b.letter;
+            document.getElementById('turtle-name-label').textContent = b.name;
+            document.querySelectorAll('.bandana-dot').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.color === (state.bandana || 'donnie'));
+            });
+        }
+
+        function setBandana(key) {
+            state.bandana = key;
+            saveState();
+            applyBandana();
+            animateTurtle('hop');
+            playNinjaChime();
+        }
+
+        function animateTurtle(mode = 'hop') {
+            const body = document.getElementById('turtle-body-group');
+            if (!body) return;
+            body.classList.remove('turtle-breathe', 'turtle-hop', 'turtle-spin');
+            void body.offsetWidth;
+            body.classList.add(mode === 'spin' ? 'turtle-spin' : 'turtle-hop');
+            setTimeout(() => {
+                body.classList.remove('turtle-hop', 'turtle-spin');
+                body.classList.add('turtle-breathe');
+            }, mode === 'spin' ? 950 : 620);
+        }
+
+        function tapTurtle(customText) {
+            playNinjaChime();
+            animateTurtle('hop');
+            const el = document.getElementById('turtle-speech');
+            if (!el) return;
+            if (customText) {
+                el.textContent = customText;
+            } else {
+                state.phraseIdx = (state.phraseIdx + 1) % TURTLE_PHRASES.length;
+                el.textContent = TURTLE_PHRASES[state.phraseIdx];
+                saveState();
+            }
+        }
+
+        function triggerCowabunga() {
+            playNinjaChime();
+            animateTurtle('spin');
+            launchConfetti();
+            document.getElementById('turtle-speech').textContent = 'Кавабанга! Берём фокус и делаем результат 🍕🐢🔥';
+        }
+
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+            document.getElementById('theme-btn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+            saveState();
+        }
+
+        /* ============================================================
+           ASTROLOGY ENGINE (NATAL: 07.09.1989, SUN/MARS VIRGO, MOON SCORPIO)
+           ============================================================ */
         function computeHusbandAstro(isoDate) {
             const [y, m, d] = isoDate.split('-').map(Number);
-            const targetMs = Date.UTC(y, m - 1, d, 4, 0, 0);
-            const epoch = Date.UTC(2000, 0, 6, 18, 14, 0);
-            const daysSince = (targetMs - epoch) / 86400000;
+            const targetMs = Date.UTC(y, m - 1, d, 3, 0, 0);
+            const newMoonEpoch = Date.UTC(2000, 0, 6, 18, 14, 0);
             const synodic = 29.530588853;
-            const sidereal = 27.321661;
-            const age = ((daysSince % synodic) + synodic) % synodic;
+            const daysSinceNew = (targetMs - newMoonEpoch) / 86400000;
+            const age = ((daysSinceNew % synodic) + synodic) % synodic;
             const lunarDay = Math.min(30, Math.floor(age) + 1);
-            const moonLon = (((286.0 + (daysSince / sidereal) * 360) % 360) + 360) % 360;
+
+            const sidereal = 27.321661;
+            const moonLon = (((286.0 + (daysSinceNew / sidereal) * 360) % 360) + 360) % 360;
             const sign = ZODIAC_SIGNS[Math.floor(moonLon / 30) % 12];
 
-            let phase = 'Растущая Луна 🌒';
-            if (age < 1.5 || age > 28.5) phase = 'Новолуние 🌑';
-            else if (age >= 13.5 && age <= 16.0) phase = 'Полнолуние 🌕';
-            else if (age > 16.0) phase = 'Убывающая Луна 🌘';
-
-            let mainTip = '', workTip = '', trapTip = '', resetTip = '';
+            let summary = '', work = '', energy = '', trap = '';
             if (sign.elem === 'earth') {
-                mainTip = `Луна в ${sign.name} (${sign.icon}) даёт трин к Солнцу/Марсу в Деве и секстиль к твоей Луне в Скорпионе. Мощный день холодного расчёта и конкретных побед.`;
-                workTip = `Идеально для турнирных сеток и рейтинга Падел-Лиги, записи реплея по Танкам или настройки техники. Запусти таймер на 45 минут — сегодня голова работает как швейцарские часы.`;
-                trapTip = `Перфекционизм («сделаю идеально или вообще не выложу»). Сделай на 80% и зафиксируй шаг.`;
-                resetTip = `После закрытого фокус-блока бои в Танках или отдых зайдут с чистым удовольствием, без внутреннего напряжения.`;
+                summary = `Транзитная Луна в ${sign.name} (${sign.icon}) даёт мощную поддержку твоему Солнцу и Марсу в Деве. Отличный день для системной работы, таблиц Падел-Лиги, настройки ПК или монтажа реплея.`;
+                work = 'Запусти таймер на 45 минут с утра — сегодня ты сделаешь в 2 раза больше обычного без суеты.';
+                energy = 'Спокойная, собранная, уверенная. Хорошо зайдёт тренировка в падел на технику.';
+                trap = 'Перфекционизм: не шлифуй мелочи 3 часа, просто доведи задачу до «готово».';
             } else if (sign.elem === 'water') {
-                mainTip = `Луна в ${sign.name} (${sign.icon}) в гармонии с твоей Луной в Скорпионе и Юпитером в Раке — обостряется интуиция, глубина и стратегическое чутьё.`;
-                workTip = `День глубокого фокуса в одиночку: хорошо монтировать, разбирать реплеи, изучать сложную тему (QA, железо) без суеты и лишних разговоров.`;
-                trapTip = `Зависание в эмоциях или уход в игру «от тумана». Правило дня: сначала 25 минут реального действия — потом отдых.`;
-                resetTip = `Тишина дома, тёплый ужин и отсутствие давления восстановят тебя быстрее всего.`;
+                summary = `Луна в ${sign.name} (${sign.icon}) резонирует с твоей Луной в Скорпионе — обострена интуиция и стратегическое чутьё. Хороший день для глубокого разбора тактики и спокойного фокуса.`;
+                work = 'Работай в одиночестве, без лишнего шума и созвонов: регламент Лиги, нарезка боя или изучение новой темы.';
+                energy = 'Глубокая, но важно не копить напряжение — сбрось его на корте или прогулке.';
+                trap = 'Уход в себя и прокрастинация на фоне внутренних сомнений.';
             } else if (sign.elem === 'air') {
-                mainTip = `Луна в ${sign.name} (${sign.icon}) включает твои Меркурий и Венеру в Весах — легко формулировать мысли, подбирать подачу и договариваться.`;
-                workTip = `Отличный день для сценария короткого видео, оформления канала/шапки, поиска идей или общения в тематических чатах.`;
-                trapTip = `«Паралич анализа» — когда долго выбираешь идеальный вариант и не нажимаешь старт. Выбери 1 шаг и сделай за 25 минут.`;
-                resetTip = `Короткая прогулка и смена обстановки отлично перезагрузят голову после экрана.`;
+                summary = `Луна в ${sign.name} (${sign.icon}) включает твои Меркурий и Венеру в Весах — легко договариваться, обсуждать идеи с Кристиной и планировать турниры.`;
+                work = 'Отлично зайдут переписки, обсуждение правил Падел-Лиги и выбор темы для короткого ролика.';
+                energy = 'Лёгкая и подвижная — не засиживайся за экраном до ночи.';
+                trap = '«Паралич выбора» — выбери 1 задачу и просто начни, вместо того чтобы сравнивать 5 вариантов.';
             } else {
-                mainTip = `Луна в ${sign.name} (${sign.icon}) добавляет азарта и пробивной силы — хороший день, чтобы сдвинуться с мёртвой точки там, где долго тянул.`;
-                workTip = `Используй импульс для первого шага: сыграй активный матч в падел, нарежь короткий реплей экрана с титрами или закрой задачу по Лиге. Быстрый старт сегодня важнее идеала.`;
-                trapTip = `Вспыльчивость и резкая реакция на неудачи (особенно в боях и спорах). Выдохни на 10 секунд — ты управляешь ситуацией.`;
-                resetTip = `Физическая нагрузка (падел, прогулка, разминка) идеально сбросит скорпионье напряжение.`;
+                summary = `Луна в ${sign.name} (${sign.icon}) добавляет драйва и спортивного азарта. Отличный день, чтобы сыграть в падел или быстро закрыть задачу, которую давно откладывал.`;
+                work = 'Делай короткие спринты по 25–45 минут: быстрый результат сегодня заряжает сильнее всего.';
+                energy = 'Высокая — обязательно дай телу физическую нагрузку.';
+                trap = 'Резкость в словах, если кто-то нарушает твои планы. Сначала выдох — потом ответ.';
             }
 
             return {
-                dateLabel: `${d} ${MONTHS_SHORT[m-1]} ${y}`,
-                lunarDay, phase, sign, mainTip, workTip, trapTip, resetTip
+                dateLabel: `${d} ${MONTHS_SHORT[m - 1]} ${y}`,
+                lunarDay, sign, summary, work, energy, trap
             };
         }
 
@@ -1011,258 +1648,139 @@
             document.getElementById('astro-btn-1').classList.toggle('active', state.astroOffset === 1);
             document.getElementById('astro-pills').innerHTML = `
                 <span class="astro-pill">📅 ${a.dateLabel}</span>
-                <span class="astro-pill">🌙 ${a.lunarDay}-й л.д.</span>
-                <span class="astro-pill">${a.phase}</span>
+                <span class="astro-pill">🌙 ${a.lunarDay}-й лунный день</span>
                 <span class="astro-pill">${a.sign.icon} Луна в ${a.sign.name}</span>
             `;
-            document.getElementById('astro-summary').innerHTML = `<b>🎯 Главный фокус:</b> ${escapeHtml(a.mainTip)}`;
+            document.getElementById('astro-summary').innerHTML = `<b>Главный вектор:</b> ${escapeHtml(a.summary)}`;
             const deep = document.getElementById('astro-deep');
             deep.classList.toggle('open', !!state.astroExpanded);
             deep.innerHTML = `
-                <div class="astro-block"><div class="astro-block-title">⚙️ Дело и развитие</div><div>${escapeHtml(a.workTip)}</div></div>
-                <div class="astro-block"><div class="astro-block-title">⚠️ Главная ловушка дня</div><div>${escapeHtml(a.trapTip)}</div></div>
-                <div class="astro-block"><div class="astro-block-title">🔋 Перезагрузка</div><div>${escapeHtml(a.resetTip)}</div></div>
+                <div class="astro-block"><div class="astro-block-title">🎯 Дело и проекты</div><div>${escapeHtml(a.work)}</div></div>
+                <div class="astro-block"><div class="astro-block-title">⚡ Энергия и Падел</div><div>${escapeHtml(a.energy)}</div></div>
+                <div class="astro-block"><div class="astro-block-title">⚠️ На что не повестись</div><div>${escapeHtml(a.trap)}</div></div>
             `;
-            document.getElementById('astro-expand-btn').textContent = state.astroExpanded ? 'Свернуть разбор ▲' : 'Развернуть углубленный разбор ▼';
+            document.getElementById('astro-expand-btn').textContent = state.astroExpanded ? 'Свернуть разбор ▲' : 'Подробный разбор ▼';
         }
 
-        /* THEME & TABS */
-        let audioCtx = null;
-        function playNinjaChime() {
-            try {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (!AC) return;
-                if (!audioCtx) audioCtx = new AC();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(523.25, now);
-                osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.09);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start(now); osc.stop(now + 0.34);
-            } catch (e) {}
-        }
-
-        function animateTurtle(mode = 'hop') {
-            const body = document.getElementById('turtle-body-group');
-            const armR = document.getElementById('tmnt-arm-r');
-            const eyeR = document.getElementById('tmnt-eye-r');
-            const winkR = document.getElementById('tmnt-wink-r');
-            if (!body) return;
-            body.classList.remove('turtle-breathe', 'turtle-hop', 'turtle-spin');
-            void body.offsetWidth;
-            body.classList.add(mode === 'spin' ? 'turtle-spin' : 'turtle-hop');
-            if (armR) { armR.classList.remove('arm-wave'); void armR.offsetWidth; armR.classList.add('arm-wave'); }
-            if (eyeR && winkR && mode !== 'spin') {
-                eyeR.style.display = 'none'; winkR.style.display = 'block';
-                setTimeout(() => { eyeR.style.display = 'block'; winkR.style.display = 'none'; }, 400);
-            }
-            setTimeout(() => {
-                body.classList.remove('turtle-hop', 'turtle-spin');
-                body.classList.add('turtle-breathe');
-                if (armR) armR.classList.remove('arm-wave');
-            }, mode === 'spin' ? 1450 : 620);
-        }
-
-        function applyBandana() {
-            const key = state.bandana || 'donnie';
-            const th = BANDANA_THEMES[key] || BANDANA_THEMES.donnie;
-            document.getElementById('band-stop-1')?.setAttribute('stop-color', th.c1);
-            document.getElementById('band-stop-2')?.setAttribute('stop-color', th.c2);
-            const letter = document.getElementById('tmnt-buckle-letter');
-            if (letter) letter.textContent = th.letter;
-            const lbl = document.getElementById('turtle-name-label');
-            if (lbl) lbl.textContent = th.name;
-            Object.keys(BANDANA_THEMES).forEach(k => {
-                document.getElementById('bdot-' + k)?.classList.toggle('active', k === key);
-            });
-        }
-
-        function setBandana(key) {
-            state.bandana = key;
-            applyBandana();
-            saveState();
-            playNinjaChime();
-            animateTurtle('hop');
-            const th = BANDANA_THEMES[key] || BANDANA_THEMES.donnie;
-            document.getElementById('turtle-speech').textContent = th.line;
-        }
-
-        function tapTurtle(customLine) {
-            playNinjaChime();
-            animateTurtle('hop');
-            const el = document.getElementById('turtle-speech');
-            if (!el) return;
-            if (customLine) { el.textContent = customLine; return; }
-            state.turtlePhraseIdx = ((state.turtlePhraseIdx || 0) + 1) % TURTLE_PHRASES.length;
-            el.textContent = TURTLE_PHRASES[state.turtlePhraseIdx];
-            saveState();
-        }
-
-        function turtleAction(act) {
-            if (act === 'focus') {
-                switchTab('day');
-                tapTurtle('Погнали! Жми «▶ Старт» на таймере — 25 или 45 минут чистого фокуса ⚔️');
-            } else if (act === 'tanks') {
-                switchTab('tanks');
-                tapTurtle('Открыл план «Танки → Проект»! Выбирай 1 шаг и превращай бои в актив 🎮');
-            } else {
-                playNinjaChime();
-                animateTurtle('spin');
-                document.getElementById('turtle-speech').textContent = 'Кавабанга! Делай дело, держи ритм — и всё получится 🍕🐢';
-            }
-        }
-
-        function renderTanksTab() {
-            if (!state.tanksStepsDone) state.tanksStepsDone = {};
-            const doneCount = TANKS_STEPS.filter(s => !!state.tanksStepsDone[s.id]).length;
-            document.getElementById('tanks-progress-pill').textContent = `${doneCount} / ${TANKS_STEPS.length} шагов`;
-            document.getElementById('tanks-progress-bar').style.width = Math.round((doneCount / TANKS_STEPS.length) * 100) + '%';
-            document.getElementById('tanks-idea-box').innerHTML = TANKS_IDEAS[(state.tanksIdeaIdx || 0) % TANKS_IDEAS.length];
-
-            const stages = [...new Set(TANKS_STEPS.map(s => s.stage))];
-            document.getElementById('tanks-steps-list').innerHTML = stages.map(st => `
-                <div class="tanks-stage-title">${escapeHtml(st)}</div>
-                ${TANKS_STEPS.filter(s => s.stage === st).map(s => {
-                    const checked = !!state.tanksStepsDone[s.id];
-                    return `
-                        <div class="tanks-step ${checked ? 'done' : ''}">
-                            <button class="task-check ${checked ? 'checked' : ''}" onclick="toggleTanksStep(${s.id})">${checked ? '✓' : ''}</button>
-                            <div style="flex:1; min-width:0;">
-                                <div class="ts-title" style="font-size:13px; font-weight:800;"><span class="ts-badge">${s.tag}</span>${escapeHtml(s.title)}</div>
-                                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">${escapeHtml(s.hint)}</div>
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            `).join('');
-        }
-
-        function toggleTanksStep(id) {
-            if (!state.tanksStepsDone) state.tanksStepsDone = {};
-            state.tanksStepsDone[id] = !state.tanksStepsDone[id];
-            saveState(); renderTanksTab();
-            if (state.tanksStepsDone[id]) {
-                playNinjaChime();
-                animateTurtle('hop');
-                showToast('Шаг по проекту «Танки» закрыт! 🎮');
-            }
-        }
-
-        function nextTanksIdea() {
-            state.tanksIdeaIdx = ((state.tanksIdeaIdx || 0) + 1) % TANKS_IDEAS.length;
-            saveState();
-            renderTanksTab();
-            playNinjaChime();
-        }
-
-        function applyTheme() {
-            document.documentElement.setAttribute('data-theme', state.theme || 'dark');
-            document.getElementById('theme-btn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
-        }
-        function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); }
-        function switchTab(tab) {
-            state.activeTab = tab;
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
-            saveState();
-        }
-
-        /* FOCUS TIMER */
+        /* ============================================================
+           FOCUS TIMER & HABITS
+           ============================================================ */
         function updateFocusDisplay() {
             const m = Math.floor(focusLeftSec / 60);
             const s = focusLeftSec % 60;
-            document.getElementById('focus-display').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-            document.getElementById('focus-today-pill').textContent = `${state.focusMinutesToday || 0} мин сегодня`;
-            document.getElementById('focus-start-btn').textContent = focusInterval ? '⏸ Пауза' : '▶ Старт';
+            document.getElementById('focus-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            document.getElementById('focus-today-pill').textContent = `Сегодня: ${state.focusMinutesToday || 0} мин`;
+            [25, 45, 60].forEach(p => {
+                document.getElementById('fp-' + p)?.classList.toggle('active', focusPreset === p);
+            });
         }
+
         function setFocusPreset(mins) {
-            if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+            if (focusInterval) { clearInterval(focusInterval); focusInterval = null; document.getElementById('focus-toggle-btn').textContent = '▶ Старт'; }
             focusPreset = mins;
             focusLeftSec = mins * 60;
-            [25, 45, 60].forEach(v => document.getElementById('fmode-' + v).classList.toggle('active', v === mins));
             updateFocusDisplay();
         }
+
         function toggleFocusTimer() {
+            const btn = document.getElementById('focus-toggle-btn');
             if (focusInterval) {
                 clearInterval(focusInterval);
                 focusInterval = null;
-                updateFocusDisplay();
+                btn.textContent = '▶ Продолжить';
                 return;
             }
+            btn.textContent = '⏸ Пауза';
             focusInterval = setInterval(() => {
-                focusLeftSec--;
-                if (focusLeftSec <= 0) {
+                if (focusLeftSec > 0) {
+                    focusLeftSec--;
+                    updateFocusDisplay();
+                } else {
                     clearInterval(focusInterval);
                     focusInterval = null;
+                    btn.textContent = '▶ Старт';
                     state.focusMinutesToday = (state.focusMinutesToday || 0) + focusPreset;
                     state.habits.focus = true;
                     focusLeftSec = focusPreset * 60;
                     saveState();
+                    updateFocusDisplay();
                     renderHabits();
-                    showToast(`Отлично! +${focusPreset} мин фокуса в копилку 🔥`);
+                    renderEfficiency();
+                    playNinjaChime();
+                    launchConfetti();
+                    tapTurtle(`Отличный фокус-блок (+${focusPreset} мин)! Теперь можно спокойно отдохнуть 🐢🔥`);
                 }
-                updateFocusDisplay();
             }, 1000);
-            updateFocusDisplay();
-        }
-        function resetFocusTimer() {
-            if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
-            focusLeftSec = focusPreset * 60;
-            updateFocusDisplay();
-        }
-        function logManualFocus(mins) {
-            state.focusMinutesToday = (state.focusMinutesToday || 0) + mins;
-            state.habits.focus = true;
-            saveState();
-            renderHabits();
-            updateFocusDisplay();
-            showToast(`+${mins} мин фокуса засчитано`);
         }
 
-        /* HABITS & SCHEDULE */
-        function renderHabits() {
-            document.getElementById('habits-row').innerHTML = HABITS_DEF.map(h => `
-                <button class="habit-btn ${state.habits[h.id] ? 'active' : ''}" onclick="toggleHabit('${h.id}')">
-                    <span class="habit-icon">${h.icon}</span>
-                    <span class="habit-label">${h.label}</span>
-                </button>
-            `).join('');
+        function resetFocusTimer() {
+            setFocusPreset(focusPreset);
         }
+
+        function renderHabits() {
+            document.getElementById('habits-row').innerHTML = HABITS_DEF.map(h => {
+                const active = !!state.habits[h.id];
+                return `
+                    <button class="habit-btn ${active ? 'active' : ''}" onclick="toggleHabit('${h.id}')">
+                        <span class="habit-icon">${h.icon}</span>
+                        <span class="habit-label">${h.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
         function toggleHabit(id) {
             state.habits[id] = !state.habits[id];
-            saveState(); renderHabits();
+            saveState();
+            renderHabits();
+            renderEfficiency();
+            if (state.habits[id]) playNinjaChime();
+        }
+
+        /* ============================================================
+           SCHEDULE BLOCKS & ON-TIME TRACKING
+           ============================================================ */
+        function getTaskTimeStatus(task) {
+            if (!task.time) return { code: '', label: '' };
+            const nowMin = timeToMinutes(getNowHHMM());
+            const schedMin = timeToMinutes(task.time);
+            if (task.done) {
+                return task.onTime === false ? { code: 'late', label: '⏳ Позже срока' } : { code: 'ontime', label: '✅ В срок' };
+            }
+            if (nowMin > schedMin + 30) return { code: 'overdue', label: '⚠️ Просрочено' };
+            return { code: '', label: '' };
         }
 
         function renderSchedule() {
             document.getElementById('schedule-container').innerHTML = BLOCKS_DEF.map(b => {
-                const items = state.tasks.filter(t => t.block === b.id).sort((a,c) => (a.time || '').localeCompare(c.time || ''));
+                const items = (state.tasks || []).filter(t => t.block === b.id).sort((a, c) => (a.time || '99:99').localeCompare(c.time || '99:99'));
+                const doneCnt = items.filter(t => t.done).length;
                 return `
-                    <section class="block-card">
-                        <div class="block-header">
+                    <section class="card" style="gap:8px;">
+                        <div class="section-head">
                             <div>
-                                <span class="block-title">${b.title}</span>
-                                <span class="block-sub" style="margin-left:6px;">${b.sub}</span>
+                                <span class="section-title">${b.title}</span>
+                                <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">${b.sub} · ${doneCnt}/${items.length}</span>
                             </div>
-                            <button class="btn-sm" onclick="openTaskModal(null, '${b.id}')">+ Задача</button>
+                            <button class="btn-accent" style="min-height:32px; padding:4px 9px; font-size:11.5px;" onclick="openTaskModal(null, '${b.id}')">+ Задача</button>
                         </div>
-                        <div class="task-list">
-                            ${items.length === 0
-                                ? `<div style="font-size:12px; color:var(--text-muted); padding:3px 2px;">Свободный блок — добавь задачу сам</div>`
-                                : items.map(t => `
+                        ${items.length === 0
+                            ? `<div style="font-size:12px; color:var(--text-muted);">Свободный блок — добавь свою задачу, когда будешь готов.</div>`
+                            : items.map(t => {
+                                const st = getTaskTimeStatus(t);
+                                return `
                                     <div class="task-item ${t.done ? 'done' : ''}">
                                         <button class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
                                         ${t.time ? `<span class="time-pill">${escapeHtml(t.time)}</span>` : ''}
-                                        <span class="task-text">${escapeHtml(t.title)}</span>
-                                        <button class="edit-btn" onclick="openTaskModal('${t.id}')">✏️</button>
+                                        <span class="task-text">
+                                            ${escapeHtml(t.title)}
+                                            ${st.label ? `<span class="status-tag ${st.code}">${st.label}</span>` : ''}
+                                        </span>
+                                        <button class="del-btn" onclick="openTaskModal('${t.id}')">✏️</button>
                                     </div>
-                                `).join('')}
-                        </div>
+                                `;
+                            }).join('')
+                        }
                     </section>
                 `;
             }).join('');
@@ -1272,164 +1790,447 @@
             const t = state.tasks.find(x => x.id === id);
             if (!t) return;
             t.done = !t.done;
-            saveState(); renderSchedule();
+            if (t.done && t.time) {
+                t.onTime = timeToMinutes(getNowHHMM()) <= timeToMinutes(t.time) + 30;
+            } else if (!t.done) {
+                delete t.onTime;
+            }
+            saveState();
+            renderSchedule();
+            renderEfficiency();
+            if (t.done) playNinjaChime();
         }
 
         function openTaskModal(id = null, defaultBlock = 'day') {
             editingTaskId = id;
-            const t = id ? state.tasks.find(x => x.id === id) : null;
-            document.getElementById('tm-heading').textContent = t ? 'Редактировать задачу' : 'Новая задача';
-            document.getElementById('tm-time').value = t ? (t.time || '') : '';
-            document.getElementById('tm-block').value = t ? t.block : defaultBlock;
-            document.getElementById('tm-title').value = t ? t.title : '';
-            document.getElementById('tm-delete').style.display = t ? 'inline-flex' : 'none';
+            const delBtn = document.getElementById('tm-delete');
+            if (id) {
+                const t = state.tasks.find(x => x.id === id);
+                if (!t) return;
+                document.getElementById('task-modal-title').textContent = 'Редактировать задачу';
+                document.getElementById('tm-title').value = t.title;
+                document.getElementById('tm-block').value = t.block;
+                document.getElementById('tm-time').value = t.time || '';
+                delBtn.style.display = 'inline-flex';
+            } else {
+                document.getElementById('task-modal-title').textContent = 'Новая задача';
+                document.getElementById('tm-title').value = '';
+                document.getElementById('tm-block').value = defaultBlock;
+                document.getElementById('tm-time').value = '';
+                delBtn.style.display = 'none';
+            }
             openModal('task-modal');
         }
+
         function saveTask() {
             const title = document.getElementById('tm-title').value.trim();
             const block = document.getElementById('tm-block').value;
             const time = document.getElementById('tm-time').value;
-            if (!title) { showToast('Впиши задачу'); return; }
+            if (!title) { showToast('Введи название задачи'); return; }
             if (editingTaskId) {
                 const t = state.tasks.find(x => x.id === editingTaskId);
                 if (t) { t.title = title; t.block = block; t.time = time; }
             } else {
                 state.tasks.push({ id: 't_' + Date.now(), title, block, time, done: false });
             }
-            saveState(); closeModal('task-modal'); renderSchedule(); showToast('Сохранено');
-        }
-        function deleteTask() {
-            state.tasks = state.tasks.filter(x => x.id !== editingTaskId);
-            saveState(); closeModal('task-modal'); renderSchedule(); showToast('Удалено');
+            saveState();
+            closeModal('task-modal');
+            renderSchedule();
+            renderEfficiency();
+            showToast('Задача сохранена');
         }
 
-        /* HYPOTHESES / EXPLORE */
-        function renderHypotheses() {
-            const statusMap = {
-                idea: { label: 'Идея', cls: '' },
-                testing: { label: 'В тесте (14 дн)', cls: 'testing' },
-                liked: { label: 'Зашло! 🔥', cls: 'liked' }
-            };
-            document.getElementById('hypotheses-list').innerHTML = state.hypotheses.map(h => {
-                const st = statusMap[h.status] || statusMap.idea;
+        function deleteTask() {
+            state.tasks = state.tasks.filter(x => x.id !== editingTaskId);
+            saveState();
+            closeModal('task-modal');
+            renderSchedule();
+            renderEfficiency();
+            showToast('Удалено');
+        }
+
+        /* ============================================================
+           SHARED TASKS EXCHANGE (HUSBAND <-> KRISTINA)
+           ============================================================ */
+        function encodeSharePayload(obj) {
+            return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(obj)))));
+        }
+        function decodeSharePayload(str) {
+            try { return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(str))))); }
+            catch (e) { return null; }
+        }
+
+        function openSendWifeModal() {
+            document.getElementById('sw-title').value = '';
+            document.getElementById('sw-date').value = addDays(toISODate(new Date()), 1);
+            document.getElementById('sw-time').value = '18:00';
+            openModal('send-wife-modal');
+        }
+
+        function sendTaskToWife() {
+            const title = document.getElementById('sw-title').value.trim();
+            const date = document.getElementById('sw-date').value || toISODate(new Date());
+            const time = document.getElementById('sw-time').value || '';
+            if (!title) { showToast('Напиши задачу'); return; }
+
+            const id = 'sh_' + Date.now();
+            state.sharedTasks.unshift({ id, dir: 'out', from: 'Муж', title, date, time, status: 'pending', comment: '' });
+            saveState(); closeModal('send-wife-modal'); renderSharedTasks();
+
+            const link = `${WIFE_APP_URL}#shared=${encodeSharePayload({ id, from: 'Муж', title, date, time })}`;
+            const [, m, d] = date.split('-').map(Number);
+            const msg = `🤝 Задача от мужа (${d} ${MONTHS_SHORT[m - 1]}${time ? ' · ' + time : ''}):\n«${title}»\n\nОткрой в Пинги, чтобы принять или отклонить:\n${link}`;
+            shareTextOrCopy('Задача Кристине', msg, 'Ссылка скопирована — отправь Кристине! 📤');
+        }
+
+        function acceptSharedTask(id) {
+            const item = state.sharedTasks.find(x => x.id === id);
+            if (!item) return;
+            item.status = 'accepted';
+            item.comment = '';
+            const block = !item.time ? 'day' : (item.time < '12:00' ? 'morning' : (item.time < '17:00' ? 'day' : 'evening'));
+            state.tasks.push({ id: 't_sh_' + Date.now(), title: `🤝 От Кристины: ${item.title}`, block, time: item.time || '', done: false });
+            saveState(); renderSharedTasks(); renderSchedule(); renderEfficiency();
+            playNinjaChime(); animateTurtle('hop');
+
+            const link = `${WIFE_APP_URL}#reply=${encodeSharePayload({ id: item.id, status: 'accepted', comment: '' })}`;
+            const msg = `✅ Принял задачу: «${item.title}»!\nОбновить статус в Пинги:\n${link}`;
+            shareTextOrCopy('Ответ Кристине', msg, 'Ответ «Принял» скопирован! ✅');
+        }
+
+        function openDeclineSharedModal(id) {
+            decliningSharedId = id;
+            document.getElementById('ds-reason').value = '';
+            openModal('decline-shared-modal');
+        }
+
+        function confirmDeclineShared() {
+            const reason = document.getElementById('ds-reason').value.trim() || 'Не смогу в это время';
+            const item = state.sharedTasks.find(x => x.id === decliningSharedId);
+            if (!item) return;
+            item.status = 'declined';
+            item.comment = reason;
+            saveState(); closeModal('decline-shared-modal'); renderSharedTasks();
+
+            const link = `${WIFE_APP_URL}#reply=${encodeSharePayload({ id: item.id, status: 'declined', comment: reason })}`;
+            const msg = `❌ Не смогу взять задачу «${item.title}».\nПричина: ${reason}\n\nОбновить статус в Пинги:\n${link}`;
+            shareTextOrCopy('Ответ Кристине', msg, 'Ответ с причиной скопирован! 📤');
+        }
+
+        function deleteSharedTask(id) {
+            state.sharedTasks = state.sharedTasks.filter(x => x.id !== id);
+            saveState(); renderSharedTasks();
+        }
+
+        function renderSharedTasks() {
+            const box = document.getElementById('shared-tasks-list');
+            if (!box) return;
+            if (!state.sharedTasks || state.sharedTasks.length === 0) {
+                box.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Здесь появляются задачи от Кристины (можно принять или отклонить с причиной) и задачи, которые ты отправил ей.</div>`;
+                return;
+            }
+            const statusLabels = { pending: '⏳ Ждёт ответа', accepted: '✅ Принято', declined: '❌ Отклонено' };
+            box.innerHTML = state.sharedTasks.map(it => {
+                let dStr = '';
+                if (it.date) { const [, m, d] = it.date.split('-').map(Number); dStr = `${d} ${MONTHS_SHORT[m - 1]}`; }
                 return `
-                    <article class="hyp-card ${h.status === 'testing' ? 'active-test' : ''}">
-                        <div class="hyp-top">
-                            <div style="font-size:13.5px; font-weight:800;">${escapeHtml(h.title)}</div>
-                            <span class="hyp-badge ${st.cls}">${st.label}</span>
-                        </div>
-                        <div style="font-size:12px; color:var(--text-muted);"><b>Первый шаг:</b> ${escapeHtml(h.step)}</div>
+                    <div class="shared-item ${it.dir === 'in' && it.status === 'pending' ? 'incoming' : ''}">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                            <span style="font-size:12px; font-weight:700; color:var(--accent);">Дней теста: ${h.daysDone || 0} / 14</span>
-                            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                                <button class="btn-sm" onclick="cycleHypStatus('${h.id}')">Статус</button>
-                                <button class="btn-accent" style="min-height:34px; padding:5px 10px;" onclick="addHypDay('${h.id}')">+1 день теста</button>
-                                <button class="del-btn" onclick="deleteHyp('${h.id}')">✕</button>
+                            <span style="font-size:11px; font-weight:800; color:var(--text-muted);">${it.dir === 'in' ? '📩 От Кристины' : '📤 Кристине'} ${dStr ? '· ' + dStr : ''} ${it.time ? '· ' + escapeHtml(it.time) : ''}</span>
+                            <div style="display:flex; align-items:center; gap:4px;">
+                                <span class="shared-status ${it.status}">${statusLabels[it.status] || statusLabels.pending}</span>
+                                <button class="del-btn" onclick="deleteSharedTask('${it.id}')">✕</button>
                             </div>
                         </div>
-                    </article>
+                        <div style="font-size:13px; font-weight:700;">${escapeHtml(it.title)}</div>
+                        ${it.comment ? `<div style="font-size:12px; color:var(--rose); background:var(--rose-soft); padding:6px 8px; border-radius:8px;">💬 Причина: ${escapeHtml(it.comment)}</div>` : ''}
+                        ${it.dir === 'in' && it.status === 'pending' ? `
+                            <div style="display:flex; gap:6px; margin-top:2px;">
+                                <button class="btn-accent" style="flex:1; min-height:36px;" onclick="acceptSharedTask('${it.id}')">✅ Принять</button>
+                                <button class="btn-danger" style="flex:1; min-height:36px;" onclick="openDeclineSharedModal('${it.id}')">❌ Отклонить</button>
+                            </div>
+                        ` : ''}
+                    </div>
                 `;
             }).join('');
         }
-        function openHypModal() {
-            document.getElementById('hm-title').value = '';
-            document.getElementById('hm-step').value = '';
-            openModal('hyp-modal');
+
+        function checkIncomingSharedHash() {
+            const h = window.location.hash || '';
+            if (h.startsWith('#shared=')) {
+                const data = decodeSharePayload(h.slice(8));
+                if (data && data.title) {
+                    if (!state.sharedTasks.some(x => x.id === data.id)) {
+                        state.sharedTasks.unshift({
+                            id: data.id || ('sh_' + Date.now()),
+                            dir: 'in', from: data.from || 'Кристина',
+                            title: data.title, date: data.date || toISODate(new Date()),
+                            time: data.time || '', status: 'pending', comment: ''
+                        });
+                        saveState();
+                    }
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    switchTab('day'); renderSharedTasks(); playNinjaChime();
+                    tapTurtle(`Новая задача от Кристины: «${data.title}»! Прими или напиши причину 👇`);
+                    setTimeout(() => document.getElementById('shared-tasks-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+                }
+            } else if (h.startsWith('#reply=')) {
+                const data = decodeSharePayload(h.slice(7));
+                if (data && data.id) {
+                    const item = state.sharedTasks.find(x => x.id === data.id);
+                    if (item) { item.status = data.status || 'accepted'; item.comment = data.comment || ''; saveState(); }
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    switchTab('day'); renderSharedTasks(); playNinjaChime();
+                    tapTurtle(data.status === 'accepted' ? 'Кристина приняла задачу! ✅' : `Кристина отклонила: ${data.comment || 'смотри комментарий'} 💬`);
+                }
+            }
         }
-        function saveHypothesis() {
-            const title = document.getElementById('hm-title').value.trim();
-            const step = document.getElementById('hm-step').value.trim() || 'Уделить 30–45 минут на изучение и практику';
-            if (!title) { showToast('Введи название направления'); return; }
-            state.hypotheses.unshift({ id: 'h_' + Date.now(), title, step, status: 'testing', daysDone: 0 });
-            saveState(); closeModal('hyp-modal'); renderHypotheses(); showToast('Направление добавлено');
+
+        /* ============================================================
+           TAB 2: TANKS (FACELESS FORMAT)
+           ============================================================ */
+        function nextTankTopic() {
+            state.tankTopicIdx = ((state.tankTopicIdx || 0) + 1) % TANK_TOPICS.length;
+            saveState();
+            renderTanksTab();
         }
+
+        function toggleTankStep(id) {
+            state.tanksSteps[id] = !state.tanksSteps[id];
+            saveState();
+            renderTanksTab();
+            renderEfficiency();
+            if (state.tanksSteps[id]) playNinjaChime();
+        }
+
+        function renderTanksTab() {
+            const done = TANKS_STEPS_DEF.filter(s => !!state.tanksSteps[s.id]).length;
+            document.getElementById('tanks-progress-pill').textContent = `${done} / ${TANKS_STEPS_DEF.length}`;
+            document.getElementById('tanks-progress-bar').style.width = Math.round((done / TANKS_STEPS_DEF.length) * 100) + '%';
+            document.getElementById('tank-topic-box').textContent = TANK_TOPICS[(state.tankTopicIdx || 0) % TANK_TOPICS.length];
+
+            document.getElementById('tanks-steps-list').innerHTML = TANKS_STEPS_DEF.map(s => {
+                const checked = !!state.tanksSteps[s.id];
+                return `
+                    <div class="task-item ${checked ? 'done' : ''}" style="align-items:flex-start;">
+                        <button class="task-check ${checked ? 'checked' : ''}" onclick="toggleTankStep(${s.id})">${checked ? '✓' : ''}</button>
+                        <div style="flex:1; min-width:0;">
+                            <div class="task-text">${escapeHtml(s.title)}</div>
+                            <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">${escapeHtml(s.hint)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ============================================================
+           TAB 3: HYPOTHESES / IDEAS
+           ============================================================ */
         function cycleHypStatus(id) {
             const h = state.hypotheses.find(x => x.id === id);
             if (!h) return;
             const order = ['idea', 'testing', 'liked'];
             h.status = order[(order.indexOf(h.status) + 1) % order.length];
-            saveState(); renderHypotheses();
-        }
-        function addHypDay(id) {
-            const h = state.hypotheses.find(x => x.id === id);
-            if (!h) return;
-            h.daysDone = (h.daysDone || 0) + 1;
-            if (h.status === 'idea') h.status = 'testing';
-            saveState(); renderHypotheses(); showToast(`+1 день теста (${h.daysDone}/14)`);
-        }
-        function deleteHyp(id) {
-            state.hypotheses = state.hypotheses.filter(x => x.id !== id);
-            saveState(); renderHypotheses();
+            saveState();
+            renderHypotheses();
+            renderEfficiency();
+            playNinjaChime();
         }
 
-        /* 100 DAYS & GOALS */
+        function addHypothesis() {
+            const inp = document.getElementById('new-hyp-input');
+            const title = inp.value.trim();
+            if (!title) return;
+            state.hypotheses.push({ id: 'h_' + Date.now(), title, status: 'idea' });
+            inp.value = '';
+            saveState();
+            renderHypotheses();
+            renderEfficiency();
+        }
+
+        function deleteHypothesis(id) {
+            state.hypotheses = state.hypotheses.filter(x => x.id !== id);
+            saveState();
+            renderHypotheses();
+            renderEfficiency();
+        }
+
+        function renderHypotheses() {
+            const labels = { idea: '💡 Идея', testing: '🧪 Тестирую 14 дн', liked: '✅ Зашло!' };
+            document.getElementById('hypotheses-list').innerHTML = (state.hypotheses || []).map(h => `
+                <div class="hyp-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <button class="hyp-badge ${h.status}" style="background:transparent; cursor:pointer; font-family:var(--font);" onclick="cycleHypStatus('${h.id}')">${labels[h.status] || labels.idea}</button>
+                        <button class="del-btn" onclick="deleteHypothesis('${h.id}')">✕</button>
+                    </div>
+                    <div style="font-size:13px; font-weight:700;">${escapeHtml(h.title)}</div>
+                </div>
+            `).join('');
+        }
+
+        /* ============================================================
+           TAB 4: EFFICIENCY, 100 DAYS & GOALS
+           ============================================================ */
+        function computeEfficiency() {
+            const nowMin = timeToMinutes(getNowHHMM());
+            const tasks = state.tasks || [];
+            const habitsDone = HABITS_DEF.filter(h => !!state.habits[h.id]).length;
+            const dayTotal = tasks.length + HABITS_DEF.length;
+            const dayDone = tasks.filter(t => t.done).length + habitsDone;
+            const dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
+
+            let onTimeCnt = 0, lateCnt = 0, overdueCnt = 0;
+            tasks.forEach(t => {
+                if (!t.time) { if (t.done) onTimeCnt++; return; }
+                if (t.done) { if (t.onTime === false) lateCnt++; else onTimeCnt++; }
+                else if (nowMin > timeToMinutes(t.time) + 30) overdueCnt++;
+            });
+            const punctDenom = onTimeCnt + lateCnt + overdueCnt;
+            const punctPct = punctDenom > 0 ? Math.round((onTimeCnt / punctDenom) * 100) : 100;
+
+            const tanksDone = TANKS_STEPS_DEF.filter(s => !!state.tanksSteps[s.id]).length;
+            const tanksPct = Math.round((tanksDone / TANKS_STEPS_DEF.length) * 100);
+
+            const hyps = state.hypotheses || [];
+            const activeHyps = hyps.filter(h => h.status === 'testing' || h.status === 'liked').length;
+            const ideasPct = hyps.length > 0 ? Math.round((activeHyps / hyps.length) * 100) : 0;
+
+            const daysDone = state.days100.filter(Boolean).length;
+            const totalScore = Math.min(100, Math.round(dayPct * 0.45 + punctPct * 0.2 + tanksPct * 0.15 + ideasPct * 0.1 + daysDone * 0.1));
+
+            let grade = 'D · Старт';
+            if (totalScore >= 85) grade = 'S · Мастер 🔥';
+            else if (totalScore >= 65) grade = 'A · Отлично ✨';
+            else if (totalScore >= 40) grade = 'B · В ритме 👍';
+            else if (totalScore >= 20) grade = 'C · Разгон 🚀';
+
+            return {
+                totalScore, grade, onTimeCnt, lateCnt, overdueCnt, punctPct,
+                tabs: [
+                    { key: 'day', icon: '📅', name: 'День (задачи и привычки)', done: dayDone, total: dayTotal, pct: dayPct, color: 'var(--emerald)' },
+                    { key: 'tanks', icon: '🎮', name: 'Танки (10 шагов)', done: tanksDone, total: TANKS_STEPS_DEF.length, pct: tanksPct, color: 'var(--accent)' },
+                    { key: 'ideas', icon: '🧭', name: 'Идеи в тесте / зашли', done: activeHyps, total: hyps.length, pct: ideasPct, color: 'var(--amber)' },
+                    { key: 'hundred', icon: '🏆', name: '100 дней системы', done: daysDone, total: 100, pct: daysDone, color: 'var(--purple)' }
+                ]
+            };
+        }
+
+        function renderEfficiency() {
+            const m = computeEfficiency();
+            document.getElementById('header-eff-pill').textContent = `⚡ КПД ${m.totalScore}%`;
+            document.getElementById('eff-total-score').textContent = m.totalScore;
+            document.getElementById('eff-grade-pill').textContent = m.grade;
+            document.getElementById('eff-ontime-cnt').textContent = m.onTimeCnt;
+            document.getElementById('eff-late-cnt').textContent = m.lateCnt;
+            document.getElementById('eff-overdue-cnt').textContent = m.overdueCnt;
+            document.getElementById('eff-punct-pct').textContent = m.punctPct + '%';
+
+            document.getElementById('eff-tabs-breakdown').innerHTML = m.tabs.map(t => `
+                <div class="eff-tab-row" onclick="switchTab('${t.key}')">
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:800;">
+                        <span>${t.icon} ${escapeHtml(t.name)}</span>
+                        <span style="color:${t.color};">${t.pct}%</span>
+                    </div>
+                    <div class="progress-track" style="height:8px;">
+                        <div class="progress-fill" style="width:${t.pct}%; background:${t.color};"></div>
+                    </div>
+                    <div style="font-size:11px; color:var(--text-muted);">Выполнено: ${t.done} из ${t.total}</div>
+                </div>
+            `).join('');
+        }
+
+        function jumpToEfficiency() {
+            switchTab('hundred');
+            setTimeout(() => document.getElementById('efficiency-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }
+
+        function copyEfficiencyReport() {
+            const m = computeEfficiency();
+            const txt = `📊 Компас — отчёт КПД\n⚡ Общий счёт: ${m.totalScore}/100 (${m.grade})\n🎯 Пунктуальность: ${m.punctPct}% (в срок: ${m.onTimeCnt}, позже: ${m.lateCnt}, просрочено: ${m.overdueCnt})\n` +
+                m.tabs.map(t => `${t.icon} ${t.name}: ${t.pct}% (${t.done}/${t.total})`).join('\n');
+            fallbackCopy(txt, 'Отчёт КПД скопирован! 📋');
+        }
+
         function renderGrid100() {
             const done = state.days100.filter(Boolean).length;
-            document.getElementById('day-counter-pill').textContent = `День ${Math.min(100, done + 1)} / 100`;
-            document.getElementById('grid-progress-pill').textContent = `${done} / 100 (${done}%)`;
+            document.getElementById('header-day-pill').textContent = `День ${Math.min(100, done + 1)} / 100`;
+            document.getElementById('grid-progress-label').textContent = `${done} / 100`;
             document.getElementById('grid-100').innerHTML = state.days100.map((d, i) => `
                 <button class="day-cell ${d ? 'done' : ''}" onclick="toggleDay100(${i})">${i + 1}</button>
             `).join('');
         }
-        function toggleDay100(i) { state.days100[i] = !state.days100[i]; saveState(); renderGrid100(); }
-        function completeDay100() {
-            const idx = state.days100.findIndex(x => !x);
-            if (idx === -1) { showToast('Все 100 дней закрыты! 🏆'); return; }
+
+        function toggleDay100(i) {
+            state.days100[i] = !state.days100[i];
+            saveState(); renderGrid100(); renderEfficiency();
+            if (state.days100[i]) playNinjaChime();
+        }
+
+        function completeDayIn100() {
+            const idx = state.days100.findIndex(d => !d);
+            if (idx === -1) { triggerCowabunga(); return; }
             state.days100[idx] = true;
-            saveState(); renderGrid100();
-            showToast(`День ${idx + 1} зафиксирован ✅`);
+            saveState(); renderGrid100(); renderEfficiency();
+            triggerCowabunga();
+            showToast(`День ${idx + 1} закрыт! ✅`);
+        }
+
+        function openGoalModal() {
+            document.getElementById('gm-title').value = '';
+            document.getElementById('gm-target').value = '10';
+            openModal('goal-modal');
+        }
+
+        function saveGoal() {
+            const title = document.getElementById('gm-title').value.trim();
+            const target = Math.max(1, parseInt(document.getElementById('gm-target').value, 10) || 10);
+            if (!title) { showToast('Введи название цели'); return; }
+            state.goals.push({ id: 'g_' + Date.now(), title, current: 0, target });
+            saveState(); closeModal('goal-modal'); renderGoals();
+        }
+
+        function adjustGoal(id, delta) {
+            const g = state.goals.find(x => x.id === id);
+            if (!g) return;
+            g.current = Math.max(0, Math.min(g.target, (g.current || 0) + delta));
+            saveState(); renderGoals();
+            if (delta > 0) playNinjaChime();
+            if (g.current >= g.target) launchConfetti();
+        }
+
+        function deleteGoal(id) {
+            state.goals = state.goals.filter(x => x.id !== id);
+            saveState(); renderGoals();
         }
 
         function renderGoals() {
             const box = document.getElementById('goals-list');
-            if (state.goals.length === 0) {
-                box.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted);">Добавь свою первую цель</div>`;
+            if (!state.goals || state.goals.length === 0) {
+                box.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Нажми «+ Цель», чтобы добавить личную цель.</div>`;
                 return;
             }
             box.innerHTML = state.goals.map(g => {
-                const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+                const pct = Math.round(((g.current || 0) / (g.target || 1)) * 100);
                 return `
-                    <div class="goal-card">
+                    <div class="hyp-card">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <span style="font-size:13.5px; font-weight:800;">${escapeHtml(g.title)}</span>
+                            <span style="font-size:13px; font-weight:800;">${escapeHtml(g.title)}</span>
                             <button class="del-btn" onclick="deleteGoal('${g.id}')">✕</button>
                         </div>
-                        <div style="font-size:12px; color:var(--text-muted);">${g.current} / ${g.target} ${escapeHtml(g.unit)} (${pct}%)</div>
-                        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
-                        <div class="chip-row">
-                            <button class="chip-btn" onclick="adjustGoal('${g.id}', 1)">+1</button>
-                            <button class="chip-btn" onclick="adjustGoal('${g.id}', 5)">+5</button>
+                        <div style="font-size:12px; color:var(--text-muted);">${g.current || 0} из ${g.target} (${pct}%)</div>
+                        <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:linear-gradient(90deg, var(--accent-bright), var(--emerald-bright));"></div></div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="chip-btn" onclick="adjustGoal('${g.id}', 1)">+1 шаг</button>
                             <button class="chip-btn" onclick="adjustGoal('${g.id}', -1)">-1</button>
                         </div>
                     </div>
                 `;
             }).join('');
         }
-        function openGoalModal() {
-            document.getElementById('gm-title').value = '';
-            document.getElementById('gm-target').value = '10';
-            document.getElementById('gm-unit').value = 'шагов';
-            openModal('goal-modal');
-        }
-        function saveGoal() {
-            const title = document.getElementById('gm-title').value.trim();
-            const target = parseFloat(document.getElementById('gm-target').value) || 10;
-            const unit = document.getElementById('gm-unit').value.trim() || 'ед';
-            if (!title) { showToast('Укажи название цели'); return; }
-            state.goals.push({ id: 'g_' + Date.now(), title, current: 0, target, unit });
-            saveState(); closeModal('goal-modal'); renderGoals(); showToast('Цель добавлена');
-        }
-        function adjustGoal(id, delta) {
-            const g = state.goals.find(x => x.id === id);
-            if (!g) return;
-            g.current = Math.max(0, (g.current || 0) + delta);
-            saveState(); renderGoals();
-        }
-        function deleteGoal(id) {
-            state.goals = state.goals.filter(x => x.id !== id);
-            saveState(); renderGoals();
-        }
 
+        /* ============================================================
+           MODAL HELPERS & INIT
+           ============================================================ */
         function openModal(id) { document.getElementById(id)?.classList.add('open'); }
         function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
         function closeBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
@@ -1438,18 +2239,21 @@
             loadState();
             applyTheme();
             applyBandana();
-            const now = new Date();
-            document.getElementById('today-label').textContent = `${now.getDate()} ${MONTHS_SHORT[now.getMonth()]}`;
             switchTab(state.activeTab || 'day');
             renderAstro();
             updateFocusDisplay();
             renderHabits();
+            renderSharedTasks();
             renderSchedule();
             renderTanksTab();
             renderHypotheses();
             renderGrid100();
             renderGoals();
+            renderEfficiency();
+            checkIncomingSharedHash();
         }
+
+        window.addEventListener('hashchange', checkIncomingSharedHash);
         window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
