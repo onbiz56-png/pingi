@@ -1918,14 +1918,6 @@
                     <button class="h-btn" data-htime="08:00" onclick="selectHusbandTime('08:00')">🕗 К 08:00</button>
                     <button class="h-btn" data-htime="none" onclick="selectHusbandTime('none')">🚫 Не везу</button>
                 </div>
-
-                <div class="activity-row">
-                    <button class="act-btn active" data-act="regular" onclick="selectActivity('regular')">Обычный</button>
-                    <button class="act-btn" data-act="padel" onclick="selectActivity('padel')">🎾 Падел</button>
-                    <button class="act-btn" data-act="tournament" onclick="selectActivity('tournament')">🏆 Турнир</button>
-                </div>
-
-                <div class="overlap-warning" id="overlap-warning"></div>
             </section>
 
             <!-- C. 5 DAILY HABIT CIRCLES -->
@@ -2703,7 +2695,7 @@
             if (COPY_REGISTRY[key]) copyToClipboard(COPY_REGISTRY[key], 'Текст скопирован! 📋');
         }
 
-        function buildShiftTemplate(shiftKey, dayNum, activity = 'regular', husbandTime = '10:00') {
+        function buildShiftTemplate(shiftKey, dayNum, husbandTime = '10:00') {
             const dLabel = `День ${dayNum} из 100`;
             const isEarly = husbandTime === '08:00';
             const isNoHusb = husbandTime === 'none';
@@ -2787,29 +2779,6 @@
                     { id: 'off5', block: 'evening', time: '18:00', title: 'Отдых, вышивка для души, ужин', done: false },
                     { id: 'off6', block: 'evening', time: '21:00', title: 'Итоги дня и подготовка к утру', done: false },
                     { id: 'off7', block: 'sleep', time: '22:30', title: 'Отбой (восстановление сил)', done: false }
-                ];
-            }
-
-            // Activity-specific independent schedule adaptations
-            if (activity === 'padel') {
-                tasks = tasks.filter(t => t.block !== 'evening');
-                tasks.push(
-                    { id: 'pd_e1', block: 'evening', time: '18:15', title: 'Сборы на падел: форма, ракетка, вода, перекус', done: false },
-                    { id: 'pd_e2', block: 'evening', time: '19:00', title: '🎾 Падел (тренировка с тренером / «Американо»)', done: false },
-                    { id: 'pd_e3', block: 'evening', time: '20:45', title: 'Душ, лёгкий ужин и выложить 1–2 видео в чат', done: false }
-                );
-            } else if (activity === 'tournament') {
-                tasks = [
-                    { id: 'tr1', block: 'morning', time: '07:30', title: 'Подъём, лёгкая растяжка и плотный завтрак', done: false },
-                    ...(isEarly ? [{ id: 'tr_h8', block: 'morning', time: '07:45', title: 'Отвезти мужа на работу к 08:00', done: false }] : []),
-                    { id: 'tr2', block: 'morning', time: '09:30', title: 'Сбор инвентаря: вода, бананы, мячи, сетка, призы', done: false },
-                    ...(husbandTime === '10:00' ? [{ id: 'tr_h10', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false }] : []),
-                    { id: 'tr3', block: 'lunch', time: '11:30', title: 'Приезд в клуб, встреча участников, разминка', done: false },
-                    { id: 'tr4', block: 'lunch', time: '12:00', title: '🏆 Падел-турнир (игры, фото, атмосфера)', done: false },
-                    { id: 'tr5', block: 'lunch', time: '15:30', title: '💰 Подсчёт взносов, 15% в Пулл призов + разнос прибыли', done: false },
-                    { id: 'tr6', block: 'evening', time: '17:30', title: 'Выложить фотоотчёт и очки Лиги в чат (пока горячо!)', done: false },
-                    { id: 'tr7', block: 'evening', time: '19:30', title: 'Семейный ужин и заслуженный отдых', done: false },
-                    { id: 'tr8', block: 'sleep', time: '22:00', title: 'Вечерняя подготовка и сон к 22:30', done: false }
                 ];
             }
 
@@ -3542,7 +3511,7 @@
            TAB 1B & 1C: SHIFT, HUSBAND TIME, ACTIVITY & HABITS
            ============================================================ */
         function getCurrentScheduleKey() {
-            return `${state.taxiShift || 'morning_day'}__${state.dayActivity || 'regular'}__${state.husbandTime || '10:00'}`;
+            return `${state.taxiShift || 'morning_day'}__regular__${state.husbandTime || '10:00'}`;
         }
 
         function getActiveTasks() {
@@ -3551,7 +3520,6 @@
                 state.schedulesByShift[key] = buildShiftTemplate(
                     state.taxiShift || 'morning_day',
                     getCurrentDayNum(),
-                    state.dayActivity || 'regular',
                     state.husbandTime || '10:00'
                 );
             }
@@ -3581,14 +3549,6 @@
             tapPingi(msg);
         }
 
-        function selectActivity(act) {
-            state.dayActivity = act;
-            saveState();
-            renderShiftControls();
-            renderSchedule();
-            renderEfficiencyDashboard();
-        }
-
         function renderShiftControls() {
             document.querySelectorAll('.shift-btn').forEach(b => {
                 b.classList.toggle('active', b.dataset.shift === state.taxiShift);
@@ -3596,23 +3556,6 @@
             document.querySelectorAll('.h-btn').forEach(b => {
                 b.classList.toggle('active', b.dataset.htime === (state.husbandTime || '10:00'));
             });
-            document.querySelectorAll('.act-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.act === (state.dayActivity || 'regular'));
-            });
-
-            const warnEl = document.getElementById('overlap-warning');
-            if (warnEl) {
-                const isEveShift = state.taxiShift === 'evening_only' || state.taxiShift === 'morning_evening';
-                if (isEveShift && state.dayActivity === 'padel') {
-                    warnEl.textContent = '⚠️ Вечерняя смена такси пересекается с паделом в 19:00 — в расписании падел поставлен в приоритет.';
-                    warnEl.classList.add('show');
-                } else if (state.taxiShift !== 'day_off' && state.dayActivity === 'tournament') {
-                    warnEl.textContent = '🏆 Выбран режим Турнира: расписание полностью перестроено под турнирный день.';
-                    warnEl.classList.add('show');
-                } else {
-                    warnEl.classList.remove('show');
-                }
-            }
         }
 
         function toggleHabit(id) {
@@ -4138,7 +4081,6 @@
             state.schedulesByShift[key] = buildShiftTemplate(
                 state.taxiShift || 'morning_day',
                 getCurrentDayNum(),
-                state.dayActivity || 'regular',
                 state.husbandTime || '10:00'
             );
             saveState();
