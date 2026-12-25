@@ -1,1587 +1,2388 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Пинги — Живой фокус-помощник</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-                    },
-                    colors: {
-                        bg: '#11131A',
-                        card: '#1A1D27',
-                        borderSubtle: '#272B3A',
-                        mint: '#5EF2C0',
-                        mintDark: '#34D399',
-                        navySoft: '#334166',
-                        cream: '#FFF8EE',
-                        beak: '#FF9F43',
-                    }
-                }
-            }
-        }
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#f4f7f9">
+    <link rel="apple-touch-icon" href="icon.jpg">
+    <title>Пинги — Антихаос-помощник</title>
     <style>
-        html, body {
-            background-color: #090B10;
-            color: #F8FAFC;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        /* ============================================================
+           DESIGN TOKENS (COZY iOS LIGHT DEFAULT + CLEAN DARK THEME)
+           ============================================================ */
+        :root {
+            --bg: #f3f6f9;
+            --card: #ffffff;
+            --card-soft: #f7f9fc;
+            --border: rgba(15, 23, 42, 0.08);
+            --border-strong: rgba(15, 23, 42, 0.16);
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --mint: #0d9488;
+            --mint-bright: #14b8a6;
+            --mint-soft: rgba(20, 184, 166, 0.12);
+            --mint-border: rgba(20, 184, 166, 0.36);
+            --indigo: #4f46e5;
+            --indigo-soft: rgba(79, 70, 229, 0.10);
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.12);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.10);
+            --green: #16a34a;
+            --green-soft: rgba(22, 163, 74, 0.12);
+            --shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+            --radius-xl: 20px;
+            --radius-lg: 18px;
+            --radius-md: 13px;
+            --radius-sm: 10px;
+            --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0b1120;
+            --card: #151f33;
+            --card-soft: #1b2740;
+            --border: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(148, 163, 184, 0.26);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --mint: #2dd4bf;
+            --mint-bright: #2dd4bf;
+            --mint-soft: rgba(45, 212, 191, 0.14);
+            --mint-border: rgba(45, 212, 191, 0.38);
+            --indigo: #818cf8;
+            --indigo-soft: rgba(129, 140, 248, 0.16);
+            --amber: #fbbf24;
+            --amber-soft: rgba(251, 191, 36, 0.14);
+            --rose: #fb7185;
+            --rose-soft: rgba(251, 113, 133, 0.14);
+            --green: #4ade80;
+            --green-soft: rgba(74, 222, 128, 0.14);
+            --shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+        }
+
+        * {
+            box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 15px;
+            line-height: 1.4;
+            min-height: 100%;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         .app-shell {
-            background-color: #11131A;
-            min-height: 100dvh;
-            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(32px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* ============================================================
+           COMPACT HORIZONTAL HEADER (STRICTLY NO CROPPING)
+           ============================================================ */
+        .hero-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+            overflow: visible;
+            box-shadow: var(--shadow);
             position: relative;
         }
 
-        @media (min-width: 480px) {
-            body {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                min-height: 100vh;
-                padding: 20px 16px;
-                background: radial-gradient(circle at 50% 0%, #1E2438 0%, #090B10 72%);
-            }
-            .app-shell {
-                max-width: 440px;
-                height: 860px;
-                max-height: 93vh;
-                min-height: 700px;
-                border-radius: 40px;
-                border: 1px solid #272B3A;
-                box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 0 8px #161924;
-                overflow: hidden;
-            }
+        .pingi-wrap {
+            width: 82px;
+            height: 92px;
+            flex-shrink: 0;
+            overflow: visible;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
         }
 
-        /* Скрытие скроллбара */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .pingi-svg {
+            width: 82px;
+            height: 92px;
+            overflow: visible;
+            display: block;
+        }
 
-        /* ============================================================
-           АНИМАЦИИ ПИНГВИНЁНКА ПИНГИ
-           ============================================================ */
-        @keyframes pingiBreath {
-            0%, 100% { transform: translateY(0px) scaleY(1); }
-            50% { transform: translateY(-2.5px) scaleY(1.018); }
+        @keyframes pingiIdle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2px); }
         }
         .pingi-idle {
-            animation: pingiBreath 3.2s ease-in-out infinite;
-            transform-origin: 100px 170px;
+            animation: pingiIdle 3.2s ease-in-out infinite;
         }
 
-        @keyframes pingiBounce {
-            0% { transform: scale(1, 1) translateY(0); }
-            25% { transform: scale(1.07, 0.92) translateY(4px); }
-            55% { transform: scale(0.95, 1.07) translateY(-10px); }
-            80% { transform: scale(1.02, 0.98) translateY(1px); }
-            100% { transform: scale(1, 1) translateY(0); }
+        @keyframes pingiHop {
+            0% { transform: translateY(0px) scale(1); }
+            35% { transform: translateY(-6px) scale(1.03); }
+            70% { transform: translateY(1px) scale(0.98); }
+            100% { transform: translateY(0px) scale(1); }
         }
-        .pingi-bounce {
-            animation: pingiBounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
-            transform-origin: 100px 175px;
+        .pingi-hop {
+            animation: pingiHop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        @keyframes pingiDance {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            20% { transform: translateY(-9px) rotate(-6deg); }
-            45% { transform: translateY(1px) rotate(0deg); }
-            70% { transform: translateY(-9px) rotate(6deg); }
-            90% { transform: translateY(1px) rotate(0deg); }
-        }
-        .pingi-dance {
-            animation: pingiDance 0.65s ease-in-out infinite;
-            transform-origin: 100px 175px;
-        }
-
-        /* Крылышки */
-        @keyframes waveLeft {
+        @keyframes wingLeftWiggle {
             0%, 100% { transform: rotate(0deg); }
-            30% { transform: rotate(-28deg); }
-            60% { transform: rotate(-10deg); }
-            85% { transform: rotate(-24deg); }
+            30% { transform: rotate(-16deg); }
+            65% { transform: rotate(8deg); }
         }
-        .wing-wave-left {
-            animation: waveLeft 0.9s ease-in-out;
-            transform-origin: 55px 124px;
-        }
-
-        @keyframes flapLeft {
+        @keyframes wingRightWiggle {
             0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(-32deg); }
+            30% { transform: rotate(16deg); }
+            65% { transform: rotate(-8deg); }
         }
-        @keyframes flapRight {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(32deg); }
+        .wiggle-left {
+            transform-origin: 48px 96px;
+            animation: wingLeftWiggle 0.45s ease-in-out;
         }
-        .wing-flap-left {
-            animation: flapLeft 0.28s ease-in-out infinite;
-            transform-origin: 55px 124px;
-        }
-        .wing-flap-right {
-            animation: flapRight 0.28s ease-in-out infinite;
-            transform-origin: 145px 124px;
+        .wiggle-right {
+            transform-origin: 112px 96px;
+            animation: wingRightWiggle 0.45s ease-in-out;
         }
 
-        /* Колокольчик на антенне */
-        @keyframes bellSway {
-            0%, 100% { transform: rotate(-4deg); }
-            50% { transform: rotate(5deg); }
-        }
-        .bell-idle {
-            animation: bellSway 2.8s ease-in-out infinite;
-            transform-origin: 100px 58px;
-        }
-
-        @keyframes bellRing {
-            0%, 100% { transform: rotate(0deg); }
-            15% { transform: rotate(-22deg); }
-            35% { transform: rotate(22deg); }
-            55% { transform: rotate(-18deg); }
-            75% { transform: rotate(16deg); }
-            90% { transform: rotate(-8deg); }
-        }
-        .bell-ringing {
-            animation: bellRing 0.42s ease-in-out infinite;
-            transform-origin: 100px 58px;
-        }
-
-        /* Звуковые волны колокольчика */
-        @keyframes rippleExpand {
-            0% { r: 10; opacity: 0.95; stroke-width: 2.5; }
-            100% { r: 34; opacity: 0; stroke-width: 0.5; }
-        }
-        .bell-ripple-1 {
-            animation: rippleExpand 0.9s ease-out infinite;
-        }
-        .bell-ripple-2 {
-            animation: rippleExpand 0.9s ease-out 0.3s infinite;
-        }
-
-        /* Моргание глаз */
         @keyframes eyeBlink {
             0%, 92%, 100% { transform: scaleY(1); }
-            96% { transform: scaleY(0.08); }
+            96% { transform: scaleY(0.1); }
         }
         .eyes-blink {
-            animation: eyeBlink 4.2s infinite;
-            transform-origin: 100px 104px;
+            transform-origin: 80px 72px;
+            animation: eyeBlink 4.4s infinite;
         }
 
-        /* Вспышка «Динь!» */
-        @keyframes dingPop {
-            0% { opacity: 0; transform: translateY(6px) scale(0.7); }
-            25% { opacity: 1; transform: translateY(-4px) scale(1.08); }
-            80% { opacity: 1; transform: translateY(-10px) scale(1); }
-            100% { opacity: 0; transform: translateY(-16px) scale(0.9); }
-        }
-        .ding-pop {
-            animation: dingPop 0.95s ease-out forwards;
+        .hero-right {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
         }
 
-        /* Облачко речи */
-        @keyframes bubbleIn {
-            from { opacity: 0; transform: translateY(4px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .bubble-animate {
-            animation: bubbleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        .hero-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
 
-        /* Индикатор статуса */
-        @keyframes radarPing {
-            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(94, 242, 192, 0.75); }
-            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(94, 242, 192, 0); }
-            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(94, 242, 192, 0); }
-        }
-        .mint-dot-ping {
-            animation: radarPing 2.4s infinite;
+        .hero-title-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
         }
 
-        /* iOS Push Banner */
-        .push-banner {
-            transform: translateY(-140%);
-            opacity: 0;
-            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-        }
-        .push-banner.show {
-            transform: translateY(0);
-            opacity: 1;
+        .app-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
         }
 
-        /* Toast notification */
-        .toast-pill {
-            transform: translate(-50%, 20px);
-            opacity: 0;
-            pointer-events: none;
-            transition: transform 0.25s ease, opacity 0.25s ease;
-        }
-        .toast-pill.show {
-            transform: translate(-50%, 0);
-            opacity: 1;
-        }
-
-        /* Bottom Sheet */
-        .sheet-overlay {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.24s ease;
-        }
-        .sheet-overlay.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        .sheet-content {
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .sheet-overlay.open .sheet-content {
-            transform: translateY(0);
+        .day-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--mint);
+            background: var(--mint-soft);
+            border: 1px solid var(--mint-border);
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
         }
 
-        /* Аккордеон */
-        .accordion-body {
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text);
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease;
+        }
+        .icon-btn:active { transform: scale(0.92); }
+
+        .speech-bubble {
+            position: relative;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 8px 11px;
+            font-size: 12.8px;
+            line-height: 1.35;
+            color: var(--text);
+        }
+
+        .speech-bubble::before {
+            content: "";
+            position: absolute;
+            left: -5px;
+            top: 15px;
+            width: 9px;
+            height: 9px;
+            background: var(--card-soft);
+            border-left: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            transform: rotate(45deg);
+        }
+
+        /* ============================================================
+           3-TAB SEGMENTED NAVIGATION
+           ============================================================ */
+        .tabs-bar {
             display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.26s ease;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 4px;
+            box-shadow: var(--shadow);
         }
-        .accordion-body.open {
-            grid-template-rows: 1fr;
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 4px;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
-        .accordion-inner {
+
+        .tab-btn.active {
+            background: var(--mint-bright);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.28);
+        }
+        [data-theme="dark"] .tab-btn.active {
+            color: #042f2e;
+        }
+
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .tab-panel.active { display: flex; }
+
+        /* ============================================================
+           COMMON CARDS & CONTROLS
+           ============================================================ */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        /* ============================================================
+           TAB 1: 5 HABIT CIRCLES
+           ============================================================ */
+        .habits-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .habit-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 10px 4px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-family: var(--font);
+            box-shadow: var(--shadow);
+            transition: all 0.2s ease;
+        }
+
+        .habit-btn .habit-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--card-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            transition: all 0.2s ease;
+        }
+
+        .habit-btn .habit-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .habit-btn.active {
+            border-color: var(--mint-border);
+            color: var(--mint);
+        }
+
+        .habit-btn.active .habit-icon {
+            background: var(--mint-soft);
+            box-shadow: 0 0 0 2px var(--mint-border);
+        }
+
+        /* ============================================================
+           TAB 1: TAXI HOURS BANK (WEEKLY 30H, SUNDAY OFF)
+           ============================================================ */
+        .bank-stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 999px;
             overflow: hidden;
         }
 
-        input[type="time"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            opacity: 0.75;
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .bank-settings {
+            display: none;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            margin-bottom: 10px;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .bank-settings.open { display: flex; }
+
+        .week-days-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin: 12px 0 10px;
+        }
+
+        .wday-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 7px 2px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text);
+            font-family: var(--font);
             cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .wday-btn .wday-name {
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .wday-btn .wday-hrs {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .wday-btn.selected {
+            background: var(--mint-soft);
+            border-color: var(--mint);
+            color: var(--mint);
+        }
+        .wday-btn.selected .wday-hrs { color: var(--mint); }
+
+        .wday-btn.sunday {
+            background: var(--green-soft);
+            border-color: rgba(22, 163, 74, 0.25);
+            color: var(--green);
+            opacity: 0.85;
+            cursor: default;
+        }
+        .wday-btn.sunday .wday-hrs {
+            font-size: 9.5px;
+            color: var(--green);
+        }
+
+        .bank-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .step-btn {
+            flex: 1;
+            min-width: 54px;
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--card-soft);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .step-btn:active { transform: scale(0.95); }
+        .step-btn.accent {
+            background: var(--mint-soft);
+            border-color: var(--mint-border);
+            color: var(--mint);
+        }
+
+        .bank-info-box {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 9px 11px;
+            font-size: 12.5px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* ============================================================
+           TAB 1: MODES & 4 SCHEDULE BLOCKS
+           ============================================================ */
+        .modes-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .mode-btn {
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 10px 6px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--mint-soft);
+            border-color: var(--mint);
+            color: var(--mint);
+        }
+
+        .block-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .block-title {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .block-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: opacity 0.2s ease;
+        }
+
+        .task-item.done { opacity: 0.55; }
+        .task-item.done .task-text { text-decoration: line-through; }
+
+        .task-check {
+            width: 23px;
+            height: 23px;
+            border-radius: 7px;
+            border: 2px solid var(--border-strong);
+            background: transparent;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .task-item.done .task-check,
+        .task-check.checked {
+            background: var(--mint-bright);
+            border-color: var(--mint-bright);
+            color: #ffffff;
+        }
+        [data-theme="dark"] .task-item.done .task-check,
+        [data-theme="dark"] .task-check.checked {
+            color: #042f2e;
+        }
+
+        .time-pill {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--indigo);
+            background: var(--indigo-soft);
+            padding: 3px 7px;
+            border-radius: 7px;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 13.5px;
+            font-weight: 500;
+            min-width: 0;
+        }
+
+        .edit-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-outline {
+            width: 100%;
+            padding: 11px;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-strong);
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-lg);
+            border: none;
+            background: linear-gradient(135deg, var(--mint-bright), #0d9488);
+            color: #ffffff;
+            font-family: var(--font);
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(20, 184, 166, 0.25);
+        }
+        [data-theme="dark"] .btn-primary { color: #042f2e; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-sm {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: none;
+            background: var(--indigo);
+            color: #ffffff;
+            font-family: var(--font);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-sm:active { opacity: 0.88; }
+
+        .btn-mint {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: none;
+            background: var(--mint-bright);
+            color: #ffffff;
+            font-family: var(--font);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        [data-theme="dark"] .btn-mint { color: #042f2e; }
+
+        .btn-danger {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(225, 29, 72, 0.35);
+            background: var(--rose-soft);
+            color: var(--rose);
+            font-family: var(--font);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* ============================================================
+           TAB 2: 7-DAY PLAN & CALCULATORS
+           ============================================================ */
+        .plan-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .plan-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 14px;
+            cursor: pointer;
+        }
+
+        .plan-info { flex: 1; min-width: 0; }
+
+        .plan-tag {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-bottom: 3px;
+        }
+        .tag-taxi { background: var(--amber-soft); color: var(--amber); }
+        .tag-china { background: var(--indigo-soft); color: var(--indigo); }
+
+        .plan-title { font-size: 14px; font-weight: 700; }
+
+        .plan-chevron {
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+        .plan-card.open .plan-chevron { transform: rotate(180deg); }
+
+        .plan-body {
+            display: none;
+            padding: 12px 14px 14px;
+            border-top: 1px solid var(--border);
+            flex-direction: column;
+            gap: 10px;
+        }
+        .plan-card.open .plan-body { display: flex; }
+
+        .plan-desc {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .calc-box {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .calc-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--mint);
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .input {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 8px 10px;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+        }
+        .input:focus { border-color: var(--mint); }
+
+        .calc-results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .res-tile {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .res-label { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+        .res-val { font-size: 15px; font-weight: 800; color: var(--mint); margin-top: 2px; }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .split-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 8px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .script-box {
+            background: var(--card);
+            border: 1px solid var(--mint-border);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: var(--text);
+        }
+
+        /* ============================================================
+           TAB 3: GOALS, 100 DAYS GRID, PARKING LOT
+           ============================================================ */
+        .summary-banner {
+            background: var(--mint-soft);
+            border: 1px solid var(--mint-border);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .goal-card {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .goal-card.achieved {
+            border-color: var(--mint);
+            background: var(--mint-soft);
+        }
+
+        .goal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .goal-name {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .goal-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            background: var(--card);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .chip-btn:active { transform: scale(0.95); }
+
+        .icon-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .pick-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--card);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pick-icon.selected {
+            border-color: var(--mint);
+            background: var(--mint-soft);
+        }
+
+        .new-goal-form {
+            display: none;
+            background: var(--card-soft);
+            border: 1px solid var(--mint-border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin: 10px 0;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .new-goal-form.open { display: flex; }
+
+        .inline-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .grid-100 {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .day-cell.done {
+            background: var(--mint-bright);
+            border-color: var(--mint-bright);
+            color: #ffffff;
+        }
+        [data-theme="dark"] .day-cell.done { color: #042f2e; }
+
+        .habit-stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .hstat-pill {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .idea-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+
+        .idea-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 13px;
+        }
+
+        .del-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 15px;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        /* ============================================================
+           MODAL, CONFETTI & TOAST (NO ALERT/CONFIRM)
+           ============================================================ */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-xl);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--text);
+            color: var(--bg);
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 200;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -12px;
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            z-index: 300;
+            pointer-events: none;
+            animation: confettiFall 1.3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(90vh) rotate(540deg); opacity: 0; }
         }
     </style>
 </head>
 <body>
+    <div class="app-shell">
+        <!-- COMPACT HORIZONTAL HEADER -->
+        <header class="hero-card">
+            <div class="pingi-wrap" onclick="tapPingi()" title="Нажми на Пинги">
+                <svg class="pingi-svg" viewBox="0 0 160 180" width="82" height="92" style="overflow: visible; display: block;">
+                    <defs>
+                        <radialGradient id="indigoBody" cx="38%" cy="28%" r="72%">
+                            <stop offset="0%" stop-color="#475b87"/>
+                            <stop offset="55%" stop-color="#283655"/>
+                            <stop offset="100%" stop-color="#172036"/>
+                        </radialGradient>
+                        <radialGradient id="creamBelly" cx="45%" cy="35%" r="68%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="72%" stop-color="#fef9f0"/>
+                            <stop offset="100%" stop-color="#e5d5be"/>
+                        </radialGradient>
+                        <radialGradient id="beakGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#ffbe6b"/>
+                            <stop offset="65%" stop-color="#f97316"/>
+                            <stop offset="100%" stop-color="#c2410c"/>
+                        </radialGradient>
+                        <radialGradient id="mintBell" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#a7f3d0"/>
+                            <stop offset="55%" stop-color="#2dd4bf"/>
+                            <stop offset="100%" stop-color="#0f766e"/>
+                        </radialGradient>
+                    </defs>
 
-    <div id="app" class="app-shell flex flex-col justify-between select-none">
+                    <ellipse cx="80" cy="154" rx="34" ry="5" fill="#000" opacity="0.18"/>
 
-        <!-- Canvas для конфетти -->
-        <canvas id="confetti-canvas" class="pointer-events-none absolute inset-0 z-40 w-full h-full"></canvas>
+                    <g id="pingi-group" class="pingi-idle">
+                        <ellipse cx="64" cy="147" rx="12" ry="6" fill="url(#beakGrad)" transform="rotate(-8 64 147)"/>
+                        <ellipse cx="96" cy="147" rx="12" ry="6" fill="url(#beakGrad)" transform="rotate(8 96 147)"/>
 
-        <!-- Реалистичное iOS Push-уведомление -->
-        <div id="push-banner" onclick="hidePushBanner()" class="push-banner absolute top-3 left-3 right-3 z-50 rounded-3xl bg-[#1E2230]/95 backdrop-blur-xl border border-mint/30 p-3.5 shadow-2xl cursor-pointer">
-            <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#11131A] border border-mint/40 flex items-center justify-center shrink-0 text-lg">
-                    🐧
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-white tracking-wide">Пинги</span>
-                        <span class="text-[11px] text-slate-400">сейчас</span>
+                        <g id="wing-l">
+                            <path d="M46 92 C28 96 24 116 34 125 C42 131 52 120 53 106 Z" fill="url(#indigoBody)"/>
+                        </g>
+                        <g id="wing-r">
+                            <path d="M114 92 C132 96 136 116 126 125 C118 131 108 120 107 106 Z" fill="url(#indigoBody)"/>
+                        </g>
+
+                        <path d="M80 34 C106 34 119 56 118 96 C117 130 104 148 80 148 C56 148 43 130 42 96 C41 56 54 34 80 34 Z" fill="url(#indigoBody)"/>
+                        <path d="M80 56 C89 48 106 53 107 72 C108 82 103 89 104 99 C107 124 97 140 80 140 C63 140 53 124 56 99 C57 89 52 82 53 72 C54 53 71 48 80 56 Z" fill="url(#creamBelly)"/>
+
+                        <path d="M51 94 Q80 105 109 94" fill="none" stroke="#2dd4bf" stroke-width="5.5" stroke-linecap="round"/>
+
+                        <g transform="translate(80, 104)">
+                            <circle cx="0" cy="0" r="6.5" fill="url(#mintBell)"/>
+                            <circle cx="-2" cy="-2" r="1.8" fill="#ffffff" opacity="0.85"/>
+                            <circle cx="0" cy="2.2" r="1.2" fill="#042f2e"/>
+                        </g>
+
+                        <ellipse cx="59" cy="82" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.5"/>
+                        <ellipse cx="101" cy="82" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.5"/>
+
+                        <g class="eyes-blink">
+                            <circle cx="66" cy="72" r="7" fill="#0f172a"/>
+                            <circle cx="68.3" cy="69.5" r="2.4" fill="#ffffff"/>
+                            <circle cx="94" cy="72" r="7" fill="#0f172a"/>
+                            <circle cx="96.3" cy="69.5" r="2.4" fill="#ffffff"/>
+                        </g>
+
+                        <path d="M73 80 Q80 75 87 80 Q80 88 73 80 Z" fill="url(#beakGrad)"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="hero-right">
+                <div class="hero-meta">
+                    <div class="hero-title-group">
+                        <span class="app-title">Пинги</span>
+                        <span class="day-pill" id="header-day-pill">День 1 / 100</span>
                     </div>
-                    <p id="push-meta" class="text-[11px] font-semibold text-mint mt-0.5">09:30 • МСК+2</p>
-                    <p id="push-body" class="text-xs text-slate-200 mt-0.5 leading-snug line-clamp-2"></p>
+                    <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Сменить тему">🌙</button>
                 </div>
-            </div>
-        </div>
-
-        <!-- Мини-тост при копировании -->
-        <div id="toast" class="toast-pill fixed sm:absolute bottom-24 left-1/2 z-50 px-4 py-2 rounded-full bg-mint text-[#081A14] text-xs font-bold shadow-xl whitespace-nowrap">
-            ✓ Скопировано в буфер
-        </div>
-
-        <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ (HEADER) -->
-        <header class="px-4 pt-4 pb-3 flex items-center justify-between shrink-0 border-b border-borderSubtle bg-[#11131A]/95 backdrop-blur-md z-20">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-mint mint-dot-ping"></span>
-                <span class="text-lg font-extrabold tracking-tight text-white">Пинги</span>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-                <!-- Серия дней -->
-                <div id="streak-badge" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-card border border-borderSubtle">
-                    <span class="text-xs leading-none">🔥</span>
-                    <span id="streak-count" class="text-xs font-bold text-beak">0 дн.</span>
+                <div class="speech-bubble" id="pingi-speech">
+                    Привет! Выход в 07:40, 30 ч такси на неделю и спокойный шаг к морю 🌊
                 </div>
-
-                <!-- Кнопка звука -->
-                <button id="sound-btn" onclick="toggleSound()" class="w-8 h-8 rounded-full bg-card border border-borderSubtle hover:border-mint/40 active:scale-95 transition flex items-center justify-center text-slate-200" aria-label="Переключить звук">
-                    <span id="sound-icon" class="text-sm leading-none">🔊</span>
-                </button>
-
-                <!-- Колокольчик с временем -->
-                <button onclick="openSettings()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-card border border-borderSubtle hover:border-mint/40 active:scale-95 transition text-slate-200" aria-label="Настройка уведомлений">
-                    <span class="text-xs leading-none">🔔</span>
-                    <span id="header-time" class="text-xs font-semibold text-mint">09:30</span>
-                </button>
             </div>
         </header>
 
-        <!-- 2. ОСНОВНАЯ ПРОКРУЧИВАЕМАЯ ОБЛАСТЬ -->
-        <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3.5">
-
-            <!-- HERO-БЛОК: ЖИВОЙ ПИНГВИНЁНОК ПИНГИ + ОБЛАЧКО РЕЧИ -->
-            <section class="rounded-3xl bg-gradient-to-b from-[#1E2333] to-card border border-borderSubtle p-3.5 shadow-xl relative overflow-hidden">
-                <!-- Мягкое мятное свечение на фоне -->
-                <div class="pointer-events-none absolute -top-12 left-6 w-36 h-36 rounded-full bg-mint/10 blur-3xl"></div>
-
-                <div class="flex items-center gap-3 relative z-10">
-                    <!-- Интерактивный SVG-пингвинёнок -->
-                    <div id="pingi-stage" onclick="onTapPingi()" class="relative w-[112px] h-[126px] shrink-0 cursor-pointer active:scale-95 transition-transform" title="Нажми на Пинги!">
-                        <!-- Всплывающая надпись «Динь!» -->
-                        <div id="ding-sparkle" class="hidden pointer-events-none absolute -top-1 right-0 z-20 px-2 py-0.5 rounded-full bg-mint/20 border border-mint/50 text-[10px] font-extrabold text-mint shadow-lg">
-                            Динь! ✨
-                        </div>
-
-                        <svg id="pingi-svg" viewBox="0 0 200 215" class="w-full h-full overflow-visible">
-                            <defs>
-                                <!-- 3D градиент тела (матовый темно-синий) -->
-                                <radialGradient id="navyBody" cx="38%" cy="30%" r="70%">
-                                    <stop offset="0%" stop-color="#4A5B87"/>
-                                    <stop offset="55%" stop-color="#2D3959"/>
-                                    <stop offset="100%" stop-color="#1C243B"/>
-                                </radialGradient>
-
-                                <!-- 3D градиент животика и мордочки (теплый кремовый) -->
-                                <radialGradient id="creamSoft" cx="45%" cy="35%" r="68%">
-                                    <stop offset="0%" stop-color="#FFFDF8"/>
-                                    <stop offset="70%" stop-color="#FFF3E0"/>
-                                    <stop offset="100%" stop-color="#EAD8C0"/>
-                                </radialGradient>
-
-                                <!-- 3D градиент клюва и лапок -->
-                                <radialGradient id="orangeBeak" cx="40%" cy="30%" r="70%">
-                                    <stop offset="0%" stop-color="#FFBE6B"/>
-                                    <stop offset="65%" stop-color="#FF9F43"/>
-                                    <stop offset="100%" stop-color="#D97724"/>
-                                </radialGradient>
-
-                                <!-- Неоново-мятный градиент колокольчика -->
-                                <radialGradient id="mintBell" cx="38%" cy="30%" r="70%">
-                                    <stop offset="0%" stop-color="#B8FFE6"/>
-                                    <stop offset="50%" stop-color="#5EF2C0"/>
-                                    <stop offset="100%" stop-color="#10B981"/>
-                                </radialGradient>
-
-                                <!-- Свечение колокольчика -->
-                                <filter id="bellGlow" x="-60%" y="-60%" width="220%" height="220%">
-                                    <feGaussianBlur stdDeviation="5.5" result="blur"/>
-                                    <feMerge>
-                                        <feMergeNode in="blur"/>
-                                        <feMergeNode in="SourceGraphic"/>
-                                    </feMerge>
-                                </filter>
-
-                                <!-- Мягкая тень под лапками -->
-                                <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0%" stop-color="#000000" stop-opacity="0.5"/>
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-                                </radialGradient>
-                            </defs>
-
-                            <!-- Тень на полу -->
-                            <ellipse cx="100" cy="196" rx="52" ry="10" fill="url(#floorShadow)"/>
-
-                            <!-- Основная анимируемая группа Пинги -->
-                            <g id="pingi-body-group" class="pingi-idle">
-
-                                <!-- КОЛОКОЛЬЧИК НА ПРУЖИНКЕ -->
-                                <g id="pingi-bell-group" class="bell-idle">
-                                    <!-- Звуковые волны (показываются при звонке) -->
-                                    <g id="bell-ripples" class="hidden">
-                                        <circle cx="107" cy="24" r="12" fill="none" stroke="#5EF2C0" class="bell-ripple-1"/>
-                                        <circle cx="107" cy="24" r="12" fill="none" stroke="#5EF2C0" class="bell-ripple-2"/>
-                                    </g>
-                                    <!-- Пружинка-антенна -->
-                                    <path d="M100 60 Q98 44 106 34" fill="none" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
-                                    <!-- Сам светящийся колокольчик -->
-                                    <g filter="url(#bellGlow)" transform="translate(107, 25) rotate(12)">
-                                        <circle cx="0" cy="-12" r="3" fill="#A7F3D0"/>
-                                        <path d="M-11 6 C-11 -6 -6 -11 0 -11 C6 -11 11 -6 11 6 L14 10 C15 11.5 14 13 12 13 L-12 13 C-14 13 -15 11.5 -14 10 Z" fill="url(#mintBell)"/>
-                                        <circle cx="0" cy="14" r="3.5" fill="#ECFDF5"/>
-                                    </g>
-                                </g>
-
-                                <!-- ЛАПКИ -->
-                                <g>
-                                    <ellipse cx="76" cy="186" rx="16" ry="8" fill="url(#orangeBeak)" transform="rotate(-8 76 186)"/>
-                                    <ellipse cx="124" cy="186" rx="16" ry="8" fill="url(#orangeBeak)" transform="rotate(8 124 186)"/>
-                                </g>
-
-                                <!-- ЛЕВОЕ КРЫЛЫШКО -->
-                                <g id="pingi-wing-left">
-                                    <path d="M52 115 C30 120 22 146 34 158 C44 166 58 152 60 135 Z" fill="url(#navyBody)"/>
-                                </g>
-
-                                <!-- ПРАВОЕ КРЫЛЫШКО -->
-                                <g id="pingi-wing-right">
-                                    <path d="M148 115 C170 120 178 146 166 158 C156 166 142 152 140 135 Z" fill="url(#navyBody)"/>
-                                </g>
-
-                                <!-- ПУХЛОЕ ТЕЛО И ГОЛОВА -->
-                                <path d="M100 56 C138 56 158 84 156 130 C155 168 136 188 100 188 C64 188 45 168 44 130 C42 84 62 56 100 56 Z" fill="url(#navyBody)"/>
-
-                                <!-- КРЕМОВЫЙ ЖИВОТИК И СЕРДЕЧКО НА МОРДОЧКЕ -->
-                                <path d="M100 84 C112 72 136 78 138 102 C139 114 132 122 134 134 C138 162 124 180 100 180 C76 180 62 162 66 134 C68 122 61 114 62 102 C64 78 88 72 100 84 Z" fill="url(#creamSoft)"/>
-
-                                <!-- РУМЯНЫЕ ЩЁЧКИ -->
-                                <ellipse cx="70" cy="116" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.48"/>
-                                <ellipse cx="130" cy="116" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.48"/>
-
-                                <!-- ГЛАЗА (ПЕРЕКЛЮЧАЮТСЯ ПО ЭМОЦИЯМ) -->
-                                <!-- 1. Обычные блестящие с морганием -->
-                                <g id="eyes-normal" class="eyes-blink">
-                                    <circle cx="80" cy="103" r="9.5" fill="#181C28"/>
-                                    <circle cx="83" cy="99.5" r="3.4" fill="#FFFFFF"/>
-                                    <circle cx="77" cy="106" r="1.5" fill="#FFFFFF" opacity="0.7"/>
-
-                                    <circle cx="120" cy="103" r="9.5" fill="#181C28"/>
-                                    <circle cx="123" cy="99.5" r="3.4" fill="#FFFFFF"/>
-                                    <circle cx="117" cy="106" r="1.5" fill="#FFFFFF" opacity="0.7"/>
-                                </g>
-
-                                <!-- 2. Счастливые дуги (^_^) -->
-                                <g id="eyes-happy" class="hidden">
-                                    <path d="M71 105 Q80 94 89 105" fill="none" stroke="#181C28" stroke-width="4.2" stroke-linecap="round"/>
-                                    <path d="M111 105 Q120 94 129 105" fill="none" stroke="#181C28" stroke-width="4.2" stroke-linecap="round"/>
-                                </g>
-
-                                <!-- 3. Подмигивание -->
-                                <g id="eyes-wink" class="hidden">
-                                    <circle cx="80" cy="103" r="9.5" fill="#181C28"/>
-                                    <circle cx="83" cy="99.5" r="3.4" fill="#FFFFFF"/>
-                                    <path d="M111 104 Q120 95 129 104" fill="none" stroke="#181C28" stroke-width="4.2" stroke-linecap="round"/>
-                                </g>
-
-                                <!-- 4. Искрящиеся звёздные (восторг / победа / звонок) -->
-                                <g id="eyes-star" class="hidden">
-                                    <circle cx="80" cy="103" r="10" fill="#181C28"/>
-                                    <path d="M80 95 L82 101 L88 103 L82 105 L80 111 L78 105 L72 103 L78 101 Z" fill="#5EF2C0"/>
-                                    <circle cx="120" cy="103" r="10" fill="#181C28"/>
-                                    <path d="M120 95 L122 101 L128 103 L122 105 L120 111 L118 105 L112 103 L118 101 Z" fill="#5EF2C0"/>
-                                </g>
-
-                                <!-- 5. Сонные / чилл (день выполнен) -->
-                                <g id="eyes-sleepy" class="hidden">
-                                    <path d="M71 103 Q80 110 89 103" fill="none" stroke="#181C28" stroke-width="3.8" stroke-linecap="round"/>
-                                    <path d="M111 103 Q120 110 129 103" fill="none" stroke="#181C28" stroke-width="3.8" stroke-linecap="round"/>
-                                </g>
-
-                                <!-- КЛЮВ (закрытый / открытый при речи) -->
-                                <g id="beak-closed">
-                                    <path d="M90 113 Q100 107 110 113 Q100 123 90 113 Z" fill="url(#orangeBeak)"/>
-                                </g>
-                                <g id="beak-open" class="hidden">
-                                    <path d="M90 112 Q100 106 110 112 Q100 118 90 112 Z" fill="url(#orangeBeak)"/>
-                                    <path d="M92 114 Q100 126 108 114 Z" fill="#C94A38"/>
-                                    <path d="M95 117 Q100 122 105 117 Z" fill="#FF8FA3"/>
-                                </g>
-                            </g>
-                        </svg>
-                    </div>
-
-                    <!-- Облачко речи Пинги -->
-                    <div class="flex-1 min-w-0">
-                        <div id="speech-bubble" class="bubble-animate relative rounded-2xl bg-[#11131A] border border-mint/25 p-3 shadow-md">
-                            <!-- Хвостик облачка влево -->
-                            <div class="absolute -left-1.5 top-6 w-3 h-3 bg-[#11131A] border-l border-b border-mint/25 rotate-45"></div>
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-mint">Пинги говорит</span>
-                                <span class="text-[10px] text-slate-500">нажми на меня</span>
-                            </div>
-                            <p id="pingi-speech" class="text-xs font-medium text-cream leading-relaxed"></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4 компактные кнопки эмоций (удобно тестировать и снимать Reels!) -->
-                <div class="grid grid-cols-4 gap-1.5 mt-3 pt-2.5 border-t border-borderSubtle/80">
-                    <button onclick="triggerEmotion('greet')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-navySoft/40 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1">
-                        <span>👋</span><span>Привет</span>
-                    </button>
-                    <button onclick="triggerEmotion('ring')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-mint/15 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-mint flex items-center justify-center gap-1">
-                        <span>🔔</span><span>Пинг</span>
-                    </button>
-                    <button onclick="triggerEmotion('cheer')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-beak/15 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-beak flex items-center justify-center gap-1">
-                        <span>✨</span><span>Похвали</span>
-                    </button>
-                    <button onclick="triggerEmotion('dance')" class="py-1.5 px-1 rounded-xl bg-[#11131A] hover:bg-mint/15 border border-borderSubtle active:scale-95 transition text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1">
-                        <span>🎉</span><span>Танец</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- КАРТОЧКА ЗАДАЧИ ДНЯ -->
-            <section class="rounded-3xl bg-card border border-borderSubtle p-4 shadow-lg space-y-3.5">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <span id="day-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-white">День 1 из 7</span>
-                            <span id="day-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-mint/15 text-mint border border-mint/25">Instagram + Вайбкодинг</span>
-                        </div>
-                        <span id="day-duration" class="text-[11px] text-slate-400 font-medium shrink-0">~1.5 ч</span>
-                    </div>
-
-                    <h1 id="day-title" class="text-base font-extrabold text-white leading-snug"></h1>
-                </div>
-
-                <!-- Прогресс-бар по шагам -->
-                <div>
-                    <div class="flex items-center justify-between text-[11px] mb-1.5">
-                        <span id="steps-progress-text" class="text-slate-400 font-medium">Выполнено 0 из 4</span>
-                        <span id="steps-percent" class="font-bold text-mint">0%</span>
-                    </div>
-                    <div class="w-full h-2 rounded-full bg-[#11131A] overflow-hidden border border-borderSubtle/50">
-                        <div id="steps-progress-bar" class="h-full bg-gradient-to-r from-mintDark to-mint rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <!-- Интерактивный чек-лист -->
-                <div id="checklist-container" class="space-y-2"></div>
-
-                <!-- Сворачиваемые аккордеоны внутри карточки -->
-                <div class="space-y-2 pt-1">
-                    <!-- 1. Раскадровка / Карусель -->
-                    <div id="acc-storyboard-wrap" class="rounded-2xl bg-[#11131A] border border-borderSubtle overflow-hidden">
-                        <button onclick="toggleAccordion('storyboard')" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm">🎬</span>
-                                <span id="acc-storyboard-title" class="text-xs font-bold text-white">Что снять и раскадровка</span>
-                            </div>
-                            <svg id="chev-storyboard" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div id="body-storyboard" class="accordion-body">
-                            <div class="accordion-inner">
-                                <div id="content-storyboard" class="px-3.5 pb-3.5 pt-1 space-y-2.5 border-t border-borderSubtle"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Промпты или Калькулятор СП -->
-                    <div id="acc-tools-wrap" class="rounded-2xl bg-[#11131A] border border-borderSubtle overflow-hidden">
-                        <button onclick="toggleAccordion('tools')" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
-                            <div class="flex items-center gap-2">
-                                <span id="acc-tools-icon" class="text-sm">✨</span>
-                                <span id="acc-tools-title" class="text-xs font-bold text-white">Что сгенерировать (Промпты)</span>
-                            </div>
-                            <svg id="chev-tools" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div id="body-tools" class="accordion-body">
-                            <div class="accordion-inner">
-                                <div id="content-tools" class="px-3.5 pb-3.5 pt-2 space-y-2.5 border-t border-borderSubtle"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. Готовые тексты -->
-                    <div id="acc-texts-wrap" class="rounded-2xl bg-[#11131A] border border-borderSubtle overflow-hidden">
-                        <button onclick="toggleAccordion('texts')" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm">📝</span>
-                                <span class="text-xs font-bold text-white">Готовые тексты (скопировать)</span>
-                            </div>
-                            <svg id="chev-texts" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div id="body-texts" class="accordion-body">
-                            <div class="accordion-inner">
-                                <div id="content-texts" class="px-3.5 pb-3.5 pt-2 space-y-2.5 border-t border-borderSubtle"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Блок рефлексии (День 7) -->
-                <div id="reflection-wrap" class="hidden rounded-2xl bg-navySoft/35 border border-mint/25 p-3.5">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-mint mb-1.5">💭 2 главных вопроса для 2-й недели</p>
-                    <ol id="reflection-list" class="space-y-1.5 text-xs text-slate-200 leading-relaxed list-decimal list-inside"></ol>
-                </div>
-
-                <!-- Стоп-кран дня -->
-                <div class="rounded-2xl bg-beak/10 border border-beak/25 p-3 flex items-start gap-2.5">
-                    <span class="text-base leading-none mt-0.5">🛑</span>
-                    <div>
-                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-beak">Стоп-кран дня</p>
-                        <p id="day-stop" class="text-xs text-amber-100/90 leading-relaxed mt-0.5"></p>
-                    </div>
-                </div>
-
-                <!-- Главная кнопка «Выполнила день!» -->
-                <button id="complete-day-btn" onclick="toggleCompleteDay()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-mintDark to-mint hover:brightness-105 active:scale-[0.98] transition text-[#071A14] font-extrabold text-sm shadow-[0_8px_24px_rgba(94,242,192,0.28)] flex items-center justify-center gap-2">
-                    <span>Выполнила день!</span>
-                    <span>🎉</span>
-                </button>
-            </section>
-        </main>
-
-        <!-- 3. НИЖНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ ПО ДНЯМ (1–7) -->
-        <nav class="px-3.5 py-2.5 border-t border-borderSubtle bg-[#11131A]/95 backdrop-blur-md shrink-0 z-20">
-            <div id="days-nav" class="grid grid-cols-7 gap-1.5"></div>
+        <!-- 3-TAB NAVIGATION -->
+        <nav class="tabs-bar">
+            <button class="tab-btn active" data-tab="day" onclick="switchTab('day')">📅 Мой день</button>
+            <button class="tab-btn" data-tab="plan" onclick="switchTab('plan')">🚀 План</button>
+            <button class="tab-btn" data-tab="hundred" onclick="switchTab('hundred')">🏆 100 дней</button>
         </nav>
 
-        <!-- ШТОРКА НАСТРОЕК (BOTTOM SHEET) -->
-        <div id="settings-sheet" onclick="closeSettingsBackdrop(event)" class="sheet-overlay absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end">
-            <div class="sheet-content w-full rounded-t-3xl bg-card border-t border-borderSubtle p-5 pb-7 shadow-2xl">
-                <div class="w-10 h-1 bg-slate-600/60 rounded-full mx-auto mb-4"></div>
+        <!-- ============================================================
+             TAB 1: МОЙ ДЕНЬ
+             ============================================================ -->
+        <main id="tab-day" class="tab-panel active">
+            <!-- 5 Habit Circles -->
+            <section class="habits-row" id="habits-container"></section>
 
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h3 class="text-base font-bold text-white">Настройки Пинги</h3>
-                        <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-mint/15 text-mint text-[11px] font-bold">Часовой пояс: МСК+2</span>
+            <!-- NEW: TAXI HOURS BANK (WEEKLY 30H, SUNDAY OFF) -->
+            <section class="card" id="taxi-bank-card">
+                <div class="section-head" style="margin-bottom:8px;">
+                    <span class="section-title">🚕 Банк часов такси (Неделя)</span>
+                    <div style="display:flex; gap:6px;">
+                        <button class="icon-btn" onclick="toggleBankSettings()" title="Настройки банка">⚙️</button>
+                        <button class="icon-btn" onclick="openResetWeekModal()" title="Новая неделя">🔄</button>
                     </div>
-                    <button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-[#11131A] border border-borderSubtle flex items-center justify-center text-slate-400 hover:text-white">✕</button>
                 </div>
 
-                <!-- Время пинга -->
-                <div class="rounded-2xl bg-[#11131A] border border-borderSubtle p-3.5 flex items-center justify-between mb-3.5">
-                    <div>
-                        <p class="text-xs font-semibold text-white">Время ежедневного пинга</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Чтобы успеть сделать и выложить</p>
+                <!-- Settings Panel -->
+                <div class="bank-settings" id="bank-settings">
+                    <div class="calc-grid">
+                        <div class="field">
+                            <label>Лимит недели (ч)</label>
+                            <input class="input" id="bs-limit" type="number" step="1" min="5" max="80" oninput="updateBankSettings()">
+                        </div>
+                        <div class="field">
+                            <label>Стандартная смена (ч)</label>
+                            <input class="input" id="bs-shift" type="number" step="0.5" min="1" max="14" oninput="updateBankSettings()">
+                        </div>
                     </div>
-                    <input id="ping-time-input" type="time" value="09:30" onchange="updatePingTime(this.value)" class="bg-card border border-borderSubtle rounded-xl px-3 py-1.5 text-sm font-bold text-mint focus:outline-none focus:border-mint">
                 </div>
 
-                <!-- Большая кнопка Тест уведомления -->
-                <button onclick="triggerTestPush()" class="w-full py-3.5 rounded-2xl bg-mint/15 border border-mint/40 hover:bg-mint/25 active:scale-[0.98] transition text-mint font-bold text-sm flex items-center justify-center gap-2 mb-3">
-                    <span>🔔</span>
-                    <span>Тест уведомления</span>
-                </button>
+                <div class="bank-stats-row">
+                    <span id="bank-done-label">Откатано 0 / 30 ч</span>
+                    <span id="bank-left-label" style="color:var(--mint);">Осталось 30 ч</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="bank-bar" style="width:0%; background:linear-gradient(90deg, var(--mint-bright), var(--indigo));"></div>
+                </div>
 
-                <!-- Сбросить прогресс -->
-                <button id="reset-btn" onclick="handleResetProgress()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
-                    Сбросить весь прогресс
-                </button>
+                <!-- 7 Days Row -->
+                <div class="week-days-row" id="week-days-row"></div>
+
+                <!-- Quick Controls for Selected Workday -->
+                <div class="bank-controls" id="bank-controls">
+                    <button class="step-btn" onclick="adjustTaxiHours(-1)">-1 ч</button>
+                    <button class="step-btn" onclick="adjustTaxiHours(-0.5)">-0.5 ч</button>
+                    <button class="step-btn accent" onclick="adjustTaxiHours(0.5)">+0.5 ч</button>
+                    <button class="step-btn accent" onclick="adjustTaxiHours(1)">+1 ч</button>
+                    <button class="step-btn" onclick="setFullShift()">Полная смена</button>
+                </div>
+
+                <!-- Carryover & Average Info -->
+                <div class="bank-info-box" id="bank-info-box"></div>
+            </section>
+
+            <!-- 3 Day Modes -->
+            <section class="modes-row">
+                <button class="mode-btn" data-mode="normal" onclick="setMode('normal')">🚗 Обычный</button>
+                <button class="mode-btn" data-mode="tennis" onclick="setMode('tennis')">🎾 Теннис</button>
+                <button class="mode-btn" data-mode="tournament" onclick="setMode('tournament')">🏆 Турнир</button>
+            </section>
+
+            <!-- 4 Schedule Blocks -->
+            <div id="schedule-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+            <button class="btn-outline" onclick="openTaskModal()">+ Задача</button>
+            <button class="btn-primary" onclick="completeDayIn100()">✅ Закрыть сегодняшний день</button>
+        </main>
+
+        <!-- ============================================================
+             TAB 2: ПЛАН (7 ДНЕЙ)
+             ============================================================ -->
+        <main id="tab-plan" class="tab-panel">
+            <div id="plan-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </main>
+
+        <!-- ============================================================
+             TAB 3: 100 ДНЕЙ
+             ============================================================ -->
+        <main id="tab-hundred" class="tab-panel">
+            <!-- Financial Goals -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">💰 Мои финансовые цели</span>
+                    <button class="btn-mint" onclick="toggleNewGoalForm()">➕ Добавить цель</button>
+                </div>
+
+                <!-- Total Summary -->
+                <div class="summary-banner">
+                    <span style="font-size:13px; font-weight:700;">Всего отложено по всем целям:</span>
+                    <span id="total-saved-label" style="font-size:16px; font-weight:800; color:var(--mint);">0 ₽</span>
+                </div>
+
+                <!-- New Goal Compact Form -->
+                <div class="new-goal-form" id="new-goal-form">
+                    <div style="font-size:13px; font-weight:800;">🎯 Новая цель</div>
+                    <div class="quick-chips">
+                        <button class="chip-btn" onclick="prefillGoal('👟', 'Обувь и одежда дочке', 15000)">👟 Обувь/одежда дочке</button>
+                        <button class="chip-btn" onclick="prefillGoal('🚗', 'ТО машины', 12000)">🚗 ТО машины</button>
+                        <button class="chip-btn" onclick="prefillGoal('🌱', 'Семена и дача', 8000)">🌱 Семена/дача</button>
+                    </div>
+                    <div class="icon-picker" id="goal-icon-picker"></div>
+                    <input class="input" id="ng-title" type="text" placeholder="Например: одежда и обувь дочке">
+                    <div class="inline-row">
+                        <input class="input" id="ng-target" type="number" inputmode="numeric" placeholder="Сумма цели в ₽">
+                        <button class="btn-mint" onclick="createCustomGoal()">Сохранить</button>
+                    </div>
+                </div>
+
+                <!-- Pinned Main Goals -->
+                <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase;">Главные цели до июня</div>
+                <div id="main-goals-container"></div>
+
+                <!-- Custom Goals -->
+                <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin:12px 0 6px; text-transform:uppercase;">🎯 Текущие и новые цели</div>
+                <div id="custom-goals-container"></div>
+            </section>
+
+            <!-- 100 Days Grid -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">🏆 Меняю жизнь за 100 дней</span>
+                    <span class="day-pill" id="grid-progress-label">0 / 100 (0%)</span>
+                </div>
+                <div class="grid-100" id="grid-100"></div>
+                <button class="btn-primary" onclick="completeDayIn100()">✅ Закрыть сегодняшний день</button>
+                <div class="habit-stats-row" id="habit-stats-row"></div>
+            </section>
+
+            <!-- Parking Lot -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">🅿️ Парковка идей</span>
+                    <span style="font-size:11.5px; color:var(--text-muted);">подключим позже</span>
+                </div>
+                <div class="idea-list" id="ideas-list"></div>
+                <div class="inline-row">
+                    <input class="input" id="idea-input" type="text" placeholder="Новая идея на потом...">
+                    <button class="btn-sm" onclick="addIdea()">Добавить</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- EDIT / ADD TASK MODAL -->
+    <div class="modal-backdrop" id="task-modal" onclick="closeBackdrop(event, 'task-modal')">
+        <div class="modal-box">
+            <h3 id="modal-title" style="font-size:16px; font-weight:800;">Редактировать задачу</h3>
+            <div class="field">
+                <label>Время</label>
+                <input class="input" id="m-time" type="time" value="12:00">
+            </div>
+            <div class="field">
+                <label>Блок дня</label>
+                <select class="input" id="m-block">
+                    <option value="morning">🌅 УТРО (06:30 – 10:15)</option>
+                    <option value="lunch">☀️ ОБЕД (10:15 – 16:00)</option>
+                    <option value="evening">🌆 ВЕЧЕР (16:00 – 21:30)</option>
+                    <option value="sleep">🌙 СОН (22:00 – 22:30)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Название задачи</label>
+                <input class="input" id="m-title" type="text" placeholder="Например: Такси — вечерний пик">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-danger" id="m-delete" onclick="deleteTask()">Удалить</button>
+                <button class="btn-outline" style="flex:1; padding:9px;" onclick="closeModal('task-modal')">Отмена</button>
+                <button class="btn-mint" style="flex:1;" onclick="saveTaskModal()">Сохранить</button>
             </div>
         </div>
     </div>
 
+    <!-- EDIT CUSTOM GOAL MODAL -->
+    <div class="modal-backdrop" id="goal-modal" onclick="closeBackdrop(event, 'goal-modal')">
+        <div class="modal-box">
+            <h3 style="font-size:16px; font-weight:800;">Редактировать цель</h3>
+            <div class="field">
+                <label>Название цели</label>
+                <input class="input" id="eg-title" type="text">
+            </div>
+            <div class="field">
+                <label>Целевая сумма (₽)</label>
+                <input class="input" id="eg-target" type="number" inputmode="numeric">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-danger" onclick="deleteCustomGoal()">Удалить</button>
+                <button class="btn-outline" style="flex:1; padding:9px;" onclick="closeModal('goal-modal')">Отмена</button>
+                <button class="btn-mint" style="flex:1;" onclick="saveGoalModal()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESET WEEK MODAL (NO CONFIRM()) -->
+    <div class="modal-backdrop" id="reset-week-modal" onclick="closeBackdrop(event, 'reset-week-modal')">
+        <div class="modal-box">
+            <h3 style="font-size:16px; font-weight:800;">🔄 Начать новую неделю?</h3>
+            <p style="font-size:13.5px; color:var(--text-muted);">Все записанные часы такси за Пн–Сб обнулятся, а недельный лимит останется прежним.</p>
+            <div class="modal-actions">
+                <button class="btn-outline" style="flex:1; padding:9px;" onclick="closeModal('reset-week-modal')">Отмена</button>
+                <button class="btn-mint" style="flex:1;" onclick="confirmResetWeek()">Обнулить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Готово!</div>
+
     <script>
-        // ============================================================
-        // 1. ФРАЗЫ ПИНГИ ДЛЯ РАЗНЫХ РЕАКЦИЙ
-        // ============================================================
-        const TAP_PHRASES = [
-            'Не распыляемся! Только 1 шаг сегодня 💪',
-            'Щекотно! Лучше жми на чек-лист 😄',
-            'Ты уже круче 90% тех, кто просто мечтает ✨',
-            'Я слежу, чтобы ты не ушла в хаос 👀',
-            'Сначала деньги — потом идеальные шрифты ⚡️',
-            'Динь-динь! 1 маленький шаг — и ты свободна ✨'
+        /* ============================================================
+           CONSTANTS & DEFAULT STATE
+           ============================================================ */
+        const STORAGE_KEY = 'pingi_pwa_v4';
+
+        const HABITS_DEF = [
+            { id: 'wake', icon: '⏰', label: 'Подъём' },
+            { id: 'yoga', icon: '🧘‍♀️', label: 'Йога' },
+            { id: 'taxi', icon: '🚗', label: 'Такси' },
+            { id: 'reel', icon: '🎬', label: 'Ролик' },
+            { id: 'embroidery', icon: '🧵', label: 'Вышивка' }
         ];
 
-        const CHEER_PHRASES = [
-            'Еее! Маленький шаг сделан! 🔥',
-            'Огонь, ты умничка! Продолжаем 💪',
-            'Вот так, без суеты — шаг за шагом ✨',
-            'Горжусь тобой! Еще чуть-чуть и день закрыт 🐧'
+        const BLOCKS_DEF = [
+            { id: 'morning', title: '🌅 УТРО', sub: '06:30 – 10:15' },
+            { id: 'lunch', title: '☀️ ОБЕД', sub: '10:15 – 16:00' },
+            { id: 'evening', title: '🌆 ВЕЧЕР', sub: '16:00 – 21:30' },
+            { id: 'sleep', title: '🌙 СОН', sub: '22:00 – 22:30' }
         ];
 
-        const GREET_PHRASES = [
-            'Псст! У меня для тебя задачка на сегодня 👇',
-            'Привет! Я Пинги — держу твой фокус, чтобы не было хаоса ✨'
+        const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        const GOAL_ICONS = ['👟', '👗', '🏠', '🌱', '🎁', '🚗', '💅', '📦'];
+
+        const PHRASES = [
+            'Выход в 07:40, 30 ч такси на неделю и спокойный шаг к морю 🌊',
+            'Недокатала час сегодня? Не страшно — он спокойно перешёл в запас!',
+            'Воскресенье — святой день отдыха без такси 🌿',
+            'Сделала йогу, ролик и 20 мин вышивки — уже супердень ✨',
+            'Новые цели вроде одежды дочке тоже под контролем — копим без стресса 👟',
+            'Каждый день в серии 100 дней приближает к июню на море 🔥'
         ];
 
-        // ============================================================
-        // 2. ПОЛНЫЕ ДАННЫЕ ВСЕХ 7 ДНЕЙ
-        // ============================================================
-        const DAYS_DATA = [
+        const DEFAULT_SCHEDULES = {
+            normal: [
+                { id: 'n1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20 мин)', done: false },
+                { id: 'n2', block: 'morning', time: '07:00', title: 'Твой завтрак и спокойные сборы', done: false },
+                { id: 'n3', block: 'morning', time: '07:40', title: 'Выход из дома, дочка в школу к 08:00', done: false },
+                { id: 'n4', block: 'morning', time: '08:00', title: 'Такси (утренний пик)', done: false },
+                { id: 'n5', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
+                { id: 'n6', block: 'lunch', time: '10:15', title: 'Такси (добираем смену по банку часов)', done: false },
+                { id: 'n7', block: 'lunch', time: '14:00', title: 'Записать итог смены 30 сек + обед и тишина', done: false },
+                { id: 'n8', block: 'lunch', time: '15:00', title: '«Золотой час» Пинги (автопарк / СП Китай)', done: false },
+                { id: 'n9', block: 'evening', time: '16:00', title: 'Гибкий слот (дочка, теннис, быт)', done: false },
+                { id: 'n10', block: 'evening', time: '20:00', title: 'Семейный ужин', done: false },
+                { id: 'n11', block: 'evening', time: '21:00', title: '2 минуты денег: разнести выручку и цели', done: false },
+                { id: 'n12', block: 'evening', time: '21:15', title: 'Вышивка (20–30 мин для души)', done: false },
+                { id: 'n13', block: 'sleep', time: '22:00', title: 'Отметить день в Пинги, перекус дочке в рюкзак', done: false },
+                { id: 'n14', block: 'sleep', time: '22:30', title: 'Отбой (8 часов сна)', done: false }
+            ],
+            tennis: [
+                { id: 't1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20 мин)', done: false },
+                { id: 't2', block: 'morning', time: '07:00', title: 'Твой завтрак и спокойные сборы', done: false },
+                { id: 't3', block: 'morning', time: '07:40', title: 'Выход из дома, дочка в школу к 08:00', done: false },
+                { id: 't4', block: 'morning', time: '08:00', title: 'Такси (утренний пик)', done: false },
+                { id: 't5', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
+                { id: 't6', block: 'lunch', time: '10:15', title: 'Такси (добираем смену)', done: false },
+                { id: 't7', block: 'lunch', time: '14:00', title: 'Обед и восстановление', done: false },
+                { id: 't8', block: 'lunch', time: '15:00', title: 'Короткий золотой час (30 мин)', done: false },
+                { id: 't9', block: 'evening', time: '16:30', title: '🎾 Тренировка по теннису', done: false },
+                { id: 't10', block: 'evening', time: '20:00', title: 'Семейный ужин', done: false },
+                { id: 't11', block: 'evening', time: '21:00', title: 'Разнос денег + вышивка 20 мин', done: false },
+                { id: 't12', block: 'sleep', time: '22:30', title: 'Отбой (8 часов сна)', done: false }
+            ],
+            tournament: [
+                { id: 'r1', block: 'morning', time: '06:30', title: 'Лёгкая растяжка 10 мин', done: false },
+                { id: 'r2', block: 'morning', time: '07:40', title: 'Выход: дочка в школу к 08:00 (если будни)', done: false },
+                { id: 'r3', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
+                { id: 'r4', block: 'lunch', time: '11:00', title: '🏆 Турнир по теннису (без выгорания)', done: false },
+                { id: 'r5', block: 'evening', time: '20:00', title: 'Ужин и отдых', done: false },
+                { id: 'r6', block: 'evening', time: '21:15', title: 'Вышивка 15 мин для души', done: false },
+                { id: 'r7', block: 'sleep', time: '22:30', title: 'Отбой', done: false }
+            ]
+        };
+
+        const PLAN_DAYS = [
             {
-                day: 1,
-                tag: 'Instagram + Вайбкодинг',
-                duration: '~1.5 ч',
-                title: 'Упаковка Instagram и Reels №1 про Пинги',
-                steps: [
-                    'Обновить шапку профиля в Instagram по шаблону ниже',
-                    'Снять 3 коротких видеофрагмента (включая запись экрана с Пинги!)',
-                    'Собрать ролик на 18 сек и озвучить 4 фразы в CapCut',
-                    'Выложить Reels с кодовым словом ПИНГИ и продублировать пост в Threads'
-                ],
-                storyboard: {
-                    title: 'Что снять и раскадровка (~18 сек)',
-                    prepNote: 'Сначала потыкай кнопки эмоций под Пинги, чтобы записать живой экран!',
-                    timeline: [
-                        { sec: '0–3 сек', frame: 'Усталое лицо перед телефоном или руки с кучей заметок', screenText: '«Вечно хочу всё и сразу — и в итоге не делаю ничего»', voice: '«У меня вечная проблема: хочу всё и сразу, и из-за этого вообще теряю фокус».' },
-                        { sec: '3–7 сек', frame: 'Запись экрана: открывается Пинги, нажимаешь на него — он подмигивает', screenText: '«Собрала себе помощника за вечер БЕЗ кода»', voice: '«Поэтому я села и без знания программирования навайбкодила себе помощника — Пинги».' },
-                        { sec: '7–13 сек', frame: 'Запись экрана: кнопка «🔔 Пинг» → колокольчик звенит → жмешь «Выполнила!» → конфетти', screenText: '«1 задача в 9:30 + шпаргалка + кнопка "Готово"»', voice: '«Каждое утро в 9:30 он дает одну задачу и готовую шпаргалку. Сделала — нажала кнопку и свободна».' },
-                        { sec: '13–18 сек', frame: 'Улыбка с телефоном или танец Пинги на экране', screenText: '«Пиши "ПИНГИ" — покажу, как сделать себе 👇»', voice: '«Я вообще не айтишник, но так может каждый. Пиши "Пинги" в комментариях — покажу по шагам».' }
-                    ],
-                    capcut: 'Загрузи 3 файла по порядку, запись экрана ускорь на 1.2x. В разделе Звук → Озвучивание начитай 4 фразы живым голосом. Музыка на фоне: 8%, голос: 100%.'
-                },
-                texts: [
-                    { label: 'Шапка профиля Instagram', content: `Приручаю ИИ без кода и сложных слов ⚡️\n• Делаю свои проекты с нуля (вайбкодинг) и показываю, как повторить\n• Нейрофотосессии за 24 часа — как из студии, но из дома\n👇 Заказать фото / забрать гайд в директ` },
-                    { label: 'Описание под Reels', content: `Когда идей в голове на десять бизнесов, а к вечеру не сделано ничего — нужен не еще один ежедневник, а кнопка «стоп-хаос» 😅\n\nЯ вообще не программист, но взяла и собрала себе мини-приложение Пинги с помощью нейросетей. Никаких бесконечных списков — только один маленький шаг в день.\n\nНапиши в комментариях ПИНГИ, если хочешь подробный разбор, с чего начать и как собрать такого же помощника себе 👇` },
-                    { label: 'Пост в Threads', content: `Решила завести блог и показывать, как обычный человек без знания кода собирает себе полезные приложения через ИИ. Сегодня сделала себе пингвинёнка Пинги, чтобы не распыляться. Кто тоже пробует вайбкодинг — давайте знакомиться 👇` }
-                ],
-                stopCrane: 'Не переделывай дизайн «Пинги» и не изучай новые нейросети. Выложила ролик — закрыла приложение.'
+                day: 1, tag: '🚕 Автопарк + 🇨🇳 СП', tagClass: 'tag-taxi',
+                title: 'Шапка профиля и оффер для водителей + опрос по СП Китай',
+                desc: 'Оформи шапку профиля под честный таксопарк в Оренбурге («Пиши ПАРК в директ») и выложи в сторис опрос по СП Китай: что людям сейчас нужнее всего.'
             },
             {
-                day: 2,
-                tag: 'Нейрофото',
-                duration: '~1.5 ч',
-                title: 'Портфолио для быстрых денег: Нейрофотосессия',
-                steps: [
-                    'Сгенерировать 2 серии фото на себе (деловой и журнальный лайфстайл)',
-                    'Собрать динамичный Reels «До / После» на 7–10 сек',
-                    'Выложить 3 Сторис с тестовой ценой 990 ₽',
-                    'Отправить личное сообщение 5 подругам/знакомым'
-                ],
-                storyboard: {
-                    title: 'Раскадровка Reels «До / После» (7–10 сек)',
-                    prepNote: 'Ролик без озвучки — работает за счет резкой смены кадров под бит.',
-                    timeline: [
-                        { sec: '0–2.5 сек', frame: 'Твое обычное домашнее селфи (исходник)', screenText: '«Закинула нейросети обычное селфи с кухни…»', voice: 'Без голоса (трендовый трек с дропом на 2.5 сек).' },
-                        { sec: '2.5–7.5 сек', frame: 'Быстрая смена 5 лучших нейрофото (по 1 сек в такт)', screenText: '«…и получила съемку на миллион за 0 ₽»', voice: 'Музыка.' },
-                        { sec: '7.5–9.5 сек', frame: 'Самый эффектный портрет', screenText: '«Хочешь так же? Пиши «ФОТО» в директ 👇»', voice: 'Музыка.' }
-                    ],
-                    capcut: 'Поставь обычное фото до бита, а 5 лучших нейрофото нарежь ровно по битам (0.8–1 сек каждое).'
-                },
-                prompts: [
-                    { label: 'Промпт 1 — Деловой / экспертный портрет', content: `Editorial studio portrait of the woman from the reference photos, keeping exact facial features and natural skin texture. Wearing an oversized structured black blazer over a minimalist white top, confident relaxed posture, soft cinematic studio lighting, warm dark charcoal backdrop, shot on 85mm lens, shallow depth of field, Vogue magazine aesthetic, ultra-realistic photography, no plastic skin` },
-                    { label: 'Промпт 2 — Журнальный лайфстайл', content: `Candid street-style fashion photograph of the woman from the reference photos, preserving her exact face and natural expression. Sitting at an outdoor aesthetic coffee shop in an oversized trench coat, holding an iced latte, soft golden hour sunlight, blurred European city street in background, shot on 35mm film camera, authentic grain, high-fashion casual aesthetic` }
-                ],
-                texts: [
-                    { label: 'Описание под Reels', content: `Никакой аренды студии и 3 часов сборов 😅\nПросто 5 обычных селфи + правильные промпты = съемка как из глянца, где лицо остается твоим.\n\nСобираю первые кейсы: 15 фото в 3 образах за 990 ₽ (готовность за 24 часа). Пиши в директ ФОТО, пока есть 3 тестовых места ✨` },
-                    { label: 'Сценарий 3 Сторис', content: `Слайд 1 (селфи): Решила проверить, реально ли сделать журнальную съемку, не выходя из дома.\n\nСлайд 2 (3 нейрофото): Результат меня саму шокировал. Главное — сохранились реальная мимика и черты лица.\n\nСлайд 3 (оффер): Беру первых 3 человек по тестовой цене — 990 ₽ за 15 кадров в 3 образах. Пиши в директ "ФОТО"!` },
-                    { label: 'Скрипт рассылки 5 подругам в личку', content: `Привет! Смотри, какую штуку я научилась делать с нейросетями [прикрепи 2 фото]. Сейчас собираю первые кейсы, могу сделать тебе 15 кадров в любых образах всего за 990 ₽ — или бесплатно за честный отзыв и отметку в сторис. Хочешь попробовать?` }
-                ],
-                stopCrane: 'Не придумывай 10 тарифов. Сегодня одна понятная цена — 990 ₽.'
+                day: 2, tag: '🚕 Автопарк', tagClass: 'tag-taxi',
+                title: 'Первый ролик «Итог смены»',
+                desc: 'Посчитай смену в калькуляторе ниже, перенеси часы в банк такси и сними 30-сек Reels по готовой озвучке.',
+                calc: 'taxi'
             },
             {
-                day: 3,
-                tag: 'Вайбкодинг + Заказы',
-                duration: '~1.5 ч',
-                title: 'Польза по вайбкодингу + первые заказы на фото',
-                steps: [
-                    'Выполнить 1–2 заказа на фото (или сделать серию подруге за отметку)',
-                    'Собрать карусель из 5 слайдов «Как я собрала приложение без кода за 3 шага»',
-                    'Выложить карусель в Instagram и пост-обсуждение в Threads'
-                ],
-                storyboard: {
-                    title: 'Структура Карусели (5 слайдов)',
-                    slides: [
-                        { num: 'Слайд 1', text: 'Скриншот Пинги + заголовок: «Как я собрала приложение без кода за 3 шага».' },
-                        { num: 'Слайд 2', text: '«Шаг 1. Описала боль как подруге» — хочу помощника, который дает 1 задачу в 9:30.' },
-                        { num: 'Слайд 3', text: '«Шаг 2. Отдала задачу нейросети» — через 2 минуты получила живой экран.' },
-                        { num: 'Слайд 4', text: '«Шаг 3. Правила словами, а не кодом» — "добавь пингвинёнка", "сделай темную тему".' },
-                        { num: 'Слайд 5', text: '«Так может каждый. Пиши в комментах, какую идею ты бы собрала для себя 👇».' }
-                    ]
-                },
-                texts: [
-                    { label: 'Скрипт клиенту (предоплата 50%)', content: `Супер, беру тебя в работу! Пришли 5–8 обычных фото при дневном свете (анфас, чуть в профиль, с улыбкой и спокойно, без очков).\nОплата 50% до старта (495 ₽ по СБП [номер]), остальные 50% — после готовности. Какие 3 образа хочешь?` },
-                    { label: 'Пост-обсуждение в Threads', content: `90% людей до сих пор думают, что для создания своего мини-приложения нужно учить код 2 года. Я собрала своего пингвинёнка-помощника за вечер обычными сообщениями. Как думаете, программистам пора напрячься или это пока удобные игрушки?` }
-                ],
-                stopCrane: 'Сегодня не трогай китайских поставщиков — держим фокус на блоге и первых деньгах с фото.'
+                day: 3, tag: '🇨🇳 СП Китай', tagClass: 'tag-china',
+                title: 'Подбор 3–5 хитовых товаров и расчёт цены',
+                desc: 'Выбери 3–5 понятных хитов (дом, дети, сезон) и прогони каждый через калькулятор СП Китай ниже.',
+                calc: 'china'
             },
             {
-                day: 4,
-                tag: 'Нейрофото',
-                duration: '~1 ч',
-                title: 'Отзывы и дожим продаж на нейрофото',
-                steps: [
-                    'Взять короткий отзыв и разрешение показать 2–3 фото клиента/подруги',
-                    'Выложить 3 Сторис со скрином отзыва и остатком мест по 990 ₽',
-                    'Снять и выложить Reels-кейс (10 сек) на примере подруги/клиента',
-                    'Отложить часть первых денег на подписку ИИ'
-                ],
-                storyboard: {
-                    title: 'Раскадровка Reels-кейса (~10 сек)',
-                    timeline: [
-                        { sec: '0–2.5 сек', frame: 'Обычное селфи подруги/клиента', screenText: '«Подруга сказала, что не любит фотографироваться…»', voice: '«Подруга скинула обычное селфи и сказала, что никогда себе не нравится на фото».' },
-                        { sec: '2.5–8 сек', frame: '4–5 шикарных нейрофото подряд', screenText: '«…через 2 часа мы сделали ей это 🔥»', voice: '«Через пару часов я отправила ей 15 кадров в трех образах — она не поверила, что это не студия».' },
-                        { sec: '8–10 сек', frame: 'Скрин восторженного отзыва поверх фото', screenText: '«Осталось 2 места по 990 ₽ — пиши "ФОТО"»', voice: '«Беру еще двоих по тестовой цене, дальше поднимаю до 1 500».' }
-                    ],
-                    capcut: 'Нарежь 4–5 кадров по 1.1 сек, в конце добавь скрин отзыва и начитай 3 короткие фразы.'
-                },
-                texts: [
-                    { label: 'Просьба об отзыве', content: `Рада, что тебе понравилось! 🤍 Напиши, пожалуйста, пару честных слов, как тебе результат, и можно ли показать 2–3 кадра в блоге как пример? Очень поможет мне на старте!` },
-                    { label: 'Сценарий 3 Сторис', content: `Слайд 1 (скрин отзыва): Вот ради таких сообщений хочется делать еще 🥹\n\nСлайд 2 (3 фото клиента): Выглядит как съемка за 15 000 ₽, а по факту — 15 минут дома.\n\nСлайд 3: Последние 2 места по 990 ₽, потом цена 1 500 ₽. Пишите в директ "ФОТО"!` }
-                ],
-                stopCrane: 'Не расстраивайся из-за 200–300 просмотров — алгоритмы раскачиваются с 5–10 ролика.'
+                day: 4, tag: '🚕 Автопарк', tagClass: 'tag-taxi',
+                title: 'Живая история со смены + призыв писать «ПАРК»',
+                desc: 'Расскажи короткую душевную или забавную историю со смены (без лиц пассажиров). В конце и в описании позови водителей в свой таксопарк.'
             },
             {
-                day: 5,
-                tag: 'СП Китай',
-                duration: '~1.5 ч',
-                title: 'Запуск Telegram-канала под Китай (СП)',
-                steps: [
-                    'Выбрать ОДНОГО надежного поставщика с живыми видео',
-                    'Отобрать 5–7 хитовых товаров одной категории',
-                    'Посчитать цену, доставку и прибыль в калькуляторе ниже',
-                    'Создать Telegram-канал и закрепить пост с правилами'
-                ],
-                hasCalculator: true,
-                texts: [
-                    { label: 'Пост-закреп с правилами СП', content: `Привет! Это закрытый канал совместных закупок напрямую с проверенных фабрик Китая — без наценок маркетплейсов 🛍\n\n4 простых правила:\n1. Собираем заказы до воскресенья, 20:00 (СТОП).\n2. Выкуп строго по 100% предоплате — сразу после стопа отправляю заказ в Китай.\n3. Цена под постом уже включает мою комиссию. Доставка из Китая оплачивается отдельно при получении по фактическому весу (~550–650 ₽/кг).\n4. Срок доставки: 18–25 дней. Делаю фотоотчет у байера, но возврата «не подошел размер» нет (помогаю пристроить в канале).\n\nДля брони пиши в личку: @твой_ник ✨` }
-                ],
-                stopCrane: 'Не выкладывай 50 товаров! 5–7 сильных позиций одной категории продаются лучше бесконечной ленты.'
+                day: 5, tag: '🇨🇳 СП Китай', tagClass: 'tag-china',
+                title: 'Открытие сбора заказов на первую закупку',
+                desc: 'Опубликуй пост с фото/видео товаров, итоговой ценой и чётким дедлайном: «Стоп через 48 часов».'
             },
             {
-                day: 6,
-                tag: 'СП Китай + Блог',
-                duration: '~1.5 ч',
-                title: 'Открытие Закупки №1 + живой Reels про факап',
-                steps: [
-                    'Утро: выложить 3–4 товара в Telegram с ценой и дедлайном СТОП',
-                    'Утро: отправить мягкое сообщение 10–15 знакомым «собираю для себя, делим доставку»',
-                    'Вечер: снять короткий Reels (15 сек) про смешной косяк в вайбкодинге'
-                ],
-                storyboard: {
-                    title: 'Раскадровка Reels про факап (~15 сек)',
-                    timeline: [
-                        { sec: '0–3 сек', frame: 'Живая эмоция (смех/удивление) или скрин смешного бага', screenText: '«Ожидание vs Реальность, когда делаешь приложение через ИИ 😅»', voice: '«Все показывают идеальный вайбкодинг, а я покажу, как это выглядит на самом деле».' },
-                        { sec: '3–10 сек', frame: 'Запись экрана, где ты правишь кнопку и экран меняется', screenText: '«10 минут спорила с нейросетью из-за одной кнопки…»', voice: '«Я 10 минут объясняла нейросети, куда поставить кнопку, она делала наоборот — но в итоге всё заработало».' },
-                        { sec: '10–15 сек', frame: 'Красивый экран с Пинги', screenText: '«Не идеально, но РАБОТАЕТ. Подписывайся!»', voice: '«Главное — не ждать идеала, а запускать. Подписывайся, здесь честно про ИИ».' }
-                    ],
-                    capcut: 'Ускорь запись экрана на 1.5x, добавь легкую ироничную музыку (8%) и живую озвучку.'
-                },
-                texts: [
-                    { label: 'Шаблон поста товара в ТГ', content: `[Название] 🔥\n[Живое видео от поставщика]\n\n• Почему беру: [1–2 плюса, на ВБ дороже в 2 раза]\n• Размеры / цвета: [перечисли]\n• Цена: ХХХХ ₽ (+ доставка по весу при получении)\n\nСобираем до завтра, 20:00 (СТОП). Бронь в личку: @твой_ник` },
-                    { label: 'Мягкое приглашение 10–15 знакомым', content: `Привет! Собираю заказ напрямую у своего проверенного поставщика в Китае для себя, хочу разделить доставку. Сделала маленький канал, куда закинула 6 классных позиций по закупочным ценам (дешевле ВБ в 1,5–2 раза). Если актуально — заглядывай, завтра в 20:00 закрываю выкуп: [ссылка]` }
-                ],
-                stopCrane: 'Не смешивай Китай и Instagram! Ссылку на СП не тащи в блог про вайбкодинг.'
+                day: 6, tag: '🚕 Автопарк', tagClass: 'tag-taxi',
+                title: 'Честный разбор условий своего таксопарка',
+                desc: 'Ответь на главные страхи водителей: моментальный вывод, прозрачная комиссия, живая поддержка без роботов.'
             },
             {
-                day: 7,
-                tag: 'СТОП + Итоги',
-                duration: '~1 ч',
-                title: 'СТОП закупки и честные итоги недели',
-                steps: [
-                    'Утро: довыложить оставшиеся 2–3 товара в Telegram',
-                    '15:00: выложить напоминание за 5 часов до СТОПа',
-                    '20:00: закрыть СТОП, собрать 100% предоплат и оформить выкуп',
-                    'Вечер: выложить пост-рефлексию недели в Instagram и Threads + ответить себе на 2 вопроса'
-                ],
-                texts: [
-                    { label: 'Напоминание в ТГ за 5 часов до СТОПа', content: `Девочки, напоминаю! Через 5 часов (в 20:00) закрываю первую закупку и отправляю заказ в Китай ✈️\nКто присматривался к [1–2 хита] — пишите в личку @твой_ник, чтобы успеть в эту партию!` },
-                    { label: 'Пост-рефлексия недели (Instagram + Threads)', content: `Неделя 1 без хаоса: перестала просто планировать в голове и сделала 7 маленьких шагов вместе со своим приложением Пинги 🐧⚡️\n\nЧто получилось:\n• Собрала живого ИИ-помощника без кода\n• Выложила первые ролики без перфекционизма\n• Протестировала нейрофото и запустила первую закупку\n\nКогда на день всего одна понятная задача — мозг перестает паниковать. Идем во вторую неделю!` }
-                ],
-                reflection: [
-                    'От чего за эти 7 дней пришло больше энергии и первых денег — от нейрофото/блога или от Китая?',
-                    'На чем одном я сфокусируюсь на 2-й неделе, чтобы удвоить результат?'
-                ],
-                stopCrane: 'Ты сделала это! Не пиши план на месяц вперед сегодня вечером — просто отдохни.'
+                day: 7, tag: '🇨🇳 СП + 🚕 Итоги', tagClass: 'tag-china',
+                title: 'Стоп закупки и итоги недели',
+                desc: 'Объяви «Стоп», собери предоплаты и подведи итоги недели: сколько водителей написало, сколько часов откатано в банке и сколько отложено по целям.'
             }
         ];
 
-        // ============================================================
-        // 3. СОСТОЯНИЕ И LOCALSTORAGE
-        // ============================================================
-        const STORAGE_KEY = 'pingi_pwa_v3_mascot';
+        function getTodayWeekdayIdx() {
+            const d = new Date().getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+            return d === 0 ? 5 : d - 1; // If Sunday, default selection to Sat (5) so user sees controls
+        }
 
         let state = {
-            currentDay: 1,
-            completedDays: [],
-            checkedSteps: {},
-            pingTime: '09:30',
-            soundEnabled: true,
-            calc: { yuan: 120, rate: 14.5, comm: 20, weight: 0.6, cargo: 600 }
+            theme: 'light',
+            activeTab: 'day',
+            mode: 'normal',
+            phraseIdx: 0,
+            habits: { wake: false, yoga: false, taxi: false, reel: false, embroidery: false },
+            habitTotals: { wake: 0, yoga: 0, taxi: 0, reel: 0, embroidery: 0 },
+            taxiBank: {
+                weeklyLimit: 30,
+                stdShift: 6,
+                selectedDay: getTodayWeekdayIdx(),
+                hours: [0, 0, 0, 0, 0, 0] // Mon..Sat
+            },
+            schedules: JSON.parse(JSON.stringify(DEFAULT_SCHEDULES)),
+            planDone: {},
+            planOpen: { 2: true },
+            days100: Array(100).fill(false),
+            mainGoals: [
+                { id: 'debt', icon: '🔥', title: 'Долг', target: 160000, saved: 0, color: 'linear-gradient(90deg, #f59e0b, #e11d48)' },
+                { id: 'sea', icon: '🌊', title: 'Море (июнь)', target: 200000, saved: 0, color: 'linear-gradient(90deg, #14b8a6, #4f46e5)' }
+            ],
+            customGoals: [],
+            ideas: [
+                'Финансист по конвертам (ежедневный учёт)',
+                'Меню и заготовки на выходные (Сб/Вс)',
+                'Огород 5 соток в Оренбурге и ремонт домика 19 м²'
+            ],
+            taxiCalc: { gross: 4500, hours: 5, expenses: 850 },
+            chinaCalc: { yuan: 120, rate: 13.5, weight: 0.6, deliveryPerKg: 550, margin: 25 }
         };
 
-        let tapIndex = 0;
-        let resetConfirmMode = false;
-        let emotionTimer = null;
-        let toastTimer = null;
-        let pushTimer = null;
+        let editingTaskId = null;
+        let editingGoalId = null;
+        let selectedNewGoalIcon = '👟';
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state = {
-                        ...state,
-                        ...parsed,
-                        checkedSteps: parsed.checkedSteps || {},
-                        calc: { ...state.calc, ...(parsed.calc || {}) }
-                    };
-                }
-            } catch (e) {}
+                if (!raw) return;
+                const s = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...s,
+                    habits: { ...state.habits, ...(s.habits || {}) },
+                    habitTotals: { ...state.habitTotals, ...(s.habitTotals || {}) },
+                    taxiBank: {
+                        ...state.taxiBank,
+                        ...(s.taxiBank || {}),
+                        hours: (s.taxiBank && Array.isArray(s.taxiBank.hours) && s.taxiBank.hours.length === 6)
+                            ? s.taxiBank.hours : state.taxiBank.hours
+                    },
+                    schedules: {
+                        normal: (s.schedules && s.schedules.normal) || DEFAULT_SCHEDULES.normal,
+                        tennis: (s.schedules && s.schedules.tennis) || DEFAULT_SCHEDULES.tennis,
+                        tournament: (s.schedules && s.schedules.tournament) || DEFAULT_SCHEDULES.tournament
+                    },
+                    mainGoals: Array.isArray(s.mainGoals) && s.mainGoals.length === 2 ? s.mainGoals : state.mainGoals,
+                    customGoals: Array.isArray(s.customGoals) ? s.customGoals : [],
+                    days100: Array.isArray(s.days100) && s.days100.length === 100 ? s.days100 : state.days100,
+                    ideas: Array.isArray(s.ideas) ? s.ideas : state.ideas,
+                    taxiCalc: { ...state.taxiCalc, ...(s.taxiCalc || {}) },
+                    chinaCalc: { ...state.chinaCalc, ...(s.chinaCalc || {}) }
+                };
+            } catch (e) {
+                console.warn('Load state fallback:', e);
+            }
         }
 
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {}
-        }
-
-        // ============================================================
-        // 4. УПРАВЛЕНИЕ ЭМОЦИЯМИ ПИНГИ
-        // ============================================================
-        function setEyes(mode) {
-            ['normal', 'happy', 'wink', 'star', 'sleepy'].forEach(m => {
-                const el = document.getElementById(`eyes-${m}`);
-                if (el) el.classList.toggle('hidden', m !== mode);
-            });
-        }
-
-        function setBeak(open) {
-            document.getElementById('beak-closed').classList.toggle('hidden', open);
-            document.getElementById('beak-open').classList.toggle('hidden', !open);
-        }
-
-        function setSpeech(text) {
-            const bubble = document.getElementById('speech-bubble');
-            const el = document.getElementById('pingi-speech');
-            el.textContent = text;
-            bubble.classList.remove('bubble-animate');
-            void bubble.offsetWidth;
-            bubble.classList.add('bubble-animate');
-        }
-
-        function showDingSparkle() {
-            const sp = document.getElementById('ding-sparkle');
-            sp.classList.remove('hidden', 'ding-pop');
-            void sp.offsetWidth;
-            sp.classList.add('ding-pop');
-            setTimeout(() => sp.classList.add('hidden'), 950);
-        }
-
-        function resetMascotToDefault() {
-            const body = document.getElementById('pingi-body-group');
-            const bell = document.getElementById('pingi-bell-group');
-            const ripples = document.getElementById('bell-ripples');
-            const wingL = document.getElementById('pingi-wing-left');
-            const wingR = document.getElementById('pingi-wing-right');
-
-            body.classList.remove('pingi-bounce', 'pingi-dance');
-            body.classList.add('pingi-idle');
-            bell.classList.remove('bell-ringing');
-            bell.classList.add('bell-idle');
-            ripples.classList.add('hidden');
-            wingL.classList.remove('wing-wave-left', 'wing-flap-left');
-            wingR.classList.remove('wing-flap-right');
-
-            const isDone = state.completedDays.includes(state.currentDay);
-            setEyes(isDone ? 'sleepy' : 'normal');
-            setBeak(false);
-        }
-
-        function triggerEmotion(type, customPhrase = null) {
-            clearTimeout(emotionTimer);
-            resetMascotToDefault();
-
-            const body = document.getElementById('pingi-body-group');
-            const bell = document.getElementById('pingi-bell-group');
-            const ripples = document.getElementById('bell-ripples');
-            const wingL = document.getElementById('pingi-wing-left');
-            const wingR = document.getElementById('pingi-wing-right');
-
-            if (type === 'greet') {
-                setEyes('happy');
-                setBeak(true);
-                body.classList.remove('pingi-idle');
-                body.classList.add('pingi-bounce');
-                wingL.classList.add('wing-wave-left');
-                setSpeech(customPhrase || GREET_PHRASES[Math.floor(Math.random() * GREET_PHRASES.length)]);
-                playSound('pop');
-                emotionTimer = setTimeout(resetMascotToDefault, 2200);
-            } else if (type === 'ring') {
-                setEyes('star');
-                setBeak(true);
-                bell.classList.remove('bell-idle');
-                bell.classList.add('bell-ringing');
-                ripples.classList.remove('hidden');
-                showDingSparkle();
-                setSpeech(customPhrase || `Динь-динь! ${state.pingTime} (МСК+2) — принес новую задачу! 🔔`);
-                playSound('ding');
-                emotionTimer = setTimeout(resetMascotToDefault, 2600);
-            } else if (type === 'cheer') {
-                setEyes('happy');
-                setBeak(true);
-                body.classList.remove('pingi-idle');
-                body.classList.add('pingi-bounce');
-                wingL.classList.add('wing-flap-left');
-                wingR.classList.add('wing-flap-right');
-                showDingSparkle();
-                setSpeech(customPhrase || CHEER_PHRASES[Math.floor(Math.random() * CHEER_PHRASES.length)]);
-                playSound('chime');
-                emotionTimer = setTimeout(resetMascotToDefault, 2000);
-            } else if (type === 'dance') {
-                setEyes('star');
-                setBeak(true);
-                body.classList.remove('pingi-idle');
-                body.classList.add('pingi-dance');
-                wingL.classList.add('wing-flap-left');
-                wingR.classList.add('wing-flap-right');
-                bell.classList.remove('bell-idle');
-                bell.classList.add('bell-ringing');
-                ripples.classList.remove('hidden');
-                setSpeech(customPhrase || `УРААА! День закрыт! Ты легенда 🎉 Отдыхай до завтра ${state.pingTime}!`);
-                playSound('victory');
-                launchConfetti();
-                emotionTimer = setTimeout(resetMascotToDefault, 3200);
-            } else if (type === 'tap') {
-                const useWink = tapIndex % 2 === 0;
-                setEyes(useWink ? 'wink' : 'happy');
-                setBeak(true);
-                body.classList.remove('pingi-idle');
-                body.classList.add('pingi-bounce');
-                bell.classList.remove('bell-idle');
-                bell.classList.add('bell-ringing');
-                showDingSparkle();
-                setSpeech(TAP_PHRASES[tapIndex % TAP_PHRASES.length]);
-                tapIndex++;
-                playSound('ding');
-                emotionTimer = setTimeout(resetMascotToDefault, 1800);
+            } catch (e) {
+                console.warn('Save state error:', e);
             }
         }
 
-        function onTapPingi() {
-            if (navigator.vibrate) navigator.vibrate(20);
-            triggerEmotion('tap');
+        /* ============================================================
+           THEME, HEADER & PINGI
+           ============================================================ */
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', state.theme);
+            document.getElementById('theme-toggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0b1120' : '#f3f6f9');
         }
 
-        // ============================================================
-        // 5. РЕНДЕРИНГ ИНТЕРФЕЙСА
-        // ============================================================
-        function render(keepSpeech = false) {
-            const data = DAYS_DATA[state.currentDay - 1];
-            const isCompleted = state.completedDays.includes(state.currentDay);
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
 
-            // Шапка
-            document.getElementById('header-time').textContent = state.pingTime;
-            document.getElementById('ping-time-input').value = state.pingTime;
-            document.getElementById('streak-count').textContent = `${state.completedDays.length} дн.`;
-            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        function tapPingi(customPhrase) {
+            const group = document.getElementById('pingi-group');
+            const wl = document.getElementById('wing-l');
+            const wr = document.getElementById('wing-r');
+            group.classList.remove('pingi-hop');
+            wl.classList.remove('wiggle-left');
+            wr.classList.remove('wiggle-right');
+            void group.offsetWidth;
+            group.classList.add('pingi-hop');
+            wl.classList.add('wiggle-left');
+            wr.classList.add('wiggle-right');
 
-            // Заголовок и теги карточки
-            document.getElementById('day-badge').textContent = `День ${data.day} из 7`;
-            document.getElementById('day-tag').textContent = data.tag;
-            document.getElementById('day-duration').textContent = data.duration;
-            document.getElementById('day-title').textContent = data.title;
-            document.getElementById('day-stop').textContent = data.stopCrane;
-
-            // Кнопка выполнения дня
-            const btn = document.getElementById('complete-day-btn');
-            if (isCompleted) {
-                btn.className = 'w-full py-3.5 rounded-2xl bg-mint/15 border border-mint/40 active:scale-[0.98] transition text-mint font-bold text-sm flex items-center justify-center gap-2';
-                btn.innerHTML = '<span>✓ День выполнен — можно отдыхать</span>';
+            if (customPhrase) {
+                document.getElementById('pingi-speech').textContent = customPhrase;
             } else {
-                btn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-mintDark to-mint hover:brightness-105 active:scale-[0.98] transition text-[#071A14] font-extrabold text-sm shadow-[0_8px_24px_rgba(94,242,192,0.28)] flex items-center justify-center gap-2';
-                btn.innerHTML = '<span>Выполнила день!</span><span>🎉</span>';
+                state.phraseIdx = (state.phraseIdx + 1) % PHRASES.length;
+                document.getElementById('pingi-speech').textContent = PHRASES[state.phraseIdx];
+                saveState();
             }
+        }
 
-            if (!keepSpeech) {
-                resetMascotToDefault();
-                if (isCompleted) {
-                    setSpeech(`День ${data.day} уже закрыт! Отдыхай спокойно до завтра ${state.pingTime} 🌙`);
-                } else {
-                    setSpeech(`Псст! У меня для тебя задачка на День ${data.day} 👇`);
+        function updateDayBadge() {
+            const doneCount = state.days100.filter(Boolean).length;
+            const currentDay = Math.min(100, doneCount + 1);
+            document.getElementById('header-day-pill').textContent = `День ${currentDay} / 100`;
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+            saveState();
+        }
+
+        /* ============================================================
+           TAB 1: HABITS
+           ============================================================ */
+        function renderHabits() {
+            document.getElementById('habits-container').innerHTML = HABITS_DEF.map(h => `
+                <button class="habit-btn ${state.habits[h.id] ? 'active' : ''}" onclick="toggleHabit('${h.id}')">
+                    <span class="habit-icon">${h.icon}</span>
+                    <span class="habit-label">${h.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function toggleHabit(id) {
+            state.habits[id] = !state.habits[id];
+            if (state.habits[id]) {
+                state.habitTotals[id] = (state.habitTotals[id] || 0) + 1;
+                tapPingi('Привычка отмечена! Маленькие шаги делают большой результат ✨');
+            }
+            saveState();
+            renderHabits();
+            renderHabitStats();
+        }
+
+        /* ============================================================
+           TAB 1: TAXI HOURS BANK (30H/WEEK, SUNDAY OFF)
+           ============================================================ */
+        function toggleBankSettings() {
+            const el = document.getElementById('bank-settings');
+            el.classList.toggle('open');
+            document.getElementById('bs-limit').value = state.taxiBank.weeklyLimit;
+            document.getElementById('bs-shift').value = state.taxiBank.stdShift;
+        }
+
+        function updateBankSettings() {
+            const lim = Math.max(5, parseFloat(document.getElementById('bs-limit').value) || 30);
+            const sh = Math.max(1, parseFloat(document.getElementById('bs-shift').value) || 6);
+            state.taxiBank.weeklyLimit = lim;
+            state.taxiBank.stdShift = sh;
+            saveState();
+            renderTaxiBank();
+        }
+
+        function openResetWeekModal() {
+            document.getElementById('reset-week-modal').classList.add('open');
+        }
+
+        function confirmResetWeek() {
+            state.taxiBank.hours = [0, 0, 0, 0, 0, 0];
+            saveState();
+            closeModal('reset-week-modal');
+            renderTaxiBank();
+            tapPingi('Новая неделя открыта! Банк часов обнулён 🚕');
+            showToast('Неделя сброшена');
+        }
+
+        function selectWorkday(idx) {
+            if (idx === 6) {
+                tapPingi('Воскресенье — день отдыха без такси 🌿 Восстанавливаем силы!');
+                showToast('Воскресенье — выходной 🌿');
+                return;
+            }
+            state.taxiBank.selectedDay = idx;
+            saveState();
+            renderTaxiBank();
+        }
+
+        function adjustTaxiHours(delta) {
+            const idx = state.taxiBank.selectedDay;
+            const cur = state.taxiBank.hours[idx] || 0;
+            const next = Math.max(0, Math.min(16, Math.round((cur + delta) * 2) / 2));
+            state.taxiBank.hours[idx] = next;
+            saveState();
+            renderTaxiBank();
+            if (delta > 0) {
+                tapPingi(`Записал ${next} ч за ${WEEKDAYS[idx]}! Банк часов обновлён 🚕`);
+            }
+        }
+
+        function setFullShift() {
+            const idx = state.taxiBank.selectedDay;
+            state.taxiBank.hours[idx] = state.taxiBank.stdShift;
+            saveState();
+            renderTaxiBank();
+            tapPingi(`Полная смена (${state.taxiBank.stdShift} ч) за ${WEEKDAYS[idx]} закрыта! 🔥`);
+        }
+
+        function renderTaxiBank() {
+            const b = state.taxiBank;
+            const totalDone = Math.round(b.hours.reduce((acc, v) => acc + (v || 0), 0) * 10) / 10;
+            const remaining = Math.max(0, Math.round((b.weeklyLimit - totalDone) * 10) / 10);
+            const pct = Math.min(100, Math.round((totalDone / b.weeklyLimit) * 100));
+
+            document.getElementById('bank-done-label').textContent = `Откатано ${totalDone} / ${b.weeklyLimit} ч`;
+            document.getElementById('bank-left-label').textContent = remaining > 0 ? `Осталось ${remaining} ч` : 'Лимит выполнен 🎉';
+            document.getElementById('bank-bar').style.width = `${pct}%`;
+
+            // 7 days row
+            const row = document.getElementById('week-days-row');
+            row.innerHTML = WEEKDAYS.map((name, i) => {
+                if (i === 6) {
+                    return `
+                        <button class="wday-btn sunday" onclick="selectWorkday(6)" title="Воскресенье — выходной">
+                            <span class="wday-name">Вс</span>
+                            <span class="wday-hrs">Вых 🌿</span>
+                        </button>
+                    `;
                 }
-            }
+                const hrs = b.hours[i] || 0;
+                const sel = b.selectedDay === i ? 'selected' : '';
+                return `
+                    <button class="wday-btn ${sel}" onclick="selectWorkday(${i})">
+                        <span class="wday-name">${name}</span>
+                        <span class="wday-hrs">${hrs} ч</span>
+                    </button>
+                `;
+            }).join('');
 
-            renderChecklist(data);
-            closeAllAccordions();
+            // Carryover calculation for selected day
+            const selIdx = b.selectedDay;
+            const dayHrs = b.hours[selIdx] || 0;
+            const diff = Math.round((b.stdShift - dayHrs) * 10) / 10;
 
-            // 1. Раскадровка
-            const sbWrap = document.getElementById('acc-storyboard-wrap');
-            if (data.storyboard) {
-                sbWrap.classList.remove('hidden');
-                document.getElementById('acc-storyboard-title').textContent = data.storyboard.title;
-                renderStoryboard(data.storyboard);
+            let dayMsg = '';
+            if (dayHrs === 0) {
+                dayMsg = `📌 <b>${WEEKDAYS[selIdx]}:</b> 0 ч — перенесено <b>${b.stdShift} ч</b> в запас на другие дни`;
+            } else if (diff > 0) {
+                dayMsg = `⚡ <b>${WEEKDAYS[selIdx]} (${dayHrs} ч):</b> +${diff} ч осталось в запасе на другой день`;
+            } else if (diff < 0) {
+                dayMsg = `🔥 <b>${WEEKDAYS[selIdx]} (${dayHrs} ч):</b> закрыто +${Math.abs(diff)} ч из запаса`;
             } else {
-                sbWrap.classList.add('hidden');
+                dayMsg = `✅ <b>${WEEKDAYS[selIdx]} (${dayHrs} ч):</b> стандартная смена выполнена ровно`;
             }
 
-            // 2. Промпты или Калькулятор
-            const toolsWrap = document.getElementById('acc-tools-wrap');
-            if (data.prompts) {
-                toolsWrap.classList.remove('hidden');
-                document.getElementById('acc-tools-icon').textContent = '✨';
-                document.getElementById('acc-tools-title').textContent = 'Что сгенерировать (Промпты)';
-                renderPrompts(data.prompts);
-            } else if (data.hasCalculator) {
-                toolsWrap.classList.remove('hidden');
-                document.getElementById('acc-tools-icon').textContent = '🧮';
-                document.getElementById('acc-tools-title').textContent = 'Калькулятор СП Китай';
-                renderCalculator();
-            } else {
-                toolsWrap.classList.add('hidden');
-            }
+            // Remaining workdays (including today if 0h, or strictly after selectedDay)
+            const remDaysAfter = Math.max(1, 5 - selIdx); // Mon(0)->5 days left, Sat(5)->1 day
+            const avgPerDay = Math.round((remaining / remDaysAfter) * 10) / 10;
+            const avgMsg = remaining > 0
+                ? `📊 Остаток недели: <b>${remaining} ч</b> · в среднем ~<b>${avgPerDay} ч/день</b> на оставшиеся рабочие дни (Вс — отдых 🌿)`
+                : `🎉 Недельная норма <b>${b.weeklyLimit} ч</b> полностью закрыта!`;
 
-            // 3. Готовые тексты
-            renderTexts(data.texts);
-
-            // 4. Рефлексия (День 7)
-            const refWrap = document.getElementById('reflection-wrap');
-            if (data.reflection) {
-                refWrap.classList.remove('hidden');
-                document.getElementById('reflection-list').innerHTML = data.reflection
-                    .map(q => `<li>${escapeHtml(q)}</li>`).join('');
-            } else {
-                refWrap.classList.add('hidden');
-            }
-
-            renderDaysNav();
+            document.getElementById('bank-info-box').innerHTML = `
+                <div>${dayMsg}</div>
+                <div style="color:var(--text-muted);">${avgMsg}</div>
+            `;
         }
 
-        function renderChecklist(data) {
-            const checked = state.checkedSteps[data.day] || [];
-            const total = data.steps.length;
-            const doneCount = checked.length;
-            const pct = total ? Math.round((doneCount / total) * 100) : 0;
+        /* ============================================================
+           TAB 1: MODES & SCHEDULE
+           ============================================================ */
+        function setMode(mode) {
+            state.mode = mode;
+            saveState();
+            renderSchedule();
+            const labels = { normal: 'Обычный день', tennis: 'День с теннисом', tournament: 'Турнир (бережный режим)' };
+            tapPingi(`Переключил на режим: ${labels[mode]}!`);
+        }
 
-            document.getElementById('steps-progress-text').textContent = `Выполнено ${doneCount} из ${total}`;
-            document.getElementById('steps-percent').textContent = `${pct}%`;
-            document.getElementById('steps-progress-bar').style.width = `${pct}%`;
-
-            const container = document.getElementById('checklist-container');
-            container.innerHTML = data.steps.map((step, idx) => {
-                const isChecked = checked.includes(idx);
+        function renderSchedule() {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+            const tasks = state.schedules[state.mode] || [];
+            document.getElementById('schedule-container').innerHTML = BLOCKS_DEF.map(block => {
+                const blockTasks = tasks
+                    .filter(t => t.block === block.id)
+                    .sort((a, b) => a.time.localeCompare(b.time));
+                const doneCnt = blockTasks.filter(t => t.done).length;
                 return `
-                    <button onclick="toggleStep(${data.day}, ${idx})" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl border transition active:scale-[0.99] ${
-                        isChecked
-                            ? 'bg-mint/10 border-mint/30'
-                            : 'bg-[#11131A]/80 border-borderSubtle hover:border-white/15'
-                    }">
-                        <span class="mt-0.5 w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border transition ${
-                            isChecked
-                                ? 'bg-mint border-mint text-[#071A14]'
-                                : 'border-slate-500 bg-transparent'
-                        }">
-                            ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
-                        </span>
-                        <span class="text-xs leading-relaxed ${isChecked ? 'text-slate-400 line-through' : 'text-slate-200'}">
-                            ${escapeHtml(step)}
-                        </span>
-                    </button>
+                    <section class="block-card">
+                        <div class="block-header">
+                            <div>
+                                <span class="block-title">${block.title}</span>
+                                <span class="block-sub" style="margin-left:6px;">${block.sub}</span>
+                            </div>
+                            <span class="block-sub">${doneCnt}/${blockTasks.length}</span>
+                        </div>
+                        <div class="task-list">
+                            ${blockTasks.length === 0
+                                ? '<div style="font-size:12.5px; color:var(--text-muted); padding:4px 2px;">Нет задач в этом блоке</div>'
+                                : blockTasks.map(t => `
+                                    <div class="task-item ${t.done ? 'done' : ''}">
+                                        <button class="task-check" onclick="toggleTask('${t.id}')" aria-label="Выполнить">${t.done ? '✓' : ''}</button>
+                                        <span class="time-pill">${t.time}</span>
+                                        <span class="task-text">${escapeHtml(t.title)}</span>
+                                        <button class="edit-btn" onclick="openTaskModal('${t.id}')" aria-label="Редактировать">✏️</button>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                    </section>
                 `;
             }).join('');
         }
 
-        function renderStoryboard(sb) {
-            const el = document.getElementById('content-storyboard');
-            let html = '';
-            if (sb.prepNote) {
-                html += `<p class="text-[11px] text-mint bg-mint/10 border border-mint/20 rounded-xl p-2.5 leading-relaxed">${escapeHtml(sb.prepNote)}</p>`;
+        function toggleTask(id) {
+            const item = state.schedules[state.mode].find(t => t.id === id);
+            if (!item) return;
+            item.done = !item.done;
+            saveState();
+            renderSchedule();
+        }
+
+        function openTaskModal(id = null) {
+            editingTaskId = id;
+            const delBtn = document.getElementById('m-delete');
+            if (id) {
+                const task = state.schedules[state.mode].find(t => t.id === id);
+                if (!task) return;
+                document.getElementById('modal-title').textContent = 'Редактировать задачу';
+                document.getElementById('m-time').value = task.time;
+                document.getElementById('m-block').value = task.block;
+                document.getElementById('m-title').value = task.title;
+                delBtn.style.display = 'inline-block';
+            } else {
+                document.getElementById('modal-title').textContent = 'Новая задача';
+                document.getElementById('m-time').value = '16:00';
+                document.getElementById('m-block').value = 'evening';
+                document.getElementById('m-title').value = '';
+                delBtn.style.display = 'none';
             }
-            if (sb.timeline) {
-                sb.timeline.forEach(item => {
-                    html += `
-                        <div class="rounded-xl bg-card border border-borderSubtle p-2.5 space-y-1">
-                            <span class="inline-block px-2 py-0.5 rounded-md bg-mint/15 text-mint text-[10px] font-bold">${escapeHtml(item.sec)}</span>
-                            <p class="text-xs text-slate-300"><span class="text-slate-500 font-semibold">Кадр:</span> ${escapeHtml(item.frame)}</p>
-                            <p class="text-xs text-white font-medium"><span class="text-slate-500 font-semibold">Текст:</span> ${escapeHtml(item.screenText)}</p>
-                            <p class="text-xs text-mint/90"><span class="text-slate-500 font-semibold">Голос:</span> ${escapeHtml(item.voice)}</p>
+            document.getElementById('task-modal').classList.add('open');
+        }
+
+        function saveTaskModal() {
+            const time = document.getElementById('m-time').value || '12:00';
+            const block = document.getElementById('m-block').value;
+            const title = document.getElementById('m-title').value.trim();
+            if (!title) { showToast('Введи название задачи'); return; }
+            const list = state.schedules[state.mode];
+            if (editingTaskId) {
+                const t = list.find(x => x.id === editingTaskId);
+                if (t) { t.time = time; t.block = block; t.title = title; }
+            } else {
+                list.push({ id: 'u_' + Date.now(), block, time, title, done: false });
+            }
+            saveState();
+            closeModal('task-modal');
+            renderSchedule();
+            showToast('Задача сохранена');
+        }
+
+        function deleteTask() {
+            if (!editingTaskId) return;
+            state.schedules[state.mode] = state.schedules[state.mode].filter(t => t.id !== editingTaskId);
+            saveState();
+            closeModal('task-modal');
+            renderSchedule();
+            showToast('Задача удалена');
+        }
+
+        /* ============================================================
+           TAB 2: 7-DAY PLAN & CALCULATORS
+           ============================================================ */
+        function renderPlan() {
+            document.getElementById('plan-container').innerHTML = PLAN_DAYS.map(p => {
+                const isDone = !!state.planDone[p.day];
+                const isOpen = !!state.planOpen[p.day];
+                return `
+                    <article class="plan-card ${isOpen ? 'open' : ''}">
+                        <div class="plan-head" onclick="togglePlanOpen(${p.day})">
+                            <button class="task-check ${isDone ? 'checked' : ''}" onclick="event.stopPropagation(); togglePlanDone(${p.day})">${isDone ? '✓' : ''}</button>
+                            <div class="plan-info">
+                                <span class="plan-tag ${p.tagClass}">День ${p.day} • ${p.tag}</span>
+                                <div class="plan-title" style="${isDone ? 'text-decoration:line-through;opacity:0.6;' : ''}">${p.title}</div>
+                            </div>
+                            <span class="plan-chevron">▼</span>
                         </div>
-                    `;
-                });
-            }
-            if (sb.slides) {
-                sb.slides.forEach(s => {
-                    html += `
-                        <div class="rounded-xl bg-card border border-borderSubtle p-2.5">
-                            <span class="inline-block px-2 py-0.5 rounded-md bg-mint/15 text-mint text-[10px] font-bold mb-1">${escapeHtml(s.num)}</span>
-                            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(s.text)}</p>
+                        <div class="plan-body">
+                            <p class="plan-desc">${p.desc}</p>
+                            ${p.calc === 'taxi' ? buildTaxiCalcHtml() : ''}
+                            ${p.calc === 'china' ? buildChinaCalcHtml() : ''}
                         </div>
-                    `;
-                });
-            }
-            if (sb.capcut) {
-                html += `
-                    <div class="rounded-xl bg-beak/10 border border-beak/25 p-2.5">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-beak mb-0.5">✂️ Сборка в CapCut</p>
-                        <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(sb.capcut)}</p>
-                    </div>
+                    </article>
                 `;
-            }
-            el.innerHTML = html;
+            }).join('');
+            updateTaxiCalc();
+            updateChinaCalc();
         }
 
-        function renderPrompts(prompts) {
-            const el = document.getElementById('content-tools');
-            el.innerHTML = prompts.map((p, idx) => `
-                <div class="rounded-xl bg-card border border-borderSubtle p-3">
-                    <span class="block text-xs font-bold text-mint mb-1.5">${escapeHtml(p.label)}</span>
-                    <p class="text-[11px] text-slate-300 leading-relaxed font-mono bg-[#11131A] rounded-xl p-2.5 border border-borderSubtle select-text mb-2.5">${escapeHtml(p.content)}</p>
-                    <button onclick="copyTextByRef('prompt', ${idx}, this)" class="w-full py-2 rounded-xl bg-mint/15 hover:bg-mint/25 border border-mint/30 active:scale-[0.98] transition text-xs font-bold text-mint">
-                        Копировать промпт
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function renderCalculator() {
-            const el = document.getElementById('content-tools');
-            el.innerHTML = `
-                <div class="space-y-2.5">
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Цена (¥)</label>
-                            <input id="calc-yuan" type="number" min="0" step="1" value="${state.calc.yuan}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
+        function buildTaxiCalcHtml() {
+            return `
+                <div class="calc-box">
+                    <div class="calc-title">🚕 Калькулятор итога смены</div>
+                    <div class="calc-grid">
+                        <div class="field">
+                            <label>Грязная выручка (₽)</label>
+                            <input class="input" id="tc-gross" type="number" inputmode="numeric" value="${state.taxiCalc.gross}" oninput="updateTaxiCalc()">
                         </div>
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Курс ₽/¥</label>
-                            <input id="calc-rate" type="number" min="0" step="0.1" value="${state.calc.rate}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
+                        <div class="field">
+                            <label>Часов за смену</label>
+                            <input class="input" id="tc-hours" type="number" step="0.5" inputmode="decimal" value="${state.taxiCalc.hours}" oninput="updateTaxiCalc()">
                         </div>
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Комиссия %</label>
-                            <input id="calc-comm" type="number" min="0" step="1" value="${state.calc.comm}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-mint focus:outline-none focus:border-mint">
+                        <div class="field" style="grid-column: span 2;">
+                            <label>Бензин и комиссия (₽)</label>
+                            <input class="input" id="tc-exp" type="number" inputmode="numeric" value="${state.taxiCalc.expenses}" oninput="updateTaxiCalc()">
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Вес товара (кг)</label>
-                            <input id="calc-weight" type="number" min="0" step="0.1" value="${state.calc.weight}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
+                    <div class="calc-results">
+                        <div class="res-tile">
+                            <div class="res-label">Чистая прибыль</div>
+                            <div class="res-val" id="tc-net">0 ₽</div>
                         </div>
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">Карго (₽/кг)</label>
-                            <input id="calc-cargo" type="number" min="0" step="10" value="${state.calc.cargo}" oninput="recalcSP()" class="w-full rounded-xl bg-card border border-borderSubtle px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-mint">
-                        </div>
-                    </div>
-
-                    <div class="rounded-xl bg-card border border-mint/25 p-3 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-slate-400">Цена в посте для клиента:</span>
-                            <span id="calc-client-price" class="text-sm font-extrabold text-white">0 ₽</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-slate-400">Ориентир доставки карго:</span>
-                            <span id="calc-delivery" class="text-xs font-bold text-beak">~0 ₽</span>
-                        </div>
-                        <div class="flex items-center justify-between pt-1 border-t border-borderSubtle">
-                            <span class="text-xs text-slate-300 font-medium">Твоя чистая прибыль с 1 шт:</span>
-                            <span id="calc-profit" class="text-sm font-extrabold text-mint">+0 ₽</span>
+                        <div class="res-tile">
+                            <div class="res-label">Доход в час</div>
+                            <div class="res-val" id="tc-hourly">0 ₽/ч</div>
                         </div>
                     </div>
+                    <div class="split-grid">
+                        <div class="split-item"><span>🔥 Долг 40%</span><span id="tc-s-debt">0 ₽</span></div>
+                        <div class="split-item"><span>🌊 Море 10%</span><span id="tc-s-sea">0 ₽</span></div>
+                        <div class="split-item"><span>🏠 Жизнь 40%</span><span id="tc-s-life">0 ₽</span></div>
+                        <div class="split-item"><span>🎯 Подушка/цели 10%</span><span id="tc-s-buf">0 ₽</span></div>
+                    </div>
+                    <button class="btn-mint" onclick="transferHoursToBank()">+ Добавить эти часы в банк такси</button>
+                    <div class="script-box" id="tc-script"></div>
+                    <button class="btn-sm" onclick="copyReelsScript()">📋 Скопировать текст</button>
                 </div>
             `;
-            recalcSP();
         }
 
-        function recalcSP() {
-            const yuan = parseFloat(document.getElementById('calc-yuan')?.value) || 0;
-            const rate = parseFloat(document.getElementById('calc-rate')?.value) || 0;
-            const comm = parseFloat(document.getElementById('calc-comm')?.value) || 0;
-            const weight = parseFloat(document.getElementById('calc-weight')?.value) || 0;
-            const cargo = parseFloat(document.getElementById('calc-cargo')?.value) || 0;
+        function updateTaxiCalc() {
+            const gEl = document.getElementById('tc-gross');
+            if (!gEl) return;
+            const gross = Math.max(0, parseFloat(gEl.value) || 0);
+            const hours = Math.max(0.5, parseFloat(document.getElementById('tc-hours').value) || 1);
+            const exp = Math.max(0, parseFloat(document.getElementById('tc-exp').value) || 0);
 
-            state.calc = { yuan, rate, comm, weight, cargo };
+            state.taxiCalc = { gross, hours, expenses: exp };
             saveState();
 
-            const baseRub = yuan * rate;
-            const profit = Math.round(baseRub * (comm / 100));
-            const clientPrice = Math.round(baseRub + profit);
-            const delivery = Math.round(weight * cargo);
+            const net = Math.max(0, Math.round(gross - exp));
+            const hourly = Math.round(net / hours);
+            const dayNum = Math.min(100, state.days100.filter(Boolean).length + 1);
 
-            const pEl = document.getElementById('calc-client-price');
-            const dEl = document.getElementById('calc-delivery');
-            const prEl = document.getElementById('calc-profit');
-            if (pEl) pEl.textContent = `${clientPrice.toLocaleString('ru-RU')} ₽`;
-            if (dEl) dEl.textContent = `~${delivery.toLocaleString('ru-RU')} ₽`;
-            if (prEl) prEl.textContent = `+${profit.toLocaleString('ru-RU')} ₽`;
+            document.getElementById('tc-net').textContent = `${fmt(net)} ₽`;
+            document.getElementById('tc-hourly').textContent = `${fmt(hourly)} ₽/ч`;
+            document.getElementById('tc-s-debt').textContent = `${fmt(Math.round(net * 0.4))} ₽`;
+            document.getElementById('tc-s-sea').textContent = `${fmt(Math.round(net * 0.1))} ₽`;
+            document.getElementById('tc-s-life').textContent = `${fmt(Math.round(net * 0.4))} ₽`;
+            document.getElementById('tc-s-buf').textContent = `${fmt(Math.round(net * 0.1))} ₽`;
+
+            document.getElementById('tc-script').textContent =
+                `День ${dayNum} из 100. Откатала ${hours} ч в Оренбурге. Грязными ${fmt(gross)} ₽, минус бензин и комиссия ${fmt(exp)} ₽ — чистыми вышло ${fmt(net)} ₽ (${fmt(hourly)} ₽/ч). Часть сразу откладываю на долг и море в июне. Водители, кто ищет честный таксопарк без скрытых списаний — пишите «ПАРК» в директ, подключу лично!`;
         }
 
-        function renderTexts(texts) {
-            const el = document.getElementById('content-texts');
-            el.innerHTML = texts.map((t, idx) => `
-                <div class="rounded-xl bg-card border border-borderSubtle p-3">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <span class="text-xs font-bold text-white">${escapeHtml(t.label)}</span>
-                        <button onclick="copyTextByRef('text', ${idx}, this)" class="px-2.5 py-1 rounded-lg bg-[#11131A] border border-borderSubtle hover:border-mint/50 active:scale-95 transition text-[11px] font-semibold text-mint shrink-0">
-                            Копировать
-                        </button>
-                    </div>
-                    <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line select-text">${escapeHtml(t.content)}</p>
-                </div>
-            `).join('');
-        }
-
-        function renderDaysNav() {
-            const nav = document.getElementById('days-nav');
-            nav.innerHTML = DAYS_DATA.map(d => {
-                const isActive = d.day === state.currentDay;
-                const isDone = state.completedDays.includes(d.day);
-
-                let cls = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl border transition active:scale-95 ';
-                if (isActive) {
-                    cls += 'bg-mint/15 border-mint text-mint font-extrabold';
-                } else if (isDone) {
-                    cls += 'bg-card border-mint/30 text-mintDark font-bold';
-                } else {
-                    cls += 'bg-card border-borderSubtle text-slate-400 hover:text-slate-200';
-                }
-
-                return `
-                    <button onclick="selectDay(${d.day})" class="${cls}">
-                        <span class="text-[11px] leading-none">${d.day}</span>
-                        <span class="text-[9px] mt-0.5 leading-none">${isDone ? '✓' : '•'}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        // ============================================================
-        // 6. ИНТЕРАКТИВНЫЕ ДЕЙСТВИЯ
-        // ============================================================
-        function selectDay(dayNum) {
-            state.currentDay = dayNum;
+        function transferHoursToBank() {
+            const hrs = state.taxiCalc.hours || 0;
+            if (hrs <= 0) return;
+            const idx = state.taxiBank.selectedDay;
+            state.taxiBank.hours[idx] = Math.min(16, Math.round(((state.taxiBank.hours[idx] || 0) + hrs) * 2) / 2);
             saveState();
-            render(false);
-            document.getElementById('main-scroll').scrollTop = 0;
+            renderTaxiBank();
+            tapPingi(`Перенёс ${hrs} ч в банк такси за ${WEEKDAYS[idx]}! 🚕`);
+            showToast(`+${hrs} ч добавлено в банк (${WEEKDAYS[idx]})`);
         }
 
-        function toggleStep(dayNum, stepIdx) {
-            if (!state.checkedSteps[dayNum]) state.checkedSteps[dayNum] = [];
-            const arr = state.checkedSteps[dayNum];
-            const pos = arr.indexOf(stepIdx);
-            if (pos === -1) {
-                arr.push(stepIdx);
-                triggerEmotion('cheer');
-            } else {
-                arr.splice(pos, 1);
-            }
-            saveState();
-            renderChecklist(DAYS_DATA[dayNum - 1]);
-        }
-
-        function toggleCompleteDay() {
-            const isDone = state.completedDays.includes(state.currentDay);
-            if (isDone) {
-                state.completedDays = state.completedDays.filter(d => d !== state.currentDay);
-                saveState();
-                render(false);
-            } else {
-                state.completedDays.push(state.currentDay);
-                const total = DAYS_DATA[state.currentDay - 1].steps.length;
-                state.checkedSteps[state.currentDay] = Array.from({ length: total }, (_, i) => i);
-                saveState();
-                render(true);
-                triggerEmotion('dance');
-                document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function toggleAccordion(name) {
-            const body = document.getElementById(`body-${name}`);
-            const chev = document.getElementById(`chev-${name}`);
-            const isOpen = body.classList.contains('open');
-            body.classList.toggle('open', !isOpen);
-            chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
-        }
-
-        function closeAllAccordions() {
-            ['storyboard', 'tools', 'texts'].forEach(name => {
-                const body = document.getElementById(`body-${name}`);
-                const chev = document.getElementById(`chev-${name}`);
-                if (body) body.classList.remove('open');
-                if (chev) chev.style.transform = 'rotate(0deg)';
-            });
-        }
-
-        function copyTextByRef(type, idx, btnEl) {
-            const data = DAYS_DATA[state.currentDay - 1];
-            const text = type === 'prompt' ? data.prompts[idx].content : data.texts[idx].content;
-
+        function copyReelsScript() {
+            const text = document.getElementById('tc-script').textContent;
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
-            ta.focus();
             ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
+            try {
+                document.execCommand('copy');
+                showToast('Текст скопирован! 📋');
+            } catch (e) {
+                showToast('Не удалось скопировать');
+            }
             document.body.removeChild(ta);
-
-            const orig = btnEl.textContent;
-            btnEl.textContent = '✓ Скопировано';
-            showToast();
-            setTimeout(() => { btnEl.textContent = orig; }, 1600);
         }
 
-        function showToast() {
-            const toast = document.getElementById('toast');
-            toast.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+        function buildChinaCalcHtml() {
+            const c = state.chinaCalc;
+            return `
+                <div class="calc-box">
+                    <div class="calc-title">🇨🇳 Калькулятор цены СП Китай</div>
+                    <div class="calc-grid">
+                        <div class="field">
+                            <label>Цена в юанях (¥)</label>
+                            <input class="input" id="cc-yuan" type="number" inputmode="decimal" value="${c.yuan}" oninput="updateChinaCalc()">
+                        </div>
+                        <div class="field">
+                            <label>Курс юаня (₽)</label>
+                            <input class="input" id="cc-rate" type="number" step="0.1" inputmode="decimal" value="${c.rate}" oninput="updateChinaCalc()">
+                        </div>
+                        <div class="field">
+                            <label>Вес товара (кг)</label>
+                            <input class="input" id="cc-weight" type="number" step="0.1" inputmode="decimal" value="${c.weight}" oninput="updateChinaCalc()">
+                        </div>
+                        <div class="field">
+                            <label>Доставка (₽/кг)</label>
+                            <input class="input" id="cc-delkg" type="number" inputmode="numeric" value="${c.deliveryPerKg}" oninput="updateChinaCalc()">
+                        </div>
+                        <div class="field" style="grid-column: span 2;">
+                            <label>Твой оргсбор (%)</label>
+                            <input class="input" id="cc-margin" type="number" inputmode="numeric" value="${c.margin}" oninput="updateChinaCalc()">
+                        </div>
+                    </div>
+                    <div class="calc-results" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="res-tile">
+                            <div class="res-label">Цена клиенту</div>
+                            <div class="res-val" id="cc-client" style="font-size:13.5px;">0 ₽</div>
+                        </div>
+                        <div class="res-tile">
+                            <div class="res-label">Прибыль 1 шт</div>
+                            <div class="res-val" id="cc-p1" style="font-size:13.5px;">0 ₽</div>
+                        </div>
+                        <div class="res-tile">
+                            <div class="res-label">Партия 10 шт</div>
+                            <div class="res-val" id="cc-p10" style="font-size:13.5px;">0 ₽</div>
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
-        // ============================================================
-        // 7. НАСТРОЙКИ, ЗВУК И PUSH-УВЕДОМЛЕНИЕ
-        // ============================================================
-        function toggleSound() {
-            state.soundEnabled = !state.soundEnabled;
+        function updateChinaCalc() {
+            const yEl = document.getElementById('cc-yuan');
+            if (!yEl) return;
+            const yuan = Math.max(0, parseFloat(yEl.value) || 0);
+            const rate = Math.max(0, parseFloat(document.getElementById('cc-rate').value) || 0);
+            const weight = Math.max(0, parseFloat(document.getElementById('cc-weight').value) || 0);
+            const deliveryPerKg = Math.max(0, parseFloat(document.getElementById('cc-delkg').value) || 0);
+            const margin = Math.max(0, parseFloat(document.getElementById('cc-margin').value) || 0);
+
+            state.chinaCalc = { yuan, rate, weight, deliveryPerKg, margin };
             saveState();
-            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
-            if (state.soundEnabled) playSound('pop');
+
+            const cost = Math.round(yuan * rate + weight * deliveryPerKg);
+            const p1 = Math.round(cost * (margin / 100));
+            const client = cost + p1;
+
+            document.getElementById('cc-client').textContent = `${fmt(client)} ₽`;
+            document.getElementById('cc-p1').textContent = `+${fmt(p1)} ₽`;
+            document.getElementById('cc-p10').textContent = `+${fmt(p1 * 10)} ₽`;
         }
 
-        function openSettings() {
-            resetConfirmMode = false;
-            document.getElementById('reset-btn').textContent = 'Сбросить весь прогресс';
-            document.getElementById('settings-sheet').classList.add('open');
-        }
-
-        function closeSettings() {
-            document.getElementById('settings-sheet').classList.remove('open');
-        }
-
-        function closeSettingsBackdrop(e) {
-            if (e.target.id === 'settings-sheet') closeSettings();
-        }
-
-        function updatePingTime(val) {
-            if (!val) return;
-            state.pingTime = val;
+        function togglePlanOpen(day) {
+            state.planOpen[day] = !state.planOpen[day];
             saveState();
-            document.getElementById('header-time').textContent = val;
+            renderPlan();
         }
 
-        function triggerTestPush() {
-            closeSettings();
-            const data = DAYS_DATA[state.currentDay - 1];
-            document.getElementById('push-meta').textContent = `${state.pingTime} • МСК+2 • День ${data.day}`;
-            document.getElementById('push-body').textContent = data.title;
-
-            const banner = document.getElementById('push-banner');
-            banner.classList.add('show');
-            triggerEmotion('ring');
-            if (navigator.vibrate) navigator.vibrate([25, 40, 25]);
-
-            clearTimeout(pushTimer);
-            pushTimer = setTimeout(hidePushBanner, 4500);
+        function togglePlanDone(day) {
+            state.planDone[day] = !state.planDone[day];
+            saveState();
+            renderPlan();
+            if (state.planDone[day]) tapPingi(`День ${day} плана выполнен! 🚀`);
         }
 
-        function hidePushBanner() {
-            document.getElementById('push-banner').classList.remove('show');
+        /* ============================================================
+           TAB 3: GOALS (MAIN + CUSTOM), 100 DAYS & PARKING LOT
+           ============================================================ */
+        function renderGoalIconPicker() {
+            document.getElementById('goal-icon-picker').innerHTML = GOAL_ICONS.map(ic => `
+                <button class="pick-icon ${selectedNewGoalIcon === ic ? 'selected' : ''}" onclick="selectGoalIcon('${ic}')">${ic}</button>
+            `).join('');
         }
 
-        function handleResetProgress() {
-            const btn = document.getElementById('reset-btn');
-            if (!resetConfirmMode) {
-                resetConfirmMode = true;
-                btn.textContent = 'Нажми еще раз для подтверждения';
+        function selectGoalIcon(ic) {
+            selectedNewGoalIcon = ic;
+            renderGoalIconPicker();
+        }
+
+        function toggleNewGoalForm() {
+            document.getElementById('new-goal-form').classList.toggle('open');
+            renderGoalIconPicker();
+        }
+
+        function prefillGoal(icon, title, target) {
+            selectedNewGoalIcon = icon;
+            renderGoalIconPicker();
+            document.getElementById('ng-title').value = title;
+            document.getElementById('ng-target').value = target;
+        }
+
+        function createCustomGoal() {
+            const title = document.getElementById('ng-title').value.trim();
+            const target = parseInt(document.getElementById('ng-target').value, 10);
+            if (!title || !target || target <= 0) {
+                showToast('Укажи название и сумму цели');
                 return;
             }
-            state.currentDay = 1;
-            state.completedDays = [];
-            state.checkedSteps = {};
+            state.customGoals.push({
+                id: 'g_' + Date.now(),
+                icon: selectedNewGoalIcon,
+                title,
+                target,
+                saved: 0
+            });
+            document.getElementById('ng-title').value = '';
+            document.getElementById('ng-target').value = '';
+            document.getElementById('new-goal-form').classList.remove('open');
             saveState();
-            closeSettings();
-            render(false);
+            renderGoals();
+            tapPingi(`Новая цель «${title}» добавлена! Соберём спокойно 🎯`);
+            showToast('Цель добавлена!');
         }
 
-        // ============================================================
-        // 8. WEB AUDIO API (СИНТЕТИЧЕСКИЙ КОЛОКОЛЬЧИК) + КОНФЕТТИ
-        // ============================================================
-        function playSound(kind) {
-            if (!state.soundEnabled) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const now = ctx.currentTime;
+        function renderGoals() {
+            const allGoals = [...state.mainGoals, ...state.customGoals];
+            const totalSaved = allGoals.reduce((sum, g) => sum + (g.saved || 0), 0);
+            document.getElementById('total-saved-label').textContent = `${fmt(totalSaved)} ₽`;
 
-                const notes = {
-                    ding: [1046.5, 1318.5],
-                    pop: [523.25, 659.25],
-                    chime: [659.25, 880],
-                    victory: [523.25, 659.25, 783.99, 1046.5]
-                }[kind] || [880];
+            document.getElementById('main-goals-container').innerHTML = state.mainGoals.map(g => buildGoalCardHtml(g, false)).join('');
+            document.getElementById('custom-goals-container').innerHTML = state.customGoals.length === 0
+                ? '<div style="font-size:13px; color:var(--text-muted); padding:6px 2px;">Пока нет дополнительных целей. Нажми «➕ Добавить цель» выше!</div>'
+                : state.customGoals.map(g => buildGoalCardHtml(g, true)).join('');
+        }
 
-                notes.forEach((freq, i) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = kind === 'ding' ? 'triangle' : 'sine';
-                    const t = now + i * 0.08;
-                    osc.frequency.setValueAtTime(freq, t);
-                    gain.gain.setValueAtTime(0.001, t);
-                    gain.gain.exponentialRampToValueAtTime(0.065, t + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(t);
-                    osc.stop(t + 0.35);
-                });
-            } catch (e) {}
+        function buildGoalCardHtml(g, isCustom) {
+            const saved = g.saved || 0;
+            const left = Math.max(0, g.target - saved);
+            const pct = Math.min(100, Math.round((saved / g.target) * 100));
+            const achieved = saved >= g.target;
+            const barColor = g.color || 'linear-gradient(90deg, var(--mint-bright), var(--indigo))';
+
+            return `
+                <div class="goal-card ${achieved ? 'achieved' : ''}">
+                    <div class="goal-head">
+                        <span class="goal-name">${g.icon} ${escapeHtml(g.title)} ${achieved ? '✅' : ''}</span>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <span style="font-size:12px; font-weight:800; color:var(--mint);">${pct}%</span>
+                            ${isCustom ? `<button class="edit-btn" onclick="openGoalModal('${g.id}')" aria-label="Редактировать">✏️</button>` : ''}
+                            ${isCustom && achieved ? `<button class="chip-btn" style="padding:3px 8px; font-size:11px;" onclick="archiveGoal('${g.id}')">В архив</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="goal-meta">Накоплено ${fmt(saved)} из ${fmt(g.target)} ₽ (осталось ${fmt(left)} ₽)</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${pct}%; background:${barColor};"></div>
+                    </div>
+                    <div class="quick-chips">
+                        <button class="chip-btn" onclick="adjustGoal('${g.id}', ${isCustom}, 500)">+500</button>
+                        <button class="chip-btn" onclick="adjustGoal('${g.id}', ${isCustom}, 1000)">+1000</button>
+                        <button class="chip-btn" onclick="adjustGoal('${g.id}', ${isCustom}, -500)">-500</button>
+                    </div>
+                    <div class="inline-row">
+                        <input class="input" id="gi-${g.id}" type="number" inputmode="numeric" placeholder="Другая сумма ₽">
+                        <button class="btn-sm" onclick="addGoalInput('${g.id}', ${isCustom})">+ Добавить</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function adjustGoal(id, isCustom, delta) {
+            const list = isCustom ? state.customGoals : state.mainGoals;
+            const g = list.find(x => x.id === id);
+            if (!g) return;
+            const wasAchieved = g.saved >= g.target;
+            g.saved = Math.max(0, (g.saved || 0) + delta);
+            saveState();
+            renderGoals();
+
+            if (!wasAchieved && g.saved >= g.target) {
+                launchConfetti();
+                tapPingi(`УРА! Цель «${g.title}» достигнута на 100%! Горжусь тобой 🎉`);
+                showToast(`Цель «${g.title}» закрыта! 🎉`);
+            } else if (delta > 0) {
+                tapPingi(`Плюс ${fmt(delta)} ₽ в цель «${g.title}»! Отличный темп 💰`);
+            }
+        }
+
+        function addGoalInput(id, isCustom) {
+            const inp = document.getElementById(`gi-${id}`);
+            const val = parseInt(inp.value, 10);
+            if (!val) { showToast('Введи сумму'); return; }
+            inp.value = '';
+            adjustGoal(id, isCustom, val);
+        }
+
+        function openGoalModal(id) {
+            editingGoalId = id;
+            const g = state.customGoals.find(x => x.id === id);
+            if (!g) return;
+            document.getElementById('eg-title').value = g.title;
+            document.getElementById('eg-target').value = g.target;
+            document.getElementById('goal-modal').classList.add('open');
+        }
+
+        function saveGoalModal() {
+            const g = state.customGoals.find(x => x.id === editingGoalId);
+            if (!g) return;
+            const title = document.getElementById('eg-title').value.trim();
+            const target = parseInt(document.getElementById('eg-target').value, 10);
+            if (!title || !target || target <= 0) { showToast('Проверь название и сумму'); return; }
+            g.title = title;
+            g.target = target;
+            saveState();
+            closeModal('goal-modal');
+            renderGoals();
+            showToast('Цель обновлена');
+        }
+
+        function deleteCustomGoal() {
+            state.customGoals = state.customGoals.filter(x => x.id !== editingGoalId);
+            saveState();
+            closeModal('goal-modal');
+            renderGoals();
+            showToast('Цель удалена');
+        }
+
+        function archiveGoal(id) {
+            state.customGoals = state.customGoals.filter(x => x.id !== id);
+            saveState();
+            renderGoals();
+            showToast('Цель отправлена в архив ✅');
+        }
+
+        /* ============================================================
+           TAB 3: 100 DAYS GRID, HABIT STATS & PARKING LOT
+           ============================================================ */
+        function renderGrid100() {
+            const doneCount = state.days100.filter(Boolean).length;
+            document.getElementById('grid-progress-label').textContent = `${doneCount} / 100 (${doneCount}%)`;
+            document.getElementById('grid-100').innerHTML = state.days100.map((done, i) => `
+                <button class="day-cell ${done ? 'done' : ''}" onclick="toggleDay100(${i})">${i + 1}</button>
+            `).join('');
+        }
+
+        function renderHabitStats() {
+            document.getElementById('habit-stats-row').innerHTML = HABITS_DEF.map(h => `
+                <div class="hstat-pill">${h.icon} ${state.habitTotals[h.id] || 0}</div>
+            `).join('');
+        }
+
+        function toggleDay100(idx) {
+            state.days100[idx] = !state.days100[idx];
+            saveState();
+            updateDayBadge();
+            renderGrid100();
+        }
+
+        function completeDayIn100() {
+            const idx = state.days100.findIndex(v => !v);
+            if (idx === -1) {
+                tapPingi('Все 100 дней уже закрыты! Ты легенда 🏆');
+                return;
+            }
+            state.days100[idx] = true;
+            saveState();
+            updateDayBadge();
+            renderGrid100();
+            launchConfetti();
+            tapPingi(`День ${idx + 1} из 100 закрыт! Ты большая молодец 🎉`);
+            showToast(`День ${idx + 1} / 100 засчитан!`);
+        }
+
+        function renderIdeas() {
+            document.getElementById('ideas-list').innerHTML = state.ideas.map((idea, idx) => `
+                <div class="idea-item">
+                    <span>${escapeHtml(idea)}</span>
+                    <button class="del-btn" onclick="deleteIdea(${idx})" aria-label="Удалить">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addIdea() {
+            const inp = document.getElementById('idea-input');
+            const val = inp.value.trim();
+            if (!val) return;
+            state.ideas.push(val);
+            inp.value = '';
+            saveState();
+            renderIdeas();
+            showToast('Добавлено на парковку 🅿️');
+        }
+
+        function deleteIdea(idx) {
+            state.ideas.splice(idx, 1);
+            saveState();
+            renderIdeas();
+        }
+
+        /* ============================================================
+           HELPERS, MODALS, CONFETTI & INIT
+           ============================================================ */
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function closeBackdrop(e, id) {
+            if (e.target.id === id) closeModal(id);
+        }
+
+        function fmt(n) {
+            return Number(n || 0).toLocaleString('ru-RU');
         }
 
         function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
         }
 
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let animId = null;
-
-        function resizeCanvas() {
-            const rect = document.getElementById('app').getBoundingClientRect();
-            canvas.width = rect.width;
-            canvas.height = rect.height;
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
         }
 
         function launchConfetti() {
-            resizeCanvas();
-            const colors = ['#5EF2C0', '#34D399', '#FF9F43', '#FFF8EE', '#818CF8'];
-            particles = [];
-            for (let i = 0; i < 75; i++) {
-                particles.push({
-                    x: canvas.width / 2 + (Math.random() - 0.5) * 100,
-                    y: canvas.height * 0.35,
-                    vx: (Math.random() - 0.5) * 10,
-                    vy: -(Math.random() * 9 + 4),
-                    size: Math.random() * 5 + 3,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    rot: Math.random() * 360,
-                    vRot: (Math.random() - 0.5) * 12,
-                    alpha: 1
-                });
-            }
-            if (animId) cancelAnimationFrame(animId);
-            animateConfetti();
-        }
-
-        function animateConfetti() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            let alive = false;
-            particles.forEach(p => {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.28;
-                p.rot += p.vRot;
-                p.alpha -= 0.012;
-                if (p.alpha > 0) {
-                    alive = true;
-                    ctx.save();
-                    ctx.globalAlpha = Math.max(0, p.alpha);
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate((p.rot * Math.PI) / 180);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-                    ctx.restore();
-                }
-            });
-            if (alive) {
-                animId = requestAnimationFrame(animateConfetti);
-            } else {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const colors = ['#14b8a6', '#4f46e5', '#f59e0b', '#fb7185', '#22c55e'];
+            for (let i = 0; i < 24; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = `${Math.random() * 100}vw`;
+                p.style.background = colors[i % colors.length];
+                p.style.animationDelay = `${Math.random() * 0.35}s`;
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1700);
             }
         }
 
-        window.addEventListener('resize', resizeCanvas);
         window.onload = function () {
             loadState();
-            resizeCanvas();
-            render(false);
+            applyTheme();
+            updateDayBadge();
+            switchTab(state.activeTab || 'day');
+            renderHabits();
+            renderTaxiBank();
+            renderSchedule();
+            renderPlan();
+            renderGoals();
+            renderGrid100();
+            renderHabitStats();
+            renderIdeas();
         };
     </script>
 </body>
