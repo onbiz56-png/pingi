@@ -775,6 +775,74 @@
             color: var(--mint);
         }
 
+        /* Taxi slot picker: morning / evening / off (Friday always evening) */
+        .taxi-slot-box {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .taxi-slot-label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .slot-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .slot-row.locked { grid-template-columns: 1fr; }
+        .slot-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text-muted);
+            font-family: var(--font);
+            padding: 9px 4px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.2s ease;
+        }
+        .slot-btn:active { transform: scale(0.96); }
+        .slot-btn .slot-main { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+        .slot-btn .slot-time { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+        .slot-btn.active {
+            background: var(--mint-soft);
+            border-color: var(--mint);
+            color: var(--mint);
+        }
+        .slot-btn.slot-evening.active {
+            background: var(--amber-soft);
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+        .slot-btn.locked { cursor: default; opacity: 0.95; }
+
+        .day-plan-note {
+            background: var(--amber-soft);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: 10px;
+            display: none;
+        }
+
+        .wday-btn .wday-slot { font-size: 11px; line-height: 1; }
+
+        .task-item.taxi-highlight {
+            border-color: var(--amber);
+            background: var(--amber-soft);
+        }
+
         .block-card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -1550,6 +1618,9 @@
                 <!-- Mon..Sat + Sun OFF -->
                 <div class="week-days-row" id="week-days-row"></div>
 
+                <!-- Taxi slot for the selected bank day: morning / evening / off (Friday = evening, locked) -->
+                <div id="taxi-slot-bank"></div>
+
                 <!-- Quick Hour Step Buttons -->
                 <div class="bank-controls">
                     <button class="step-btn" onclick="adjustTaxiHours(-1)">-1 ч</button>
@@ -1560,6 +1631,12 @@
                 </div>
 
                 <div class="bank-info-box" id="bank-info-box"></div>
+            </section>
+
+            <!-- TAXI SLOT TODAY: morning / evening 16:00-21:00 / off (Friday always evening) -->
+            <section class="card">
+                <div id="taxi-slot-today"></div>
+                <div class="day-plan-note" id="day-plan-note"></div>
             </section>
 
             <!-- 3 Day Modes -->
@@ -1869,7 +1946,7 @@
     <div class="modal-backdrop" id="reset-week-modal" onclick="closeBackdrop(event, 'reset-week-modal')">
         <div class="modal-box">
             <h3 style="font-size:16px; font-weight:800;">🔄 Начать новую неделю?</h3>
-            <p style="font-size:13.5px; color:var(--text-muted);">Все записанные часы такси за Пн–Сб обнулятся, а недельный лимит останется прежним.</p>
+            <p style="font-size:13.5px; color:var(--text-muted);">Все записанные часы такси за Пн–Сб обнулятся, а недельный лимит и выбор «утро / вечер» по дням сохранятся.</p>
             <div class="modal-actions">
                 <button class="btn-outline" style="flex:1; padding:9px;" onclick="closeModal('reset-week-modal')">Отмена</button>
                 <button class="btn-mint" style="flex:1;" onclick="confirmResetWeek()">Обнулить</button>
@@ -1900,6 +1977,39 @@
             { id: 'evening', title: '🌆 ВЕЧЕР', sub: '16:00 – 21:30' },
             { id: 'sleep', title: '🌙 СОН', sub: '22:00 – 22:30' }
         ];
+
+        /* Taxi slots per weekday (Mon..Sat): morning | evening | off.
+           Friday (index 4) is ALWAYS evening 16:00-21:00 and locked in the UI. */
+        const FRIDAY_IDX = 4;
+        const TAXI_SLOT_DEFS = {
+            morning: { icon: '🌅', label: 'Утро', time: 'с 08:00' },
+            evening: { icon: '🌆', label: 'Вечер', time: '16:00–21:00' },
+            off:     { icon: '🌿', label: 'Без такси', time: 'выходной' }
+        };
+        const DEFAULT_TAXI_SLOTS = ['morning', 'morning', 'morning', 'morning', 'evening', 'morning'];
+        const EVENING_TAXI_TITLE = '🚕 Такси — вечерняя смена (16:00–21:00)';
+
+        /* How a morning template is rebuilt into an evening day:
+           drop the morning taxi blocks (and tennis, which clashes at 17:00),
+           move the "golden hour" / lunch into the freed morning, dinner before the shift. */
+        const EVENING_TRANSFORM = {
+            normal: {
+                drop: ['n4', 'n6'],
+                retime: {
+                    n8:  { block: 'lunch', time: '10:15' },
+                    n7:  { block: 'lunch', time: '13:00', titleIfDefault: 'Обед и тишина после руля (перезагрузка)', title: 'Обед и тишина (перезагрузка перед вечерней сменой)' },
+                    n10: { block: 'lunch', time: '15:00', titleIfDefault: 'Семейный ужин', title: 'Ранний семейный ужин перед вечерней сменой' }
+                }
+            },
+            tennis: {
+                drop: ['t4', 't6', 't9'],
+                retime: {
+                    t8:  { block: 'lunch', time: '10:15' },
+                    t7:  { block: 'lunch', time: '13:00' },
+                    t10: { block: 'lunch', time: '15:00', titleIfDefault: 'Семейный ужин и дочка', title: 'Ранний семейный ужин перед вечерней сменой' }
+                }
+            }
+        };
 
         const DEFAULT_SCHEDULES = {
             normal: [
@@ -2066,9 +2176,9 @@
                 ]
             },
             3: {
-                banner: 'Вечер Чт → готовимся к пятнице и планируем закупку продуктов на субботу',
+                banner: 'Вечер Чт → готовимся к пятнице (вечернее такси 16:00–21:00) и планируем закупку продуктов на субботу',
                 items: [
-                    { id: 'd3_1', tag: 'К Пт · Такси', text: 'Прикинуть часы смены на пятницу и субботу, чтобы спокойно закрыть 30 ч' },
+                    { id: 'd3_1', tag: 'К Пт · Такси', text: 'Пятница — вечерняя смена 16:00–21:00: собрать перекус, воду и контейнер в машину' },
                     { id: 'd3_2', tag: 'К Сб · Еда', text: 'Набросать список продуктов на неделю (суп, белок, запеканка, овощи, перекусы)' },
                     { id: 'd3_3', tag: 'К Вых · Турнир', text: 'Закрыть список участников турнира и напомнить им про время и оплату' }
                 ]
@@ -2105,7 +2215,8 @@
             'Воскресенье — святой день отдыха без такси 🌿',
             'Падел-комьюнити стартует 12 января 2027 — всё уже разложено по датам 🎾',
             '15% с каждого турнира в Пулл призов — и Гранд-Финал соберётся сам 🏆',
-            'Маленький шаг каждый день сильнее идеального плана на бумаге 💙'
+            'Маленький шаг каждый день сильнее идеального плана на бумаге 💙',
+            'Пятница — всегда вечернее такси 16:00–21:00 🌆 В остальные дни выбирай утро или вечер под себя'
         ];
 
         /* ============================================================
@@ -2182,6 +2293,7 @@
                 selectedDay: getTodayWeekdayIdx(),
                 hours: [0, 0, 0, 0, 0, 0]
             },
+            taxiSlots: [...DEFAULT_TAXI_SLOTS],
             eveningPrep: {
                 selectedDay: getTodayMonSunIdx(),
                 doneByDay: {},
@@ -2234,6 +2346,7 @@
                         hours: (s.taxiBank && Array.isArray(s.taxiBank.hours) && s.taxiBank.hours.length === 6)
                             ? s.taxiBank.hours : state.taxiBank.hours
                     },
+                    taxiSlots: sanitizeTaxiSlots(s.taxiSlots),
                     eveningPrep: {
                         ...state.eveningPrep,
                         ...(s.eveningPrep || {}),
@@ -2245,7 +2358,9 @@
                     schedules: {
                         normal: (s.schedules && s.schedules.normal) || DEFAULT_SCHEDULES.normal,
                         tennis: (s.schedules && s.schedules.tennis) || DEFAULT_SCHEDULES.tennis,
-                        tournament: (s.schedules && s.schedules.tournament) || DEFAULT_SCHEDULES.tournament
+                        tournament: (s.schedules && s.schedules.tournament) || DEFAULT_SCHEDULES.tournament,
+                        normal_evening: (s.schedules && s.schedules.normal_evening) || null,
+                        tennis_evening: (s.schedules && s.schedules.tennis_evening) || null
                     },
                     taxiCalc: { ...state.taxiCalc, ...(s.taxiCalc || {}) },
                     chinaCalc: { ...state.chinaCalc, ...(s.chinaCalc || {}) },
@@ -2494,12 +2609,17 @@
             document.getElementById('bs-limit').value = tb.weeklyLimit;
             document.getElementById('bs-shift').value = tb.stdShift;
 
-            const daysHtml = WEEKDAYS.slice(0, 6).map((name, i) => `
+            const daysHtml = WEEKDAYS.slice(0, 6).map((name, i) => {
+                const slot = getTaxiSlot(i);
+                const slotIcon = slot === 'evening' ? '🌆' : slot === 'off' ? '🌿' : '🌅';
+                return `
                 <button class="wday-btn ${i === tb.selectedDay ? 'selected' : ''}" onclick="selectTaxiDay(${i})">
                     <span class="wday-name">${name}</span>
                     <span class="wday-hrs">${formatHours(tb.hours[i])}ч</span>
+                    <span class="wday-slot">${slotIcon}${i === FRIDAY_IDX ? ' 🔒' : ''}</span>
                 </button>
-            `).join('') + `
+            `;
+            }).join('') + `
                 <button class="wday-btn sunday" type="button" onclick="showToast('Воскресенье — выходной без такси 🌿')">
                     <span class="wday-name">Вс</span>
                     <span class="wday-hrs">Вых 🌿</span>
@@ -2528,10 +2648,19 @@
                 ? `Чтобы спокойно закрыть ${formatHours(tb.weeklyLimit)} ч до воскресенья: в среднем <b>${formatHours(avgNeeded)} ч/день</b>.`
                 : 'Недельный план по часам выполнен! Можно спокойно отдыхать 💚';
 
+            const selSlot = getTaxiSlot(tb.selectedDay);
+            const slotLine = tb.selectedDay === FRIDAY_IDX
+                ? '🌆 Пятница: вечернее такси 16:00–21:00 (всегда) 🔒'
+                : selSlot === 'evening' ? `🌆 ${dayName}: вечернее такси 16:00–21:00`
+                : selSlot === 'off' ? `🌿 ${dayName}: без такси`
+                : `🌅 ${dayName}: утреннее такси с 08:00`;
+
             document.getElementById('bank-info-box').innerHTML = `
                 <div>${reserveNote}</div>
+                <div>${slotLine}</div>
                 <div style="color:var(--text-muted);">${avgLine}</div>
             `;
+            renderTaxiSlotControls();
         }
 
         function selectTaxiDay(idx) {
@@ -2578,6 +2707,180 @@
             showToast('Новая неделя начата! 🔄');
         }
 
+
+        /* ============================================================
+           TAB 1: TAXI SLOT PER WEEKDAY (MORNING / EVENING 16:00-21:00 / OFF)
+           Friday is always evening. Evening days use *_evening schedules
+           generated once from the morning templates (edits are kept per variant).
+           ============================================================ */
+        function sanitizeTaxiSlots(raw) {
+            const out = [...DEFAULT_TAXI_SLOTS];
+            if (Array.isArray(raw)) {
+                for (let i = 0; i < 6; i++) {
+                    if (i === FRIDAY_IDX) out[i] = 'evening';
+                    else if (raw[i] === 'evening' || raw[i] === 'off') out[i] = raw[i];
+                    else out[i] = 'morning';
+                }
+            }
+            return out;
+        }
+
+        function getTaxiSlot(dayIdx) {
+            if (dayIdx === FRIDAY_IDX) return 'evening';
+            const slots = state.taxiSlots || DEFAULT_TAXI_SLOTS;
+            const s = slots[dayIdx];
+            return (s === 'evening' || s === 'off') ? s : 'morning';
+        }
+
+        function getTodayTaxiSlot() {
+            const idx = getTodayMonSunIdx();
+            if (idx === 6) return 'off';
+            return getTaxiSlot(idx);
+        }
+
+        function taxiSlotDef(slot) {
+            return TAXI_SLOT_DEFS[slot] || TAXI_SLOT_DEFS.morning;
+        }
+
+        function isTaxiBlockTask(t) {
+            return ['n4', 'n6', 't4', 't6'].includes(t.id) || /Такси — Блок/.test(t.title || '');
+        }
+
+        function isTaxiHighlightTask(t) {
+            return t.id === 'taxi_eve' || /Такси — Блок|Такси — вечерняя/.test(t.title || '');
+        }
+
+        function buildEveningSchedule(baseList, mode) {
+            const cfg = EVENING_TRANSFORM[mode];
+            if (!cfg) return JSON.parse(JSON.stringify(baseList || []));
+            const out = [];
+            (baseList || []).forEach(t => {
+                if (cfg.drop.includes(t.id)) return;
+                const item = { ...t };
+                const r = cfg.retime[t.id];
+                if (r) {
+                    item.block = r.block;
+                    item.time = r.time;
+                    if (r.title && t.title === r.titleIfDefault) item.title = r.title;
+                }
+                out.push(item);
+            });
+            out.push({ id: 'taxi_eve', block: 'evening', time: '16:00', title: EVENING_TAXI_TITLE, done: false });
+            return out;
+        }
+
+        function ensureEveningSchedules() {
+            if (!state.schedules) state.schedules = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+            if (!Array.isArray(state.schedules.normal_evening) || state.schedules.normal_evening.length === 0) {
+                state.schedules.normal_evening = buildEveningSchedule(state.schedules.normal || DEFAULT_SCHEDULES.normal, 'normal');
+            }
+            if (!Array.isArray(state.schedules.tennis_evening) || state.schedules.tennis_evening.length === 0) {
+                state.schedules.tennis_evening = buildEveningSchedule(state.schedules.tennis || DEFAULT_SCHEDULES.tennis, 'tennis');
+            }
+        }
+
+        function getActiveScheduleKey() {
+            if (state.mode === 'tournament') return 'tournament';
+            if (getTodayTaxiSlot() === 'evening') return state.mode + '_evening';
+            return state.mode;
+        }
+
+        function getActiveScheduleList() {
+            const key = getActiveScheduleKey();
+            return state.schedules[key] || state.schedules[state.mode] || [];
+        }
+
+        function getDisplayScheduleList() {
+            const list = getActiveScheduleList();
+            if (state.mode !== 'tournament' && getTodayTaxiSlot() === 'off') {
+                return list.filter(t => !isTaxiBlockTask(t));
+            }
+            return list;
+        }
+
+        function slotButtonsHtml(dayIdx) {
+            if (dayIdx === FRIDAY_IDX) {
+                return `<button class="slot-btn slot-evening active locked" type="button" onclick="showToast('Пятница — всегда вечернее такси 16:00–21:00 🔒')"><span class="slot-main">🌆 Вечер</span><span class="slot-time">16:00–21:00 · всегда 🔒</span></button>`;
+            }
+            const cur = getTaxiSlot(dayIdx);
+            return ['morning', 'evening', 'off'].map(s => {
+                const d = taxiSlotDef(s);
+                return `<button class="slot-btn slot-${s} ${s === cur ? 'active' : ''}" type="button" onclick="setTaxiSlot(${dayIdx},'${s}')"><span class="slot-main">${d.icon} ${d.label}</span><span class="slot-time">${d.time}</span></button>`;
+            }).join('');
+        }
+
+        function renderTaxiSlotControls() {
+            const bankEl = document.getElementById('taxi-slot-bank');
+            if (bankEl) {
+                const sel = state.taxiBank.selectedDay;
+                const isFri = sel === FRIDAY_IDX;
+                bankEl.innerHTML = `
+                    <div class="taxi-slot-box">
+                        <div class="taxi-slot-label">🚕 Когда такси в <b>${WEEKDAYS[sel]}</b>?${isFri ? ' 🔒 пятница — всегда вечер' : ''}</div>
+                        <div class="slot-row ${isFri ? 'locked' : ''}">${slotButtonsHtml(sel)}</div>
+                    </div>
+                `;
+            }
+            const todayEl = document.getElementById('taxi-slot-today');
+            if (todayEl) {
+                const todayIdx = getTodayMonSunIdx();
+                if (todayIdx === 6) {
+                    todayEl.innerHTML = `<div class="taxi-slot-label">🚕 Такси сегодня · <b>Вс</b></div><div style="font-size:13px; color:var(--text-muted);">🌿 Воскресенье — выходной без такси</div>`;
+                } else {
+                    const isFri = todayIdx === FRIDAY_IDX;
+                    todayEl.innerHTML = `
+                        <div class="taxi-slot-label">🚕 Такси сегодня · <b>${WEEKDAYS[todayIdx]}</b>${isFri ? ' 🔒 пятница — всегда вечер' : ': утро или вечер?'}</div>
+                        <div class="slot-row ${isFri ? 'locked' : ''}">${slotButtonsHtml(todayIdx)}</div>
+                    `;
+                }
+            }
+        }
+
+        function renderDayPlanNote() {
+            const el = document.getElementById('day-plan-note');
+            if (!el) return;
+            const todayIdx = getTodayMonSunIdx();
+            const slot = getTodayTaxiSlot();
+            let text = '';
+            if (todayIdx === 6) {
+                text = '🌿 Воскресенье — выходной без такси.';
+            } else if (state.mode === 'tournament' && slot === 'evening') {
+                text = '🏆 Турнир днём; вечернее такси 16:00–21:00 — только если останутся силы после турнира.';
+            } else if (slot === 'off') {
+                text = '🌿 Сегодня без такси: утренние блоки такси убраны, день свободный для дел и семьи.';
+            } else if (slot === 'evening' && state.mode === 'tennis') {
+                text = '⚠️ Сегодня вечером такси 16:00–21:00 вместо тенниса в 17:00 — тренировка заменена вечерней сменой.';
+            } else if (slot === 'evening') {
+                text = '🌆 Вечерняя смена 16:00–21:00: утро свободно (школа, муж к 10:00, «Золотой час» в 10:15), обед в 13:00, ранний семейный ужин в 15:00 — перед сменой.';
+            } else {
+                text = '🌅 Утренняя смена с 08:00 (Блок 1 + Блок 2) — план дня как раньше.';
+            }
+            el.textContent = text;
+            el.style.display = text ? 'block' : 'none';
+        }
+
+        function setTaxiSlot(dayIdx, slot) {
+            if (dayIdx === FRIDAY_IDX) {
+                slot = 'evening';
+                showToast('Пятница — всегда вечернее такси 16:00–21:00 🔒');
+            }
+            if (dayIdx === 6 || !(dayIdx >= 0 && dayIdx <= 5)) return;
+            if (!state.taxiSlots) state.taxiSlots = [...DEFAULT_TAXI_SLOTS];
+            state.taxiSlots[dayIdx] = slot;
+            saveState();
+            renderTaxiBank();
+            const todayIdx = getTodayMonSunIdx();
+            if (dayIdx === todayIdx) {
+                renderSchedule();
+                if (slot === 'evening') showToast('🌆 Сегодня такси вечером 16:00–21:00 — дневной план перестроен');
+                else if (slot === 'off') showToast('🌿 Сегодня без такси — свободный день');
+                else showToast('🌅 Сегодня утреннее такси с 08:00');
+            } else {
+                const d = taxiSlotDef(slot);
+                showToast(`${d.icon} ${WEEKDAYS[dayIdx]}: ${d.label.toLowerCase()} — план дня перестроится в этот день`);
+            }
+        }
+
         /* ============================================================
            TAB 1: MODES & 4 SCHEDULE BLOCKS
            ============================================================ */
@@ -2590,7 +2893,8 @@
 
         function renderSchedule() {
             document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
-            const list = state.schedules[state.mode] || [];
+            const list = getDisplayScheduleList();
+            renderDayPlanNote();
             const container = document.getElementById('schedule-container');
 
             container.innerHTML = BLOCKS_DEF.map(block => {
@@ -2607,7 +2911,7 @@
                         </div>
                         <div class="task-list">
                             ${items.length === 0 ? `<div style="font-size:12px; color:var(--text-muted); padding:4px;">Нет задач в этом блоке</div>` : items.map(t => `
-                                <div class="task-item ${t.done ? 'done' : ''}">
+                                <div class="task-item ${t.done ? 'done' : ''} ${isTaxiHighlightTask(t) ? 'taxi-highlight' : ''}">
                                     <button class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')" aria-label="Выполнить">${t.done ? '✓' : ''}</button>
                                     <span class="time-pill">${escapeHtml(t.time)}</span>
                                     <span class="task-text">${escapeHtml(t.title)}</span>
@@ -2621,7 +2925,7 @@
         }
 
         function toggleTask(id) {
-            const list = state.schedules[state.mode];
+            const list = getActiveScheduleList();
             const item = list.find(t => t.id === id);
             if (!item) return;
             item.done = !item.done;
@@ -2634,7 +2938,7 @@
             editingTaskId = id || null;
             const delBtn = document.getElementById('m-delete');
             if (editingTaskId) {
-                const t = state.schedules[state.mode].find(x => x.id === editingTaskId);
+                const t = getActiveScheduleList().find(x => x.id === editingTaskId);
                 if (!t) return;
                 document.getElementById('modal-title').textContent = 'Редактировать задачу';
                 document.getElementById('m-time').value = t.time;
@@ -2659,7 +2963,7 @@
                 showToast('Введи название задачи');
                 return;
             }
-            const list = state.schedules[state.mode];
+            const list = getActiveScheduleList();
             if (editingTaskId) {
                 const t = list.find(x => x.id === editingTaskId);
                 if (t) {
@@ -2678,7 +2982,8 @@
 
         function deleteTask() {
             if (!editingTaskId) return;
-            state.schedules[state.mode] = state.schedules[state.mode].filter(t => t.id !== editingTaskId);
+            const activeKey = getActiveScheduleKey();
+            state.schedules[activeKey] = state.schedules[activeKey].filter(t => t.id !== editingTaskId);
             saveState();
             closeModal('task-modal');
             renderSchedule();
@@ -3395,6 +3700,7 @@
 
         function initApp() {
             loadState();
+            ensureEveningSchedules();
             applyTheme();
             switchTab(state.activeTab || 'day');
             renderHabits();
