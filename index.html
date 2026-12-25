@@ -1607,6 +1607,15 @@
             <!-- 5 Habit Circles -->
             <div class="habits-row" id="habits-row"></div>
 
+            <!-- CLOUD SYNC: same data on phone and computer (Supabase, off until configured) -->
+            <section class="card">
+                <div class="section-head" style="margin-bottom:8px;">
+                    <span class="section-title">☁️ Синхронизация устройств</span>
+                    <span class="day-pill" id="sync-status">выключена</span>
+                </div>
+                <div id="sync-body"></div>
+            </section>
+
             <!-- Weekly Taxi Hours Bank (30h, Sunday OFF) -->
             <section class="card">
                 <div class="section-head" style="margin-bottom:8px;">
@@ -2506,6 +2515,7 @@
             } catch (err) {
                 console.warn('State save error:', err);
             }
+            scheduleSyncPush();
         }
 
         function escapeHtml(str) {
@@ -3630,6 +3640,316 @@
             showToast(`Неделя сохранена: смен ${saved} 💾`);
         }
 
+
+        /* ============================================================
+           CLOUD SYNC (Supabase REST) — same data on phone and computer.
+           Config (project URL + anon key) and session are stored in
+           separate localStorage keys, never inside app state. The
+           password is never stored. Whole state = one JSON row per
+           user; conflicts resolved by updated_at (last write wins).
+           ============================================================ */
+        const SYNC_CONFIG_KEY = 'pingi_sync_config';
+        const SYNC_SESSION_KEY = 'pingi_sync_session';
+        const SYNC_LAST_KEY = 'pingi_sync_last';
+        let syncPushTimer = null;
+        let applyingRemote = false;
+        let syncFormOpen = false;
+
+        function getSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+                if (!raw) return { url: '', anonKey: '', email: '' };
+                const c = JSON.parse(raw);
+                return { url: (c.url || '').trim(), anonKey: (c.anonKey || '').trim(), email: (c.email || '').trim() };
+            } catch (e) { return { url: '', anonKey: '', email: '' }; }
+        }
+
+        function getSyncSession() {
+            try {
+                const raw = localStorage.getItem(SYNC_SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        function syncReady() {
+            const cfg = getSyncConfig();
+            const sess = getSyncSession();
+            return !!(cfg.url && cfg.anonKey && sess && sess.access_token && sess.user_id);
+        }
+
+        function setSyncStatus(text) {
+            const el = document.getElementById('sync-status');
+            if (el) el.textContent = text;
+        }
+
+        function saveSyncSession(data) {
+            const sess = {
+                access_token: data.access_token,
+                refresh_token: data.refresh_token || '',
+                expires_at: data.expires_at || 0,
+                user_id: data.user && data.user.id
+            };
+            localStorage.setItem(SYNC_SESSION_KEY, JSON.stringify(sess));
+            return sess;
+        }
+
+        async function supaFetch(path, options) {
+            const cfg = getSyncConfig();
+            const base = cfg.url.replace(/\/+$/, '');
+            const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json', ...(options.headers || {}) };
+            const res = await fetch(base + path, { ...options, headers });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                const msg = (data && (data.error_description || data.msg || data.message || data.error)) || ('HTTP ' + res.status);
+                const err = new Error(msg);
+                err.status = res.status;
+                throw err;
+            }
+            return data;
+        }
+
+        async function ensureFreshToken() {
+            const sess = getSyncSession();
+            if (!sess || !sess.refresh_token) return;
+            const nowSec = Math.floor(Date.now() / 1000);
+            if (sess.expires_at && sess.expires_at - nowSec > 60) return;
+            const data = await supaFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: sess.refresh_token }) });
+            if (data && data.access_token) saveSyncSession(data);
+        }
+
+        async function supaRest(path, method, body, extraHeaders) {
+            await ensureFreshToken();
+            const sess = getSyncSession();
+            const mkHeaders = token => ({ Authorization: 'Bearer ' + token, ...(extraHeaders || {}) });
+            try {
+                return await supaFetch('/rest/v1/' + path, { method, headers: mkHeaders(sess.access_token), body: body ? JSON.stringify(body) : undefined });
+            } catch (err) {
+                if (err && err.status === 401) {
+                    const s2 = getSyncSession();
+                    if (s2 && s2.refresh_token) {
+                        const data = await supaFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s2.refresh_token }) });
+                        if (data && data.access_token) saveSyncSession(data);
+                        const sess3 = getSyncSession();
+                        return await supaFetch('/rest/v1/' + path, { method, headers: mkHeaders(sess3.access_token), body: body ? JSON.stringify(body) : undefined });
+                    }
+                }
+                throw err;
+            }
+        }
+
+        function readSyncForm(saveConfig) {
+            const getVal = id => { const el = document.getElementById(id); return el ? (el.value || '') : ''; };
+            const url = getVal('sync-url').trim();
+            const anonKey = getVal('sync-anon').trim();
+            const email = getVal('sync-email').trim();
+            const password = getVal('sync-password');
+            if (saveConfig) localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ url, anonKey, email }));
+            return { url, anonKey, email, password };
+        }
+
+        async function signInSync() {
+            const f = readSyncForm(true);
+            if (!f.url || !f.anonKey || !f.email || !f.password) { showToast('Заполни URL проекта, anon key, email и пароль'); return; }
+            setSyncStatus('вход…');
+            try {
+                const data = await supaFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: f.email, password: f.password }) });
+                if (!data || !data.access_token) throw new Error('Сервер не вернул сессию');
+                saveSyncSession(data);
+                showToast('Вошла в облако ☁️');
+                renderSyncUI();
+                await maybePullOnStart();
+            } catch (err) {
+                setSyncStatus('ошибка входа');
+                showToast('Ошибка входа: ' + err.message);
+            }
+        }
+
+        async function signUpSync() {
+            const f = readSyncForm(true);
+            if (!f.url || !f.anonKey || !f.email || !f.password) { showToast('Заполни URL проекта, anon key, email и пароль'); return; }
+            setSyncStatus('создание аккаунта…');
+            try {
+                const data = await supaFetch('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: f.email, password: f.password }) });
+                if (data && data.access_token) {
+                    saveSyncSession(data);
+                    showToast('Аккаунт создан, ты вошла ☁️');
+                    renderSyncUI();
+                    await maybePullOnStart();
+                } else {
+                    showToast('Аккаунт создан: подтверди email по ссылке из письма, затем нажми «Войти» 📧');
+                    setSyncStatus('подтверди email');
+                }
+            } catch (err) {
+                setSyncStatus('ошибка регистрации');
+                showToast('Ошибка регистрации: ' + err.message);
+            }
+        }
+
+        function signOutSync() {
+            localStorage.removeItem(SYNC_SESSION_KEY);
+            renderSyncUI();
+            showToast('Вышла из облака (данные на этом устройстве сохранены)');
+        }
+
+        function disableSync() {
+            localStorage.removeItem(SYNC_CONFIG_KEY);
+            localStorage.removeItem(SYNC_SESSION_KEY);
+            localStorage.removeItem(SYNC_LAST_KEY);
+            syncFormOpen = false;
+            renderSyncUI();
+            showToast('Синхронизация отключена на этом устройстве');
+        }
+
+        function toggleSyncForm() {
+            syncFormOpen = !syncFormOpen;
+            renderSyncUI();
+        }
+
+        async function pushStateToCloud() {
+            if (!syncReady()) return false;
+            const sess = getSyncSession();
+            const ts = new Date().toISOString();
+            try {
+                await supaRest('pingi_state?on_conflict=id', 'POST', { id: sess.user_id, data: state, updated_at: ts }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+                localStorage.setItem(SYNC_LAST_KEY, ts);
+                setSyncStatus('синхронизировано ' + new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+                return true;
+            } catch (err) {
+                setSyncStatus('ошибка синхронизации');
+                console.warn('Sync push error:', err);
+                return false;
+            }
+        }
+
+        function scheduleSyncPush() {
+            if (applyingRemote || !syncReady()) return;
+            if (syncPushTimer) clearTimeout(syncPushTimer);
+            syncPushTimer = setTimeout(() => { pushStateToCloud(); }, 1500);
+        }
+
+        async function pullStateFromCloud() {
+            const sess = getSyncSession();
+            if (!sess) return null;
+            const rows = await supaRest(`pingi_state?id=eq.${encodeURIComponent(sess.user_id)}&select=data,updated_at`, 'GET');
+            return (rows && rows[0]) || null;
+        }
+
+        async function applyRemoteRow(remote) {
+            applyingRemote = true;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data));
+                loadState();
+                ensureEveningSchedules();
+                renderAllApp();
+            } finally {
+                applyingRemote = false;
+            }
+            localStorage.setItem(SYNC_LAST_KEY, remote.updated_at || '');
+        }
+
+        async function maybePullOnStart() {
+            if (!syncReady()) { renderSyncUI(); return; }
+            setSyncStatus('проверка облака…');
+            try {
+                const remote = await pullStateFromCloud();
+                if (!remote) { await pushStateToCloud(); return; }
+                const last = localStorage.getItem(SYNC_LAST_KEY) || '';
+                if (remote.updated_at > last && JSON.stringify(remote.data) !== JSON.stringify(state)) {
+                    await applyRemoteRow(remote);
+                    setSyncStatus('синхронизировано');
+                    showToast('☁️ Данные обновлены с другого устройства');
+                } else {
+                    setSyncStatus(last ? 'синхронизировано' : 'готово');
+                }
+            } catch (err) {
+                setSyncStatus('ошибка: ' + err.message);
+                console.warn('Sync pull error:', err);
+            }
+        }
+
+        async function syncNowManual() {
+            if (!syncReady()) { showToast('Сначала войди в облако ☁️'); return; }
+            setSyncStatus('синхронизация…');
+            try {
+                const remote = await pullStateFromCloud();
+                const last = localStorage.getItem(SYNC_LAST_KEY) || '';
+                if (remote && remote.updated_at > last && JSON.stringify(remote.data) !== JSON.stringify(state)) {
+                    await applyRemoteRow(remote);
+                    setSyncStatus('синхронизировано');
+                    showToast('☁️ Притянула свежие данные с другого устройства');
+                } else {
+                    const ok = await pushStateToCloud();
+                    if (ok) showToast('☁️ Отправила данные в облако');
+                }
+                renderSyncUI();
+            } catch (err) {
+                setSyncStatus('ошибка: ' + err.message);
+                showToast('Ошибка синхронизации: ' + err.message);
+            }
+        }
+
+        function renderSyncUI() {
+            const bodyEl = document.getElementById('sync-body');
+            const statusEl = document.getElementById('sync-status');
+            if (!bodyEl) return;
+            const cfg = getSyncConfig();
+            const sess = getSyncSession();
+            const configured = !!(cfg.url && cfg.anonKey);
+            const loggedIn = !!(sess && sess.access_token);
+            if (statusEl && !loggedIn) statusEl.textContent = configured ? 'настроена, нужен вход' : 'выключена';
+            const sql = [
+                'create table if not exists public.pingi_state (',
+                '  id uuid primary key,',
+                '  data jsonb not null,',
+                '  updated_at timestamptz not null default now()',
+                ');',
+                'alter table public.pingi_state enable row level security;',
+                'create policy "own select" on public.pingi_state for select to authenticated using (id = auth.uid());',
+                'create policy "own insert" on public.pingi_state for insert to authenticated with check (id = auth.uid());',
+                'create policy "own update" on public.pingi_state for update to authenticated using (id = auth.uid()) with check (id = auth.uid());'
+            ].join('\n');
+            const formHtml = `
+                <div class="calc-grid" style="margin-top:8px;">
+                    <div class="field" style="grid-column: span 2;"><label>URL проекта Supabase</label><input class="input" id="sync-url" type="url" value="${escapeHtml(cfg.url)}" placeholder="https://xxxx.supabase.co"></div>
+                    <div class="field" style="grid-column: span 2;"><label>Anon key</label><input class="input" id="sync-anon" type="text" value="${escapeHtml(cfg.anonKey)}" placeholder="eyJ..."></div>
+                    <div class="field"><label>Email</label><input class="input" id="sync-email" type="email" value="${escapeHtml(cfg.email)}" placeholder="ты@почта.ru"></div>
+                    <div class="field"><label>Пароль (не сохраняется)</label><input class="input" id="sync-password" type="password" placeholder="••••••••"></div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                    <button class="btn-mint" style="flex:1;" onclick="signInSync()">Войти</button>
+                    <button class="btn-sm" onclick="signUpSync()">Создать аккаунт</button>
+                </div>
+                <details style="margin-top:10px;">
+                    <summary>🧭 Как настроить (один раз)</summary>
+                    <div class="details-body" style="font-size:12.5px; line-height:1.55;">
+                        <div>1) На supabase.com создай проект. В <b>SQL Editor</b> выполни этот код:</div>
+                        <pre style="white-space:pre-wrap; font-size:11px; background:var(--card-soft); padding:8px; border-radius:8px;">${escapeHtml(sql)}</pre>
+                        <div>2) В <b>Settings → API</b> скопируй Project URL и anon key — вставь сюда.</div>
+                        <div>3) Придумай email и пароль → «Создать аккаунт» (если проект попросит подтверждение, перейди по ссылке из письма) → «Войти».</div>
+                        <div>4) На втором устройстве: та же ссылка приложения, те же URL/ключ и этот же email/пароль → «Войти». Данные подтянутся сами.</div>
+                        <div>Пароль нигде не хранится (только сессия входа), anon key — публичный ключ проекта, данные защищает политика таблицы выше.</div>
+                    </div>
+                </details>`;
+            if (!configured) {
+                bodyEl.innerHTML = `
+                    <div style="font-size:12.5px; color:var(--text-muted);">Сейчас Пинги хранит данные только в этом браузере: на телефоне и компьютере это два разных Пинги. Включи облачную синхронизацию — и журнал такси, банк часов и все настройки будут одинаковые на обоих устройствах.</div>
+                    <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="toggleSyncForm()">${syncFormOpen ? 'Скрыть настройку' : '☁️ Настроить синхронизацию'}</button>
+                    <div id="sync-form" style="display:${syncFormOpen ? 'block' : 'none'};">${formHtml}</div>`;
+            } else if (!loggedIn) {
+                bodyEl.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted);">Проект настроен. Войди под своим email, чтобы включить синхронизацию на этом устройстве.</div>${formHtml}
+                    <button class="btn-sm" style="margin-top:8px;" onclick="disableSync()">Отключить на этом устройстве</button>`;
+            } else {
+                bodyEl.innerHTML = `
+                    <div style="font-size:12.5px;">☁️ Синхронизация включена${cfg.email ? ` для <b>${escapeHtml(cfg.email)}</b>` : ''}. Изменения уезжают в облако сами через пару секунд после каждой записи.</div>
+                    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                        <button class="btn-mint" style="flex:1;" onclick="syncNowManual()">☁️ Синхронизировать сейчас</button>
+                        <button class="btn-sm" onclick="signOutSync()">Выйти</button>
+                        <button class="btn-sm" onclick="disableSync()">Отключить</button>
+                    </div>`;
+                if (statusEl) statusEl.textContent = localStorage.getItem(SYNC_LAST_KEY) ? 'синхронизировано' : 'включена';
+            }
+        }
+
         /* ============================================================
            TAB 1: MODES & 4 SCHEDULE BLOCKS
            ============================================================ */
@@ -4447,10 +4767,7 @@
             if (e.target.id === id) closeModal(id);
         }
 
-        function initApp() {
-            loadState();
-            ensureEveningSchedules();
-            applyTheme();
+        function renderAllApp() {
             switchTab(state.activeTab || 'day');
             renderHabits();
             renderTaxiBank();
@@ -4466,6 +4783,15 @@
             renderGoals();
             renderGrid100();
             renderIdeas();
+            renderSyncUI();
+        }
+
+        function initApp() {
+            loadState();
+            ensureEveningSchedules();
+            applyTheme();
+            renderAllApp();
+            maybePullOnStart();
         }
 
         window.addEventListener('DOMContentLoaded', initApp);
