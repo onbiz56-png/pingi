@@ -2083,7 +2083,7 @@
         /* Стартовые нормы резервов (настраиваются в форме аналитики):
            амортизация и ТО/ремонт/шины — ₽/км, страховка и прочее — ₽/смена,
            налог самозанятости и комиссия — %. */
-        const DEFAULT_TAXI_RATES = { deprPerKm: 5, maintPerKm: 2.5, fixedPerShift: 120, taxPct: 4, commissionPct: 0 };
+        const DEFAULT_TAXI_RATES = { deprPerKm: 4, maintPerKm: 3, fixedPerShift: 120, taxPct: 4, commissionPct: 0 }; /* Vesta SW 2019, 68k: амортизация ~4 ₽/км, ТО/ремонт/шины ~3 ₽/км */
         const EVENING_TAXI_TITLE = '🚕 Такси — вечерняя смена (16:00–21:00)';
 
         /* How a morning template is rebuilt into an evening day:
