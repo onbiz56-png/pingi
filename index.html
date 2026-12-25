@@ -823,6 +823,11 @@
             color: var(--amber);
         }
         .slot-btn.locked { cursor: default; opacity: 0.95; }
+        /* Log-entry slot picker: big two-button morning/evening choice at the top of the form */
+        #log-slot-pills { grid-template-columns: repeat(2, 1fr); }
+        #log-slot-pills .slot-btn { padding: 14px 6px; }
+        #log-slot-pills .slot-main { font-size: 16px; }
+        #log-slot-pills .slot-time { font-size: 11px; }
 
         .day-plan-note {
             background: var(--amber-soft);
@@ -1673,12 +1678,11 @@
                     <span class="day-pill" id="taxi-log-pill">0 смен</span>
                 </div>
 
-                <button class="btn-primary" style="width:100%; margin-bottom:6px;" onclick="openWeekFill()">🗓️ Заполнить неделю одной таблицей (Пн–Сб) ↓</button>
-                <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:10px;">Нужно внести сразу несколько дней прошедшей недели? Нажми эту кнопку — таблица недели откроется ниже.</div>
-
                 <div class="taxi-slot-box" style="margin-bottom:10px;">
                     <div class="taxi-slot-label">✍️ Записать смену (сразу после неё — 30 секунд)</div>
-                    <div class="calc-grid">
+                    <div class="taxi-slot-label" style="margin-top:10px;">🚕 Когда была смена? Нажми: 🌅 Утро или 🌆 Вечер</div>
+                    <div class="slot-row" id="log-slot-pills"></div>
+                    <div class="calc-grid" style="margin-top:10px;">
                         <div class="field"><label>Дата</label><input class="input" id="log-date" type="date"></div>
                         <div class="field"><label>Часы вручную (если без времени)</label><input class="input" id="log-hours" type="number" step="0.5" min="0" inputmode="decimal" placeholder="5"></div>
                         <div class="field"><label>Начало смены</label><input class="input" id="log-start" type="time"></div>
@@ -1690,8 +1694,6 @@
                         <div class="field"><label>Прочие расходы (₽) — мойка, парковка…</label><input class="input" id="log-other" type="number" min="0" inputmode="numeric" placeholder="0"></div>
                         <div class="field"><label>Заметка (концерт, пробки цена…)</label><input class="input" id="log-note" type="text" placeholder="необязательно"></div>
                     </div>
-                    <div class="taxi-slot-label" style="margin-top:10px;">Время смены</div>
-                    <div class="slot-row" id="log-slot-pills"></div>
                     <div class="taxi-slot-label" style="margin-top:10px;">Спрос во время смены</div>
                     <div class="slot-row" id="log-demand-pills"></div>
                     <div class="taxi-slot-label" style="margin-top:10px;">Погода</div>
@@ -1715,15 +1717,6 @@
                         </div>
                     </details>
                 </div>
-
-                <details id="week-fill-details" style="margin-top:10px;">
-                    <summary>🗓️ Заполнить неделю одной таблицей (Пн–Сб)</summary>
-                    <div class="details-body">
-                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Удобно для прошедшей недели: ◀ — предыдущая неделя. Отметь «пропуск» в нерабочие дни. Повторное сохранение дня заменяет запись этого слота — дублей не будет.</div>
-                        <div id="taxi-week-fill"></div>
-                        <button class="btn-primary" onclick="saveTaxiWeekFill()">💾 Сохранить неделю</button>
-                    </div>
-                </details>
 
                 <div id="taxi-analytics-stats"></div>
 
