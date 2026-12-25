@@ -3658,7 +3658,7 @@
         const SYNC_LAST_KEY = 'pingi_sync_last';
         let syncPushTimer = null;
         let applyingRemote = false;
-        let syncFormOpen = false;
+        let syncFormOpen = true; // поля ключей видны сразу, чтобы не искать кнопку
 
         function getSyncConfig() {
             try {
