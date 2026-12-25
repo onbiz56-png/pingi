@@ -3852,6 +3852,41 @@
             localStorage.setItem(SYNC_LAST_KEY, remote.updated_at || '');
         }
 
+        async function handleAuthRedirect() {
+            try {
+                const hash = (window.location && window.location.hash) || '';
+                if (!hash.includes('access_token=')) return;
+                const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+                const accessToken = params.get('access_token');
+                if (!accessToken) return;
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                }
+                const cfg = getSyncConfig();
+                if (!cfg.url || !cfg.anonKey) {
+                    showToast('Почта подтверждена! Теперь введи email и пароль и нажми «Войти» 📧');
+                    return;
+                }
+                const userRes = await fetch(cfg.url.replace(/\/+$/, '') + '/auth/v1/user', {
+                    headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + accessToken }
+                });
+                const user = await userRes.json().catch(() => null);
+                if (!user || !user.id) throw new Error('Не удалось получить пользователя');
+                const expiresIn = parseInt(params.get('expires_in'), 10) || 3600;
+                saveSyncSession({
+                    access_token: accessToken,
+                    refresh_token: params.get('refresh_token') || '',
+                    expires_at: Math.floor(Date.now() / 1000) + expiresIn,
+                    user: { id: user.id }
+                });
+                showToast('Email подтверждён, ты вошла ☁️');
+                renderSyncUI();
+                await maybePullOnStart();
+            } catch (err) {
+                console.warn('Auth redirect handling error:', err);
+            }
+        }
+
         async function maybePullOnStart() {
             if (!syncReady()) { renderSyncUI(); return; }
             setSyncStatus('проверка облака…');
@@ -3934,6 +3969,7 @@
                         <pre style="white-space:pre-wrap; font-size:11px; background:var(--card-soft); padding:8px; border-radius:8px;">${escapeHtml(sql)}</pre>
                         <div>2) В <b>Settings → API</b> скопируй Project URL и anon key — вставь сюда.</div>
                         <div>3) Придумай email и пароль → «Создать аккаунт» (если проект попросит подтверждение, перейди по ссылке из письма) → «Войти».</div>
+                        <div>⚠️ Если после клика по письму открывается «страница не найдена»: в Supabase открой <b>Authentication → URL Configuration</b> и укажи Site URL: <b>https://onbiz56-png.github.io/pingi/</b>, а в Redirect URLs добавь эту же ссылку со звёздочками на конце. Потом удали неподтверждённого пользователя (Authentication → Users) и зарегистрируйся заново — после подтверждения приложения само залогинит тебя.</div>
                         <div>4) На втором устройстве: та же ссылка приложения, те же URL/ключ и этот же email/пароль → «Войти». Данные подтянутся сами.</div>
                         <div>Пароль нигде не хранится (только сессия входа), anon key — публичный ключ проекта, данные защищает политика таблицы выше.</div>
                     </div>
@@ -4799,6 +4835,7 @@
             ensureEveningSchedules();
             applyTheme();
             renderAllApp();
+            handleAuthRedirect();
             maybePullOnStart();
         }
 
