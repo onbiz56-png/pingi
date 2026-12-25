@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" content="#f4f7f9">
-    <link rel="apple-touch-icon" href="icon.jpg">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0b1120">
+    <!-- <link rel="apple-touch-icon" href="icon.jpg"> -->
     <title>Пинги — Антихаос-помощник</title>
     <style>
         /* ============================================================
@@ -108,8 +108,8 @@
         }
 
         .pingi-wrap {
-            width: 82px;
-            height: 92px;
+            width: 84px;
+            height: 96px;
             flex-shrink: 0;
             overflow: visible;
             cursor: pointer;
@@ -118,8 +118,8 @@
         }
 
         .pingi-svg {
-            width: 82px;
-            height: 92px;
+            width: 84px;
+            height: 96px;
             overflow: visible;
             display: block;
         }
@@ -251,11 +251,11 @@
         }
 
         /* ============================================================
-           3-TAB SEGMENTED NAVIGATION
+           4-TAB SEGMENTED NAVIGATION (FITS 375px IN ONE ROW)
            ============================================================ */
         .tabs-bar {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 4px;
             background: var(--card);
             border: 1px solid var(--border);
@@ -269,9 +269,10 @@
             background: transparent;
             color: var(--text-muted);
             font-family: var(--font);
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
-            padding: 10px 4px;
+            padding: 10px 2px;
+            min-height: 40px;
             border-radius: 11px;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -1040,6 +1041,101 @@
         }
 
         /* ============================================================
+           TAB 3: PADEL COMMUNITY STYLES
+           ============================================================ */
+        .padel-rhythm-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+        }
+        .padel-rhythm-item.done { opacity: 0.6; }
+        .padel-rhythm-item.done .rhythm-title { text-decoration: line-through; }
+
+        .rhythm-title { font-size: 13.5px; font-weight: 800; }
+        .rhythm-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        .profit-pos { color: var(--green) !important; }
+        .profit-neg { color: var(--rose) !important; }
+
+        .stage-header {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--mint);
+            margin: 12px 0 7px;
+        }
+
+        .step-card {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 7px;
+            overflow: hidden;
+        }
+        .step-card.done { opacity: 0.62; }
+
+        .step-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .step-title {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        .step-card.done .step-title { text-decoration: line-through; }
+
+        .step-hint {
+            display: none;
+            padding: 0 10px 10px 42px;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        .step-card.open .step-hint { display: block; }
+
+        .details-card {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .details-card summary {
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .details-card summary::-webkit-details-marker { display: none; }
+        .details-body {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .details-body b { color: var(--text); }
+
+        /* ============================================================
            MODAL, CONFETTI & TOAST (NO ALERT/CONFIRM)
            ============================================================ */
         .modal-backdrop {
@@ -1117,7 +1213,7 @@
         <!-- COMPACT HORIZONTAL HEADER -->
         <header class="hero-card">
             <div class="pingi-wrap" onclick="tapPingi()" title="Нажми на Пинги">
-                <svg class="pingi-svg" viewBox="0 0 160 180" width="82" height="92" style="overflow: visible; display: block;">
+                <svg class="pingi-svg" viewBox="0 0 220 250" width="84" height="96" style="overflow: visible; display: block;">
                     <defs>
                         <radialGradient id="indigoBody" cx="38%" cy="28%" r="72%">
                             <stop offset="0%" stop-color="#475b87"/>
@@ -1141,41 +1237,43 @@
                         </radialGradient>
                     </defs>
 
-                    <ellipse cx="80" cy="154" rx="34" ry="5" fill="#000" opacity="0.18"/>
+                    <g transform="translate(30, 35)">
+                        <ellipse cx="80" cy="154" rx="34" ry="5" fill="#000" opacity="0.22"/>
 
-                    <g id="pingi-group" class="pingi-idle">
-                        <ellipse cx="64" cy="147" rx="12" ry="6" fill="url(#beakGrad)" transform="rotate(-8 64 147)"/>
-                        <ellipse cx="96" cy="147" rx="12" ry="6" fill="url(#beakGrad)" transform="rotate(8 96 147)"/>
+                        <g id="pingi-group" class="pingi-idle">
+                            <ellipse cx="64" cy="147" rx="12" ry="6" fill="url(#beakGrad)" transform="rotate(-8 64 147)"/>
+                            <ellipse cx="96" cy="147" rx="12" ry="6" fill="url(#beakGrad)" transform="rotate(8 96 147)"/>
 
-                        <g id="wing-l">
-                            <path d="M46 92 C28 96 24 116 34 125 C42 131 52 120 53 106 Z" fill="url(#indigoBody)"/>
+                            <g id="wing-l">
+                                <path d="M46 92 C28 96 24 116 34 125 C42 131 52 120 53 106 Z" fill="url(#indigoBody)"/>
+                            </g>
+                            <g id="wing-r">
+                                <path d="M114 92 C132 96 136 116 126 125 C118 131 108 120 107 106 Z" fill="url(#indigoBody)"/>
+                            </g>
+
+                            <path d="M80 34 C106 34 119 56 118 96 C117 130 104 148 80 148 C56 148 43 130 42 96 C41 56 54 34 80 34 Z" fill="url(#indigoBody)"/>
+                            <path d="M80 56 C89 48 106 53 107 72 C108 82 103 89 104 99 C107 124 97 140 80 140 C63 140 53 124 56 99 C57 89 52 82 53 72 C54 53 71 48 80 56 Z" fill="url(#creamBelly)"/>
+
+                            <path d="M51 94 Q80 105 109 94" fill="none" stroke="#2dd4bf" stroke-width="5.5" stroke-linecap="round"/>
+
+                            <g transform="translate(80, 104)">
+                                <circle cx="0" cy="0" r="6.5" fill="url(#mintBell)"/>
+                                <circle cx="-2" cy="-2" r="1.8" fill="#ffffff" opacity="0.85"/>
+                                <circle cx="0" cy="2.2" r="1.2" fill="#042f2e"/>
+                            </g>
+
+                            <ellipse cx="59" cy="82" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.5"/>
+                            <ellipse cx="101" cy="82" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.5"/>
+
+                            <g class="eyes-blink">
+                                <circle cx="66" cy="72" r="7" fill="#0f172a"/>
+                                <circle cx="68.3" cy="69.5" r="2.4" fill="#ffffff"/>
+                                <circle cx="94" cy="72" r="7" fill="#0f172a"/>
+                                <circle cx="96.3" cy="69.5" r="2.4" fill="#ffffff"/>
+                            </g>
+
+                            <path d="M73 80 Q80 75 87 80 Q80 88 73 80 Z" fill="url(#beakGrad)"/>
                         </g>
-                        <g id="wing-r">
-                            <path d="M114 92 C132 96 136 116 126 125 C118 131 108 120 107 106 Z" fill="url(#indigoBody)"/>
-                        </g>
-
-                        <path d="M80 34 C106 34 119 56 118 96 C117 130 104 148 80 148 C56 148 43 130 42 96 C41 56 54 34 80 34 Z" fill="url(#indigoBody)"/>
-                        <path d="M80 56 C89 48 106 53 107 72 C108 82 103 89 104 99 C107 124 97 140 80 140 C63 140 53 124 56 99 C57 89 52 82 53 72 C54 53 71 48 80 56 Z" fill="url(#creamBelly)"/>
-
-                        <path d="M51 94 Q80 105 109 94" fill="none" stroke="#2dd4bf" stroke-width="5.5" stroke-linecap="round"/>
-
-                        <g transform="translate(80, 104)">
-                            <circle cx="0" cy="0" r="6.5" fill="url(#mintBell)"/>
-                            <circle cx="-2" cy="-2" r="1.8" fill="#ffffff" opacity="0.85"/>
-                            <circle cx="0" cy="2.2" r="1.2" fill="#042f2e"/>
-                        </g>
-
-                        <ellipse cx="59" cy="82" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.5"/>
-                        <ellipse cx="101" cy="82" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.5"/>
-
-                        <g class="eyes-blink">
-                            <circle cx="66" cy="72" r="7" fill="#0f172a"/>
-                            <circle cx="68.3" cy="69.5" r="2.4" fill="#ffffff"/>
-                            <circle cx="94" cy="72" r="7" fill="#0f172a"/>
-                            <circle cx="96.3" cy="69.5" r="2.4" fill="#ffffff"/>
-                        </g>
-
-                        <path d="M73 80 Q80 75 87 80 Q80 88 73 80 Z" fill="url(#beakGrad)"/>
                     </g>
                 </svg>
             </div>
@@ -1186,19 +1284,20 @@
                         <span class="app-title">Пинги</span>
                         <span class="day-pill" id="header-day-pill">День 1 / 100</span>
                     </div>
-                    <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Сменить тему">🌙</button>
+                    <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Сменить тему">☀️</button>
                 </div>
                 <div class="speech-bubble" id="pingi-speech">
-                    Привет! Выход в 07:40, 30 ч такси на неделю и спокойный шаг к морю 🌊
+                    Привет! Выход в 07:40, 30 ч такси на неделю и строим падел-комьюнити в Оренбурге 🎾
                 </div>
             </div>
         </header>
 
-        <!-- 3-TAB NAVIGATION -->
+        <!-- 4-TAB NAVIGATION -->
         <nav class="tabs-bar">
-            <button class="tab-btn active" data-tab="day" onclick="switchTab('day')">📅 Мой день</button>
+            <button class="tab-btn active" data-tab="day" onclick="switchTab('day')">📅 День</button>
             <button class="tab-btn" data-tab="plan" onclick="switchTab('plan')">🚀 План</button>
-            <button class="tab-btn" data-tab="hundred" onclick="switchTab('hundred')">🏆 100 дней</button>
+            <button class="tab-btn" data-tab="padel" onclick="switchTab('padel')">🎾 Падел</button>
+            <button class="tab-btn" data-tab="hundred" onclick="switchTab('hundred')">🏆 100 дн</button>
         </nav>
 
         <!-- ============================================================
@@ -1278,7 +1377,146 @@
         </main>
 
         <!-- ============================================================
-             TAB 3: 100 ДНЕЙ
+             TAB 3: ПАДЕЛ-КОМЬЮНИТИ ОРЕНБУРГ
+             ============================================================ -->
+        <main id="tab-padel" class="tab-panel">
+            <!-- Padel Header & Progress -->
+            <section class="card">
+                <div class="section-head" style="margin-bottom:6px;">
+                    <span class="section-title">🎾 Падел-комьюнити Оренбург</span>
+                    <span class="day-pill" id="padel-steps-pill">0 / 14 шагов</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="padel-steps-bar" style="width:0%; background:linear-gradient(90deg, var(--mint-bright), var(--green));"></div>
+                </div>
+            </section>
+
+            <!-- Section 1: Weekly Rhythm -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">🗓️ Недельный ритм комьюнити</span>
+                    <button class="icon-btn" onclick="resetPadelRhythm()" title="Сбросить ритм недели">🔄</button>
+                </div>
+                <div id="padel-rhythm-list"></div>
+                <div class="field" style="margin-top:8px;">
+                    <label>Заметка / статус переговоров</label>
+                    <input class="input" id="padel-note" type="text" oninput="savePadelNote()" placeholder="Переговоры с тренерами / корты 2500 ₽/ч">
+                </div>
+            </section>
+
+            <!-- Section 2: Tournament Calculator & Prize Pool -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">🧮 Калькулятор турнира и Пулла призов</span>
+                </div>
+                <div class="calc-grid" style="margin-bottom:10px;">
+                    <div class="field">
+                        <label>Кортов</label>
+                        <input class="input" id="pc-courts" type="number" inputmode="numeric" oninput="updatePadelCalc()">
+                    </div>
+                    <div class="field">
+                        <label>Часов</label>
+                        <input class="input" id="pc-hours" type="number" step="0.5" inputmode="decimal" oninput="updatePadelCalc()">
+                    </div>
+                    <div class="field">
+                        <label>Цена корта / ч (₽)</label>
+                        <input class="input" id="pc-court-price" type="number" inputmode="numeric" oninput="updatePadelCalc()">
+                    </div>
+                    <div class="field">
+                        <label>Игроков</label>
+                        <input class="input" id="pc-players" type="number" inputmode="numeric" oninput="updatePadelCalc()">
+                    </div>
+                    <div class="field">
+                        <label>Взнос с игрока (₽)</label>
+                        <input class="input" id="pc-fee" type="number" inputmode="numeric" oninput="updatePadelCalc()">
+                    </div>
+                    <div class="field">
+                        <label>Вода/бананы/мячи (₽)</label>
+                        <input class="input" id="pc-supplies" type="number" inputmode="numeric" oninput="updatePadelCalc()">
+                    </div>
+                    <div class="field" style="grid-column: span 2;">
+                        <label>% в Пулл призов</label>
+                        <input class="input" id="pc-pool-pct" type="number" inputmode="numeric" oninput="updatePadelCalc()">
+                    </div>
+                </div>
+
+                <div class="calc-results" style="margin-bottom:12px;">
+                    <div class="res-tile">
+                        <div class="res-label">Выручка</div>
+                        <div class="res-val" id="pc-rev" style="color:var(--text);">0 ₽</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">Аренда + расходники</div>
+                        <div class="res-val" id="pc-cost" style="color:var(--text-muted);">0 ₽</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">🏆 В Пулл призов</div>
+                        <div class="res-val" id="pc-pool-add" style="color:var(--amber);">0 ₽</div>
+                    </div>
+                    <div class="res-tile">
+                        <div class="res-label">💰 Твоя чистая прибыль</div>
+                        <div class="res-val" id="pc-profit">0 ₽</div>
+                    </div>
+                </div>
+
+                <!-- Prize Pool Piggy Bank -->
+                <div class="goal-card" style="margin-bottom:0;">
+                    <div class="goal-head">
+                        <span class="goal-name">🏆 Копилка: Пулл призов на денежный турнир</span>
+                        <span id="pp-pct" style="font-size:12px; font-weight:800; color:var(--amber);">0%</span>
+                    </div>
+                    <div class="goal-meta" id="pp-meta">Накоплено 0 из 20 000 ₽</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="pp-bar" style="width:0%; background:linear-gradient(90deg, var(--amber), var(--mint-bright));"></div>
+                    </div>
+                    <button class="btn-mint" onclick="addCalcToPrizePool()">+ Зачислить из расчёта в Пулл</button>
+                    <div class="quick-chips">
+                        <button class="chip-btn" onclick="adjustPrizePool(1000)">+1 000 ₽</button>
+                        <button class="chip-btn" onclick="adjustPrizePool(-1000)">-1 000 ₽</button>
+                        <button class="chip-btn" onclick="togglePoolTargetEdit()">✏️ Цель</button>
+                    </div>
+                    <div id="pp-target-edit" style="display:none; gap:6px; align-items:center;">
+                        <input class="input" id="pp-target-input" type="number" inputmode="numeric" placeholder="Цель пулла ₽">
+                        <button class="btn-sm" onclick="savePoolTarget()">ОК</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: 14-Day Step-by-Step Launch Plan -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">🪜 Маленькие шажки каждый день (14 дней)</span>
+                </div>
+                <div id="padel-steps-container"></div>
+            </section>
+
+            <!-- Section 4: Cheat Sheets -->
+            <section class="card">
+                <div class="section-head">
+                    <span class="section-title">📋 Шпаргалка: Подарки и Лига</span>
+                </div>
+                <details class="details-card">
+                    <summary>🎁 Когда подарки, а когда просто вода и бананы <span>▼</span></summary>
+                    <div class="details-body">
+                        <div><b>1. Обычный турнир (3 раза в месяц):</b> вода, бананы, классная атмосфера и очки в рейтинг Лиги. Победителям — символические мелочи (намотка/овергрип за 250–350 ₽) и фото в канал.</div>
+                        <div><b>2. Подарочный / бартерный турнир (1 раз в месяц):</b> подарки от локальных партнёров Оренбурга (сертификаты в кофейни, барбершопы, спа, фитнес, автомойки) за отметки и сторис — твой бюджет на призы = 0 ₽.</div>
+                        <div><b>3. Денежный Гранд-Финал (раз в 1–2 месяца):</b> призовой фонд формируется исключительно из накопленного <b>Пулла призов</b> (15% с каждого обычного турнира), без риска уйти в минус.</div>
+                    </div>
+                </details>
+                <details class="details-card" style="margin-bottom:0;">
+                    <summary>🏆 Как работает Лига Оренбурга <span>▼</span></summary>
+                    <div class="details-body">
+                        <div><b>Простая система очков:</b></div>
+                        <div>• Участие в турнире: <b>+5 баллов</b> (мотивирует ходить регулярно, даже если не выиграл)</div>
+                        <div>• 1 место: <b>+20 баллов</b> · 2 место: <b>+15 баллов</b> · 3 место: <b>+10 баллов</b></div>
+                        <div><b>Выход в финал:</b> по итогам месяца Топ-8 игроков рейтинга выходят в Гранд-Финал с денежным призом из Пулла. Два дивизиона («Старт / Лайт» и «Уверенные»), чтобы новички не боялись заходить.</div>
+                    </div>
+                </details>
+            </section>
+        </main>
+
+        <!-- ============================================================
+             TAB 4: 100 ДНЕЙ
              ============================================================ -->
         <main id="tab-hundred" class="tab-panel">
             <!-- Financial Goals -->
@@ -1433,55 +1671,77 @@
         const GOAL_ICONS = ['👟', '👗', '🏠', '🌱', '🎁', '🚗', '💅', '📦'];
 
         const PHRASES = [
-            'Выход в 07:40, 30 ч такси на неделю и спокойный шаг к морю 🌊',
+            'Выход в 07:40, 30 ч такси на неделю и строим падел-комьюнити в Оренбурге 🎾',
             'Недокатала час сегодня? Не страшно — он спокойно перешёл в запас!',
             'Воскресенье — святой день отдыха без такси 🌿',
-            'Сделала йогу, ролик и 20 мин вышивки — уже супердень ✨',
-            'Новые цели вроде одежды дочке тоже под контролем — копим без стресса 👟',
-            'Каждый день в серии 100 дней приближает к июню на море 🔥'
+            'Вт тренировка, Чт игра, Выходные турнир — ритм, который растит комьюнити 🔥',
+            '15% с каждого турнира в Пулл призов — и Гранд-Финал соберётся сам 🏆',
+            'Каждый день в серии 100 дней приближает к июню на море 🌊'
         ];
 
         const DEFAULT_SCHEDULES = {
             normal: [
                 { id: 'n1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20 мин)', done: false },
                 { id: 'n2', block: 'morning', time: '07:00', title: 'Твой завтрак и спокойные сборы', done: false },
-                { id: 'n3', block: 'morning', time: '07:40', title: 'Выход из дома, дочка в школу к 08:00', done: false },
-                { id: 'n4', block: 'morning', time: '08:00', title: 'Такси (утренний пик)', done: false },
+                { id: 'n3', block: 'morning', time: '07:40', title: 'Выход из дома — дочка в школу к 08:00', done: false },
+                { id: 'n4', block: 'morning', time: '08:00', title: 'Такси (Блок 1, утренний пик)', done: false },
                 { id: 'n5', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
-                { id: 'n6', block: 'lunch', time: '10:15', title: 'Такси (добираем смену по банку часов)', done: false },
-                { id: 'n7', block: 'lunch', time: '14:00', title: 'Записать итог смены 30 сек + обед и тишина', done: false },
-                { id: 'n8', block: 'lunch', time: '15:00', title: '«Золотой час» Пинги (автопарк / СП Китай)', done: false },
-                { id: 'n9', block: 'evening', time: '16:00', title: 'Гибкий слот (дочка, теннис, быт)', done: false },
+                { id: 'n6', block: 'lunch', time: '10:15', title: 'Такси (Блок 2, до 14:00) + итоговый ролик в машине', done: false },
+                { id: 'n7', block: 'lunch', time: '14:00', title: 'Обед и тишина (перезагрузка)', done: false },
+                { id: 'n8', block: 'lunch', time: '15:00', title: '«Золотой час» — 1 шаг (Автопарк / СП Китай / Падел)', done: false },
+                { id: 'n9', block: 'evening', time: '16:00', title: 'Гибкое окно (дочка, падел/тренировка, быт)', done: false },
                 { id: 'n10', block: 'evening', time: '20:00', title: 'Семейный ужин', done: false },
-                { id: 'n11', block: 'evening', time: '21:00', title: '2 минуты денег: разнести выручку и цели', done: false },
-                { id: 'n12', block: 'evening', time: '21:15', title: 'Вышивка (20–30 мин для души)', done: false },
-                { id: 'n13', block: 'sleep', time: '22:00', title: 'Отметить день в Пинги, перекус дочке в рюкзак', done: false },
-                { id: 'n14', block: 'sleep', time: '22:30', title: 'Отбой (8 часов сна)', done: false }
+                { id: 'n11', block: 'evening', time: '21:00', title: '2 минуты денег (разнос выручки)', done: false },
+                { id: 'n12', block: 'evening', time: '21:15', title: 'Вышивка (20–30 мин)', done: false },
+                { id: 'n13', block: 'sleep', time: '22:00', title: 'Отметить день в Пинги, вещи на завтра, отбой к 22:30', done: false }
             ],
             tennis: [
                 { id: 't1', block: 'morning', time: '06:30', title: 'Подъём, вода, йога (20 мин)', done: false },
                 { id: 't2', block: 'morning', time: '07:00', title: 'Твой завтрак и спокойные сборы', done: false },
-                { id: 't3', block: 'morning', time: '07:40', title: 'Выход из дома, дочка в школу к 08:00', done: false },
+                { id: 't3', block: 'morning', time: '07:40', title: 'Выход из дома — дочка в школу к 08:00', done: false },
                 { id: 't4', block: 'morning', time: '08:00', title: 'Такси (утренний пик)', done: false },
                 { id: 't5', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
-                { id: 't6', block: 'lunch', time: '10:15', title: 'Такси (добираем смену)', done: false },
+                { id: 't6', block: 'lunch', time: '10:15', title: 'Такси (добираем смену по банку часов)', done: false },
                 { id: 't7', block: 'lunch', time: '14:00', title: 'Обед и восстановление', done: false },
-                { id: 't8', block: 'lunch', time: '15:00', title: 'Короткий золотой час (30 мин)', done: false },
-                { id: 't9', block: 'evening', time: '16:30', title: '🎾 Тренировка по теннису', done: false },
-                { id: 't10', block: 'evening', time: '20:00', title: 'Семейный ужин', done: false },
-                { id: 't11', block: 'evening', time: '21:00', title: 'Разнос денег + вышивка 20 мин', done: false },
+                { id: 't8', block: 'lunch', time: '15:00', title: 'Короткий шаг по Паделу / Автопарку (30 мин)', done: false },
+                { id: 't9', block: 'evening', time: '18:00', title: '🎾 Падел: Вт тренировка с тренером / Чт игровой вечер', done: false },
+                { id: 't10', block: 'evening', time: '20:30', title: 'Семейный ужин и разнос денег', done: false },
+                { id: 't11', block: 'evening', time: '21:15', title: 'Вышивка (20 мин)', done: false },
                 { id: 't12', block: 'sleep', time: '22:30', title: 'Отбой (8 часов сна)', done: false }
             ],
             tournament: [
-                { id: 'r1', block: 'morning', time: '06:30', title: 'Лёгкая растяжка 10 мин', done: false },
-                { id: 'r2', block: 'morning', time: '07:40', title: 'Выход: дочка в школу к 08:00 (если будни)', done: false },
-                { id: 'r3', block: 'morning', time: '09:45', title: 'Отвезти мужа к 10:00', done: false },
-                { id: 'r4', block: 'lunch', time: '11:00', title: '🏆 Турнир по теннису (без выгорания)', done: false },
-                { id: 'r5', block: 'evening', time: '20:00', title: 'Ужин и отдых', done: false },
-                { id: 'r6', block: 'evening', time: '21:15', title: 'Вышивка 15 мин для души', done: false },
-                { id: 'r7', block: 'sleep', time: '22:30', title: 'Отбой', done: false }
+                { id: 'r1', block: 'morning', time: '07:30', title: 'Лёгкая растяжка 10 мин + вода и бананы на турнир', done: false },
+                { id: 'r2', block: 'lunch', time: '11:00', title: '🏆 Турнир по падел-теннису (касса + Пулл призов + фото)', done: false },
+                { id: 'r3', block: 'evening', time: '18:00', title: 'Семья, отдых без чувства вины', done: false },
+                { id: 'r4', block: 'evening', time: '21:00', title: 'Зачислить 15% в Пулл призов + вышивка 15 мин', done: false },
+                { id: 'r5', block: 'sleep', time: '22:30', title: 'Отбой', done: false }
             ]
         };
+
+        const PADEL_RHYTHM_DEF = [
+            { id: 'tue', title: 'Вт · Тренировка с тренером', sub: 'Мини-группа 4 чел, приток новичков' },
+            { id: 'thu', title: 'Чт · Игровой вечер', sub: 'Американо / ротация, удержание тусовки' },
+            { id: 'wknd', title: 'Сб / Вс · Турнир', sub: 'Основная касса + очки в Лигу + вода и бананы' }
+        ];
+
+        const PADEL_STEPS_DEF = [
+            { stage: 'Этап 1 (Дни 1–5): Фундамент и первый набор', id: 1, title: '1. Закрыть договорённость с тренером на вторник', hint: 'Фикс за час или % — ты берёшь на себя сбор группы и оплату, тренер только тренирует.' },
+            { stage: 'Этап 1 (Дни 1–5): Фундамент и первый набор', id: 2, title: '2. Забронировать постоянные слоты кортов по 2 500 ₽/ч', hint: 'Закрепи за собой Вт (тренировка), Чт (игровой вечер) и Сб/Вс (турнир).' },
+            { stage: 'Этап 1 (Дни 1–5): Фундамент и первый набор', id: 3, title: '3. Оформить Telegram-канал и чат комьюнити', hint: 'Сделай закреп: правила, уровни игроков, расписание Вт/Чт/Вых и как записаться.' },
+            { stage: 'Этап 1 (Дни 1–5): Фундамент и первый набор', id: 4, title: '4. Написать лично 20 знакомым и активным людям Оренбурга', hint: 'Личное приглашение на тестовую игру работает в 10 раз лучше холодного поста.' },
+            { stage: 'Этап 1 (Дни 1–5): Фундамент и первый набор', id: 5, title: '5. Выложить первый анонс недели с простым входом', hint: 'Обязательно укажи: «можно без пары и без ракетки, вода и бананы с нас».' },
+
+            { stage: 'Этап 2 (Дни 6–10): Первая неделя, эмоции и сарафанное радио', id: 6, title: '6. Провести вторничную тренировку с тренером', hint: 'Сними 3 вертикальных видео (удары, эмоции, общее фото) и сразу позови всех на четверг.' },
+            { stage: 'Этап 2 (Дни 6–10): Первая неделя, эмоции и сарафанное радио', id: 7, title: '7. Провести четверговое «Американо»', hint: 'Перемешай пары, чтобы все перезнакомились, и собери короткую обратную связь.' },
+            { stage: 'Этап 2 (Дни 6–10): Первая неделя, эмоции и сарафанное радио', id: 8, title: '8. Провести первый турнир выходного дня', hint: 'Вода, бананы, маленькие призы (намотки/овергрипы победителям) и отложи 15% в Пулл призов.' },
+            { stage: 'Этап 2 (Дни 6–10): Первая неделя, эмоции и сарафанное радио', id: 9, title: '9. Выложить фотоотчёт и тёплые итоги за 12 часов', hint: 'Пока эмоции горячие — игроки сами сделают репосты в сторис и приведут друзей.' },
+            { stage: 'Этап 2 (Дни 6–10): Первая неделя, эмоции и сарафанное радио', id: 10, title: '10. Написать 5 локальным брендам Оренбурга про бартер', hint: 'Кофейни, барбершопы, спа, фитнес, автомойки — сертификаты на подарки для «Финала месяца».' },
+
+            { stage: 'Этап 3 (Дни 11–14): Уровни и запуск Лиги', id: 11, title: '11. Разделить игроков на 2 уровня («Старт / Лайт» и «Уверенные»)', hint: 'Чтобы сильным не было скучно, а новички не боялись приходить на турниры.' },
+            { stage: 'Этап 3 (Дни 11–14): Уровни и запуск Лиги', id: 12, title: '12. Завести таблицу рейтинга Лиги и закрепить в чате', hint: 'Баллы за участие (+5) + за призовые места (+20 / +15 / +10) — просто и азартно.' },
+            { stage: 'Этап 3 (Дни 11–14): Уровни и запуск Лиги', id: 13, title: '13. Объявить старт «Сезона Лиги» (1 месяц)', hint: 'Покажи в чате, как растёт накопленный Пулл призов на Гранд-Финал.' },
+            { stage: 'Этап 3 (Дни 11–14): Уровни и запуск Лиги', id: 14, title: '14. Собрать предзапись на следующую неделю сразу после турнира', hint: 'Правило 80% заполняемости заранее снимает стресс перед каждым турниром.' }
+        ];
 
         const PLAN_DAYS = [
             {
@@ -1529,7 +1789,7 @@
         }
 
         let state = {
-            theme: 'light',
+            theme: 'dark',
             activeTab: 'day',
             mode: 'normal',
             phraseIdx: 0,
@@ -1537,21 +1797,30 @@
             habitTotals: { wake: 0, yoga: 0, taxi: 0, reel: 0, embroidery: 0 },
             taxiBank: {
                 weeklyLimit: 30,
-                stdShift: 6,
+                stdShift: 5,
                 selectedDay: getTodayWeekdayIdx(),
                 hours: [0, 0, 0, 0, 0, 0] // Mon..Sat
             },
             schedules: JSON.parse(JSON.stringify(DEFAULT_SCHEDULES)),
             planDone: {},
             planOpen: { 2: true },
+            padel: {
+                rhythm: { tue: false, thu: false, wknd: false },
+                note: 'Переговоры с тренерами / Договорённость с клубом: 2500 ₽/ч',
+                calc: { courts: 2, hours: 2, courtPrice: 2500, players: 8, fee: 2200, supplies: 1500, poolPct: 15 },
+                prizePool: 0,
+                prizeTarget: 20000,
+                stepsDone: {},
+                stepsOpen: {}
+            },
             days100: Array(100).fill(false),
             mainGoals: [
-                { id: 'debt', icon: '🔥', title: 'Долг', target: 160000, saved: 0, color: 'linear-gradient(90deg, #f59e0b, #e11d48)' },
+                { id: 'debt', icon: '🔥', title: 'Долг (срочно)', target: 160000, saved: 0, color: 'linear-gradient(90deg, #f59e0b, #e11d48)' },
                 { id: 'sea', icon: '🌊', title: 'Море (июнь)', target: 200000, saved: 0, color: 'linear-gradient(90deg, #14b8a6, #4f46e5)' }
             ],
             customGoals: [],
             ideas: [
-                'Финансист по конвертам (ежедневный учёт)',
+                'Ежедневный финансист по конвертам',
                 'Меню и заготовки на выходные (Сб/Вс)',
                 'Огород 5 соток в Оренбурге и ремонт домика 19 м²'
             ],
@@ -1578,6 +1847,14 @@
                         ...(s.taxiBank || {}),
                         hours: (s.taxiBank && Array.isArray(s.taxiBank.hours) && s.taxiBank.hours.length === 6)
                             ? s.taxiBank.hours : state.taxiBank.hours
+                    },
+                    padel: {
+                        ...state.padel,
+                        ...(s.padel || {}),
+                        rhythm: { ...state.padel.rhythm, ...((s.padel && s.padel.rhythm) || {}) },
+                        calc: { ...state.padel.calc, ...((s.padel && s.padel.calc) || {}) },
+                        stepsDone: (s.padel && s.padel.stepsDone) || {},
+                        stepsOpen: (s.padel && s.padel.stepsOpen) || {}
                     },
                     schedules: {
                         normal: (s.schedules && s.schedules.normal) || DEFAULT_SCHEDULES.normal,
@@ -2105,11 +2382,189 @@
         }
 
         /* ============================================================
-           TAB 3: GOALS (MAIN + CUSTOM), 100 DAYS & PARKING LOT
+           TAB 3: PADEL COMMUNITY (ORENBURG)
            ============================================================ */
+        function renderPadelTab() {
+            renderPadelRhythm();
+            initPadelCalcInputs();
+            updatePadelCalc();
+            renderPrizePool();
+            renderPadelSteps();
+        }
+
+        function renderPadelRhythm() {
+            document.getElementById('padel-rhythm-list').innerHTML = PADEL_RHYTHM_DEF.map(item => {
+                const done = !!state.padel.rhythm[item.id];
+                return `
+                    <div class="padel-rhythm-item ${done ? 'done' : ''}">
+                        <button class="task-check ${done ? 'checked' : ''}" onclick="togglePadelRhythm('${item.id}')">${done ? '✓' : ''}</button>
+                        <div style="flex:1; min-width:0;">
+                            <div class="rhythm-title">${item.title}</div>
+                            <div class="rhythm-sub">${item.sub}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('padel-note').value = state.padel.note || '';
+        }
+
+        function togglePadelRhythm(id) {
+            state.padel.rhythm[id] = !state.padel.rhythm[id];
+            saveState();
+            renderPadelRhythm();
+            if (state.padel.rhythm[id]) tapPingi('Отлично! Недельный ритм комьюнити держится чётко 🎾');
+        }
+
+        function resetPadelRhythm() {
+            state.padel.rhythm = { tue: false, thu: false, wknd: false };
+            saveState();
+            renderPadelRhythm();
+            showToast('Недельный ритм сброшен');
+        }
+
+        function savePadelNote() {
+            state.padel.note = document.getElementById('padel-note').value;
+            saveState();
+        }
+
+        function initPadelCalcInputs() {
+            const c = state.padel.calc;
+            document.getElementById('pc-courts').value = c.courts;
+            document.getElementById('pc-hours').value = c.hours;
+            document.getElementById('pc-court-price').value = c.courtPrice;
+            document.getElementById('pc-players').value = c.players;
+            document.getElementById('pc-fee').value = c.fee;
+            document.getElementById('pc-supplies').value = c.supplies;
+            document.getElementById('pc-pool-pct').value = c.poolPct;
+        }
+
+        let lastCalcPoolAmount = 0;
+
+        function updatePadelCalc() {
+            const courts = Math.max(0, parseFloat(document.getElementById('pc-courts').value) || 0);
+            const hours = Math.max(0, parseFloat(document.getElementById('pc-hours').value) || 0);
+            const courtPrice = Math.max(0, parseFloat(document.getElementById('pc-court-price').value) || 0);
+            const players = Math.max(0, parseFloat(document.getElementById('pc-players').value) || 0);
+            const fee = Math.max(0, parseFloat(document.getElementById('pc-fee').value) || 0);
+            const supplies = Math.max(0, parseFloat(document.getElementById('pc-supplies').value) || 0);
+            const poolPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('pc-pool-pct').value) || 0));
+
+            state.padel.calc = { courts, hours, courtPrice, players, fee, supplies, poolPct };
+            saveState();
+
+            const rev = Math.round(players * fee);
+            const cost = Math.round(courts * hours * courtPrice + supplies);
+            const poolAdd = Math.round(rev * (poolPct / 100));
+            const profit = rev - cost - poolAdd;
+            lastCalcPoolAmount = poolAdd;
+
+            document.getElementById('pc-rev').textContent = `${fmt(rev)} ₽`;
+            document.getElementById('pc-cost').textContent = `${fmt(cost)} ₽`;
+            document.getElementById('pc-pool-add').textContent = `${fmt(poolAdd)} ₽`;
+
+            const profEl = document.getElementById('pc-profit');
+            profEl.textContent = `${profit >= 0 ? '+' : ''}${fmt(profit)} ₽`;
+            profEl.classList.toggle('profit-pos', profit >= 0);
+            profEl.classList.toggle('profit-neg', profit < 0);
+        }
+
+        function renderPrizePool() {
+            const cur = state.padel.prizePool || 0;
+            const target = Math.max(1000, state.padel.prizeTarget || 20000);
+            const pct = Math.min(100, Math.round((cur / target) * 100));
+
+            document.getElementById('pp-pct').textContent = `${pct}%`;
+            document.getElementById('pp-meta').textContent = `Накоплено ${fmt(cur)} из ${fmt(target)} ₽`;
+            document.getElementById('pp-bar').style.width = `${pct}%`;
+        }
+
+        function addCalcToPrizePool() {
+            if (lastCalcPoolAmount <= 0) { showToast('В расчёте пулл = 0 ₽'); return; }
+            adjustPrizePool(lastCalcPoolAmount);
+        }
+
+        function adjustPrizePool(delta) {
+            const prev = state.padel.prizePool || 0;
+            const target = state.padel.prizeTarget || 20000;
+            state.padel.prizePool = Math.max(0, prev + delta);
+            saveState();
+            renderPrizePool();
+            if (prev < target && state.padel.prizePool >= target) {
+                launchConfetti();
+                tapPingi('Пулл призов собран! Можно объявлять денежный Гранд-Финал 🏆');
+                showToast('Пулл призов на 100% готов! 🏆');
+            } else if (delta > 0) {
+                tapPingi(`+${fmt(delta)} ₽ в Пулл призов! Турнирный фонд растёт 🎾`);
+                showToast(`+${fmt(delta)} ₽ в Пулл призов`);
+            }
+        }
+
+        function togglePoolTargetEdit() {
+            const box = document.getElementById('pp-target-edit');
+            const isOpen = box.style.display === 'flex';
+            box.style.display = isOpen ? 'none' : 'flex';
+            if (!isOpen) document.getElementById('pp-target-input').value = state.padel.prizeTarget || 20000;
+        }
+
+        function savePoolTarget() {
+            const val = parseInt(document.getElementById('pp-target-input').value, 10);
+            if (!val || val < 1000) { showToast('Укажи сумму от 1000 ₽'); return; }
+            state.padel.prizeTarget = val;
+            document.getElementById('pp-target-edit').style.display = 'none';
+            saveState();
+            renderPrizePool();
+            showToast('Цель Пулла обновлена');
+        }
+
+        function renderPadelSteps() {
+            const doneCount = PADEL_STEPS_DEF.filter(s => state.padel.stepsDone[s.id]).length;
+            const pct = Math.round((doneCount / PADEL_STEPS_DEF.length) * 100);
+            document.getElementById('padel-steps-pill').textContent = `${doneCount} / ${PADEL_STEPS_DEF.length} шагов`;
+            document.getElementById('padel-steps-bar').style.width = `${pct}%`;
+
+            let html = '';
+            let currentStage = '';
+            PADEL_STEPS_DEF.forEach(s => {
+                if (s.stage !== currentStage) {
+                    currentStage = s.stage;
+                    html += `<div class="stage-header">${s.stage}</div>`;
+                }
+                const done = !!state.padel.stepsDone[s.id];
+                const open = !!state.padel.stepsOpen[s.id];
+                html += `
+                    <div class="step-card ${done ? 'done' : ''} ${open ? 'open' : ''}">
+                        <div class="step-head" onclick="togglePadelStepOpen(${s.id})">
+                            <button class="task-check ${done ? 'checked' : ''}" onclick="event.stopPropagation(); togglePadelStepDone(${s.id})">${done ? '✓' : ''}</button>
+                            <span class="step-title">${s.title}</span>
+                            <span class="plan-chevron" style="font-size:11px;">${open ? '▲' : '▼'}</span>
+                        </div>
+                        <div class="step-hint">${s.hint}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('padel-steps-container').innerHTML = html;
+        }
+
+        function togglePadelStepDone(id) {
+            state.padel.stepsDone[id] = !state.padel.stepsDone[id];
+            saveState();
+            renderPadelSteps();
+            if (state.padel.stepsDone[id]) {
+                tapPingi(`Шаг ${id} по падел-комьюнити сделан! Оренбург скоро узнает о нас 🎾`);
+            }
+        }
+
+        function togglePadelStepOpen(id) {
+            state.padel.stepsOpen[id] = !state.padel.stepsOpen[id];
+            saveState();
+            renderPadelSteps();
+        }
+
         function renderGoalIconPicker() {
-            document.getElementById('goal-icon-picker').innerHTML = GOAL_ICONS.map(ic => `
-                <button class="pick-icon ${selectedNewGoalIcon === ic ? 'selected' : ''}" onclick="selectGoalIcon('${ic}')">${ic}</button>
+            const container = document.getElementById('goal-icon-picker');
+            if (!container) return;
+            container.innerHTML = GOAL_ICONS.map(ic => `
+                <button type="button" class="pick-icon ${selectedNewGoalIcon === ic ? 'selected' : ''}" onclick="selectGoalIcon('${ic}')">${ic}</button>
             `).join('');
         }
 
@@ -2379,6 +2834,7 @@
             renderTaxiBank();
             renderSchedule();
             renderPlan();
+            renderPadelTab();
             renderGoals();
             renderGrid100();
             renderHabitStats();
